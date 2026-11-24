@@ -1,0 +1,737 @@
+﻿[
+{
+  "model": "tickets.categoriagrupo",
+  "pk": 1,
+  "fields": {
+    "nombre": "Administrativo TI"
+  }
+},
+{
+  "model": "tickets.categoriagrupo",
+  "pk": 2,
+  "fields": {
+    "nombre": "Endpoints"
+  }
+},
+{
+  "model": "tickets.categoriagrupo",
+  "pk": 3,
+  "fields": {
+    "nombre": "Infraestructura"
+  }
+},
+{
+  "model": "tickets.categoriagrupo",
+  "pk": 4,
+  "fields": {
+    "nombre": "Integraciones"
+  }
+},
+{
+  "model": "tickets.categoriagrupo",
+  "pk": 5,
+  "fields": {
+    "nombre": "Puntos de venta"
+  }
+},
+{
+  "model": "tickets.categoriagrupo",
+  "pk": 6,
+  "fields": {
+    "nombre": "SIESA Cloud"
+  }
+},
+{
+  "model": "tickets.categoriagrupo",
+  "pk": 7,
+  "fields": {
+    "nombre": "SIESA ERP"
+  }
+},
+{
+  "model": "tickets.categoriagrupo",
+  "pk": 8,
+  "fields": {
+    "nombre": "SIESA Web"
+  }
+},
+{
+  "model": "tickets.categoriagrupo",
+  "pk": 9,
+  "fields": {
+    "nombre": "Soporte TI"
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 1,
+  "fields": {
+    "grupo": "SIESA ERP",
+    "nombre": "Ventas y pedidos",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 2,
+  "fields": {
+    "grupo": "SIESA ERP",
+    "nombre": "Producci¾n y bodega",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 3,
+  "fields": {
+    "grupo": "SIESA ERP",
+    "nombre": "Contabilidad y pagos",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 4,
+  "fields": {
+    "grupo": "SIESA ERP",
+    "nombre": "Facturaci¾n electr¾nica",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "urgente",
+    "ans_horas": 2,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 5,
+  "fields": {
+    "grupo": "SIESA ERP",
+    "nombre": "Reportes y tableros",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 6,
+  "fields": {
+    "grupo": "SIESA Web",
+    "nombre": "Nomina Web",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 7,
+  "fields": {
+    "grupo": "SIESA Web",
+    "nombre": "Autogestion",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 8,
+  "fields": {
+    "grupo": "SIESA Web",
+    "nombre": "SiesaAccess",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 9,
+  "fields": {
+    "grupo": "SIESA Cloud",
+    "nombre": "SIESA CLOUD-ERP",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 10,
+  "fields": {
+    "grupo": "Puntos de venta",
+    "nombre": "POS Hardware",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "urgente",
+    "ans_horas": 2,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 11,
+  "fields": {
+    "grupo": "Puntos de venta",
+    "nombre": "POS Software",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "urgente",
+    "ans_horas": 2,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 12,
+  "fields": {
+    "grupo": "Puntos de venta",
+    "nombre": "Cajon Monedero",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 13,
+  "fields": {
+    "grupo": "Puntos de venta",
+    "nombre": "Impresoras",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 14,
+  "fields": {
+    "grupo": "Endpoints",
+    "nombre": "PC / Laptop",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 15,
+  "fields": {
+    "grupo": "Endpoints",
+    "nombre": "Perifericos",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "baja",
+    "ans_horas": 48,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 16,
+  "fields": {
+    "grupo": "Infraestructura",
+    "nombre": "Red / Switch",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "urgente",
+    "ans_horas": 2,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 17,
+  "fields": {
+    "grupo": "Infraestructura",
+    "nombre": "Firewall Fortinet",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "urgente",
+    "ans_horas": 2,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 18,
+  "fields": {
+    "grupo": "Infraestructura",
+    "nombre": "WatchGuard",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "urgente",
+    "ans_horas": 2,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 19,
+  "fields": {
+    "grupo": "Infraestructura",
+    "nombre": "Server Principal",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "urgente",
+    "ans_horas": 2,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 20,
+  "fields": {
+    "grupo": "Infraestructura",
+    "nombre": "Terminal Server",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 21,
+  "fields": {
+    "grupo": "Infraestructura",
+    "nombre": "Servidor de Archivos",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 22,
+  "fields": {
+    "grupo": "Infraestructura",
+    "nombre": "Servidor de Correos",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 23,
+  "fields": {
+    "grupo": "Infraestructura",
+    "nombre": "Backup",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "urgente",
+    "ans_horas": 2,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 24,
+  "fields": {
+    "grupo": "Infraestructura",
+    "nombre": "Antivirus / Consola",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 25,
+  "fields": {
+    "grupo": "Infraestructura",
+    "nombre": "Sistema de Marcacion",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 26,
+  "fields": {
+    "grupo": "Integraciones",
+    "nombre": "GenericTransfer",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 27,
+  "fields": {
+    "grupo": "Integraciones",
+    "nombre": "Web Service",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 28,
+  "fields": {
+    "grupo": "Integraciones",
+    "nombre": "Correos HUGE",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 29,
+  "fields": {
+    "grupo": "Soporte TI",
+    "nombre": "Hardware",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 30,
+  "fields": {
+    "grupo": "Soporte TI",
+    "nombre": "Software",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 31,
+  "fields": {
+    "grupo": "Soporte TI",
+    "nombre": "Correo",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 32,
+  "fields": {
+    "grupo": "Soporte TI",
+    "nombre": "Red",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 33,
+  "fields": {
+    "grupo": "Administrativo TI",
+    "nombre": "Creacion Usuario",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "baja",
+    "ans_horas": 48,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 34,
+  "fields": {
+    "grupo": "Administrativo TI",
+    "nombre": "Permisos",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "baja",
+    "ans_horas": 48,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 35,
+  "fields": {
+    "grupo": "Administrativo TI",
+    "nombre": "Accesos",
+    "descripcion": "Ingreso, contrase±a, bloqueo y desbloqueo de cuentas, etc",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 36,
+  "fields": {
+    "grupo": "Administrativo TI",
+    "nombre": "Solicitud Equipo",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "baja",
+    "ans_horas": 48,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 37,
+  "fields": {
+    "grupo": "SIESA ERP",
+    "nombre": "Otros problemas de Siesa",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 38,
+  "fields": {
+    "grupo": "Puntos de venta",
+    "nombre": "POS Facturacion Electronica",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "urgente",
+    "ans_horas": 2,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 39,
+  "fields": {
+    "grupo": "Puntos de venta",
+    "nombre": "POS Inventario y Precios",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 40,
+  "fields": {
+    "grupo": "Puntos de venta",
+    "nombre": "POS Lectores y Balanzas",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 41,
+  "fields": {
+    "grupo": "Puntos de venta",
+    "nombre": "POS Sincronizacion y Datos",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "alta",
+    "ans_horas": 8,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 42,
+  "fields": {
+    "grupo": "Soporte TI",
+    "nombre": "Instalacion de Software",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 43,
+  "fields": {
+    "grupo": "Soporte TI",
+    "nombre": "Actualizaciones y Parches",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "baja",
+    "ans_horas": 48,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 44,
+  "fields": {
+    "grupo": "Soporte TI",
+    "nombre": "Impresoras y Escaneres",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 45,
+  "fields": {
+    "grupo": "Soporte TI",
+    "nombre": "Navegador y Aplicaciones Web",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 46,
+  "fields": {
+    "grupo": "Soporte TI",
+    "nombre": "Microsoft 365 / Office",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "media",
+    "ans_horas": 12,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 47,
+  "fields": {
+    "grupo": "Soporte TI",
+    "nombre": "Otros problemas",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "baja",
+    "ans_horas": 48,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+},
+{
+  "model": "tickets.categoria",
+  "pk": 48,
+  "fields": {
+    "grupo": "Administrativo TI",
+    "nombre": "cableado",
+    "descripcion": "",
+    "activo": true,
+    "prioridad_default": "baja",
+    "ans_horas": 4,
+    "glpi_category_id": null,
+    "tecnico_default": null
+  }
+}
+]
