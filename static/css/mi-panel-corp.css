@@ -65,6 +65,7 @@
 .pv-kpi-top { display:grid; grid-template-columns:52px minmax(0,1fr) auto; align-items:start; gap:10px; }.pv-kpi-icon { display:grid; width:52px; height:52px; place-items:center; border-radius:16px; color:#fff; background:var(--pv); box-shadow:0 9px 17px color-mix(in srgb,var(--pv) 25%,transparent); }.pv-kpi-icon .icon { width:25px; height:25px; }.pv-kpi-main { display:grid; gap:3px; min-width:0; }.pv-kpi-main b { font-size:12px; font-weight:700; }.pv-kpi-main strong { font-family:var(--font-display); font-size:34px; line-height:1; letter-spacing:-.04em; }.pv-variation { padding:5px 7px; border-radius:9px; font-size:10px; font-weight:800; white-space:nowrap; }.pv-variation.is-good { color:#15803D; background:#DCFCE7; }.pv-variation.is-bad { color:#E11D48; background:#FFE4E6; }
 .pv-spark { display:block; min-height:42px; margin:7px 0 2px; }.pv-spark svg { display:block; width:100%; height:45px; overflow:visible; }.pv-spark path { fill:none; stroke:var(--pv); stroke-width:2.3; }.pv-spark .pv-spark-fill { fill:color-mix(in srgb,var(--pv) 14%,transparent); stroke:none; }.pv-spark circle { fill:var(--pv); stroke:#fff; stroke-width:1.4; }.pv-spark-empty { display:flex; align-items:center; height:42px; color:#94A3B8; font-size:10px; font-weight:700; }
 .pv-spark polyline { fill:none; stroke:var(--pv); stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
+.pv-spark polygon.pv-spark-fill { fill:var(--pv); fill-opacity:.14; stroke:none; }
 .mi-panel-shell .pv-spark { position:relative; overflow:visible; }
 .mi-panel-shell .pv-spark-dot { position:absolute; z-index:2; width:8px; height:8px; border:2px solid #fff; border-radius:50%; background:var(--pv); box-sizing:border-box; transform:translate(-50%,-50%); cursor:help; }
 .mi-panel-shell .pv-spark-dot:hover, .mi-panel-shell .pv-spark-dot:focus-visible { width:11px; height:11px; outline:2px solid var(--pv); outline-offset:2px; }
@@ -1102,6 +1103,7 @@
 .mi-panel-shell #pvDashboard ~ .corp-table-card { grid-column:1; order:initial; margin:0; }
 .mi-panel-shell #pvDashboard ~ .corp-grid-activity { grid-column:2; order:initial; margin:0; min-width:0; }
 .mi-panel-shell #pvDashboard ~ .corp-grid-activity .corp-activity-panel { height:100%; }
+.mi-panel-shell .page-corporate:has(#pvDashboard):not(:has(.corp-grid-activity)) #pvDashboard ~ .corp-table-card { grid-column:1 / -1; min-width:0; }
 .mi-panel-shell .pv-dashboard-head { align-items:center; padding:2px 0 0; }
 .mi-panel-shell .pv-heading h2 { font-size:28px; }.mi-panel-shell .pv-heading h3 { margin:3px 0 1px; color:#475569; font-size:12px; }.mi-panel-shell .pv-heading p { font-size:11px; }
 .mi-panel-shell .pv-period-form label,.mi-panel-shell .pv-period-form .btn-primary { display:none; }
@@ -1411,6 +1413,7 @@
 
 /* ---- Zona inferior: últimos pedidos + actividad ---- */
 .dashboard-bottom { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+.dashboard-bottom.dashboard-bottom--full { grid-template-columns:minmax(0,1fr); }
 .dashboard-bottom-main { min-width: 0; }
 .dashboard-panel-title { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; }
 .dashboard-panel-title .icon { color: var(--dogger-red); }
@@ -1677,6 +1680,10 @@
 }
 .mi-panel-shell #pvDashboard .pv-state-body { padding:18px 22px 20px; gap:24px; }
 .mi-panel-shell #pvDashboard .pv-state-body { position:relative; }
+.mi-panel-shell #pvDashboard .pv-state-body { display:grid; grid-template-columns:minmax(130px, .9fr) minmax(150px, 1.1fr); align-items:center; justify-items:center; gap:24px; padding:24px; }
+.mi-panel-shell #pvDashboard .pv-state-body .pv-donut { justify-self:center; margin:0; }
+.mi-panel-shell #pvDashboard .pv-state-body ul { width:100%; max-width:300px; justify-self:center; }
+@media(max-width:520px) { .mi-panel-shell #pvDashboard .pv-state-body { grid-template-columns:minmax(0,1fr); gap:18px; padding:20px; } }
 .mi-panel-shell #pvDashboard .pv-state-body li:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
 .mi-panel-shell #pvDashboard .pv-donut { margin-left:8px; transition:transform .2s ease, filter .2s ease; }
 .mi-panel-shell #pvDashboard .pv-donut:hover { filter:drop-shadow(0 6px 9px rgba(15,23,42,.15)); }
@@ -1783,3 +1790,91 @@
 }
 .mi-panel-shell #pvDashboard .pv-supervision-contact .pv-contact-button { color:#fff; background:#12ad5d; border-color:#12ad5d; }
 .mi-panel-shell #pvDashboard .pv-supervision-escalate .pv-contact-button { color:#e11d48; border:1px solid #e11d48; background:transparent; }
+.mi-panel-shell #mis-solicitudes .toolbar-corp .custom-dropdown { min-width:0; width:100%; }
+.mi-panel-shell #mis-solicitudes .toolbar-corp .custom-dropdown > summary { box-sizing:border-box; min-height:40px; border-color:var(--line); background:var(--dogger-paper); color:var(--ink); font-size:12px; font-weight:700; }
+.mi-panel-shell #mis-solicitudes .toolbar-corp .custom-dropdown-options { max-height:260px; overscroll-behavior:contain; }
+.mi-panel-shell #pvDashboard ~ #mis-solicitudes .toolbar-corp :is(.search-field,.custom-dropdown > summary) { transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease; }
+html[data-theme="light"] .mi-panel-shell #pvDashboard ~ #mis-solicitudes .toolbar-corp :is(.search-field:hover,.search-field:focus-within,.custom-dropdown > summary:hover,.custom-dropdown[open] > summary) { background:#eaf2fb; border-color:#8eafd2; box-shadow:0 0 0 3px rgba(65,120,184,.12); }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard ~ #mis-solicitudes .toolbar-corp :is(.search-field:hover,.search-field:focus-within,.custom-dropdown > summary:hover,.custom-dropdown[open] > summary) { background:#2b3b50; border-color:#83a6cc; box-shadow:0 0 0 3px rgba(131,166,204,.18); }
+.mi-panel-shell #mis-solicitudes .custom-dropdown[data-filter-kind="estado"] > summary::before { content:none; }
+.mi-panel-shell #mis-solicitudes .corp-card-head { border-bottom:0; }
+.mi-panel-shell #mis-solicitudes .pv-table-head-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.mi-panel-shell #mis-solicitudes .pv-filters-toggle { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:36px; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--dogger-paper); color:var(--ink); cursor:pointer; }
+.mi-panel-shell #mis-solicitudes .pv-filters-toggle .icon { width:18px; height:18px; }
+.mi-panel-shell #mis-solicitudes .pv-filters-chevron { width:14px; height:14px; transition:transform .18s ease; }
+.mi-panel-shell #mis-solicitudes .pv-filters-toggle[aria-expanded="true"] .pv-filters-chevron { transform:rotate(180deg); }
+.mi-panel-shell #mis-solicitudes .pv-filters-toggle:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+.mi-panel-shell #mis-solicitudes .toolbar-corp[hidden] { display:none; }
+.mi-panel-shell #mis-solicitudes .link-clear[hidden],.mi-panel-shell #mis-solicitudes .pv-filter-error[hidden] { display:none; }
+.mi-panel-shell #mis-solicitudes .pv-filter-error { margin:8px 0; color:#b91c1c; font-size:12px; }
+.mi-panel-shell #pvDashboard .pv-press-btn { min-height:34px; padding:0 11px; border:1px solid #d4dfed; border-radius:8px; color:#334f72; background:#f4f7fb; box-shadow:none; font-size:12px; }
+.mi-panel-shell #pvDashboard .pv-press-btn:hover { color:#b91c1c; border-color:#f1b5b9; background:#fff1f2; }
+.mi-panel-shell #pvDashboard .pv-followup-summary { margin:12px 15px 0; border:1px solid var(--line); border-radius:10px; background:var(--dogger-paper); }
+.mi-panel-shell #pvDashboard .pv-followup-summary summary { display:flex; align-items:center; gap:8px; padding:10px 12px; color:var(--ink); cursor:pointer; list-style:none; font-size:12px; font-weight:600; }
+.mi-panel-shell #pvDashboard .pv-followup-summary summary::-webkit-details-marker { display:none; }
+.mi-panel-shell #pvDashboard .pv-followup-summary summary .icon { width:17px; height:17px; color:#059669; }
+.mi-panel-shell #pvDashboard .pv-followup-summary summary span:last-child { margin-left:auto; }
+.mi-panel-shell #pvDashboard .pv-followup-summary summary b { display:inline-block; margin-left:4px; padding:2px 7px; border-radius:999px; color:#047857; background:#d1fae5; }
+.mi-panel-shell #pvDashboard .pv-followup-list { display:grid; gap:5px; max-height:180px; overflow:auto; padding:0 12px 10px; }
+.mi-panel-shell #pvDashboard .pv-followup-list a { display:flex; gap:8px; color:var(--ink); font-size:12px; text-decoration:none; }
+.mi-panel-shell #pvDashboard .pv-followup-list a:hover { color:var(--dogger-red); }
+.mi-panel-shell #pvDashboard .pv-followup-list p { margin:0; color:var(--ink-muted); font-size:12px; }
+.mi-panel-shell #pvDashboard .pv-followup-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,320px); gap:16px; align-items:start; margin-top:14px; }
+.mi-panel-shell #pvDashboard .pv-followup-layout .pv-press-card { min-width:0; margin:0; }
+.mi-panel-shell #pvDashboard .pv-followup-card { min-width:0; padding:16px; border:1px solid var(--line); border-radius:var(--layout-card-radius,12px); background:var(--dogger-paper); box-shadow:var(--shadow-card); }
+.mi-panel-shell #pvDashboard .pv-followup-card header { display:flex; align-items:center; gap:10px; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.mi-panel-shell #pvDashboard .pv-followup-card header > div { flex:1; min-width:0; }
+.mi-panel-shell #pvDashboard .pv-followup-card h3 { margin:0; color:var(--ink); font-size:14px; }
+.mi-panel-shell #pvDashboard .pv-followup-card header p { margin:3px 0 0; color:var(--ink-muted); font-size:11px; }
+.mi-panel-shell #pvDashboard .pv-followup-icon { display:grid; flex:none; width:36px; height:36px; place-items:center; border-radius:10px; background:#dcfce7; color:#047857; }
+.mi-panel-shell #pvDashboard .pv-followup-icon .icon { width:19px; height:19px; }
+.mi-panel-shell #pvDashboard .pv-followup-count { padding:4px 8px; border-radius:999px; background:#d1fae5; color:#047857; font-size:12px; }
+.mi-panel-shell #pvDashboard .pv-followup-card .pv-followup-list { max-height:360px; gap:0; padding:4px 0 0; }
+.mi-panel-shell #pvDashboard .pv-followup-card .pv-followup-list a { align-items:flex-start; padding:10px 2px; border-bottom:1px solid var(--line); }
+.mi-panel-shell #pvDashboard .pv-followup-card .pv-followup-list a span { overflow-wrap:anywhere; }
+.mi-panel-shell #pvDashboard .pv-followup-card .pv-followup-list p { padding:12px 2px 2px; line-height:1.5; }
+.mi-panel-shell #pvDashboard [data-pv-points] { padding-top:20px; }
+.mi-panel-shell #pvDashboard [data-pv-points] .pv-bars { justify-content:flex-start; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -ms-overflow-style:none; padding-bottom:6px; }
+.mi-panel-shell #pvDashboard [data-pv-points] .pv-bars::-webkit-scrollbar { display:none; }
+.mi-panel-shell #pvDashboard [data-pv-points] .pv-bars:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+.mi-panel-shell #pvDashboard [data-pv-points] .pv-bar-item { flex:0 0 85px; }
+.mi-panel-shell #pvDashboard .pv-followup-chart { display:grid; justify-items:center; gap:16px; padding:18px 0 2px; }
+.mi-panel-shell #pvDashboard .pv-followup-donut { display:grid; place-items:center; width:142px; height:142px; border-radius:50%; background:conic-gradient(#10a76b 0 var(--followup-progress),#e6edf4 var(--followup-progress) 100%); }
+.mi-panel-shell #pvDashboard .pv-followup-donut > div { display:grid; place-content:center; justify-items:center; width:104px; height:104px; border-radius:50%; background:var(--dogger-paper); color:var(--ink); }
+.mi-panel-shell #pvDashboard .pv-followup-donut strong { font-size:29px; line-height:1; }
+.mi-panel-shell #pvDashboard .pv-followup-donut small { margin-top:4px; color:var(--ink-muted); font-size:11px; }
+.mi-panel-shell #pvDashboard .pv-followup-legend { display:grid; gap:8px; width:100%; }
+.mi-panel-shell #pvDashboard .pv-followup-legend span { display:flex; align-items:center; gap:7px; color:var(--ink-muted); font-size:12px; }
+.mi-panel-shell #pvDashboard .pv-followup-legend b { margin-left:auto; color:var(--ink); }
+.mi-panel-shell #pvDashboard .pv-followup-legend i { width:9px; height:9px; border-radius:50%; background:#10a76b; }
+.mi-panel-shell #pvDashboard .pv-followup-legend i.is-pending { background:#a7b8c9; }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-followup-donut { background:conic-gradient(#10a76b 0 var(--followup-progress),#3b4858 var(--followup-progress) 100%); }
+@media(max-width:1050px) { .mi-panel-shell #pvDashboard .pv-followup-layout { grid-template-columns:minmax(0,1fr); } }
+/* Resumen: títulos integrados y menos espacio vacío en las tarjetas. */
+.mi-panel-shell #pvDashboard .pv-middle-grid > .pv-card > header { min-height:52px; padding:10px 14px 4px; border-bottom:0; }
+.mi-panel-shell #pvDashboard .pv-state-body { padding:12px 16px 16px; gap:16px; }
+.mi-panel-shell #pvDashboard .pv-state-body ul { gap:3px; }
+.mi-panel-shell #pvDashboard .pv-state-body li { padding:3px 7px; }
+.mi-panel-shell #pvDashboard .pv-ranking ol,.mi-panel-shell #pvDashboard .pv-activity-list { padding:8px 12px 12px; }
+@media(max-width:520px) { .mi-panel-shell #pvDashboard .pv-state-body { padding:12px 16px 16px; gap:14px; } }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-press-btn { color:#d4e2f2; border-color:#526174; background:#253244; }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-press-btn:hover { color:#fff; border-color:#e47880; background:#59323a; }
+@media (min-width:701px) {
+    .mi-panel-shell #pvDashboard ~ .corp-table-card { padding:var(--layout-card-padding, 20px); border-radius:var(--layout-card-radius, 12px); }
+    .mi-panel-shell #pvDashboard ~ .corp-table-card .tickets-table thead th { padding:12px 14px; font-size:12px; }
+    .mi-panel-shell #pvDashboard ~ .corp-table-card .tickets-table tbody td { padding:12px 14px; font-size:13px; }
+    .mi-panel-shell #pvDashboard ~ .corp-table-card .td-title .row-title { max-width:none; overflow:visible; white-space:normal; overflow-wrap:anywhere; }
+}
+/* Mis solicitudes sigue el acabado de la tabla del panel administrador. */
+@media (min-width:701px) {
+    html[data-theme="light"] .mi-panel-shell #mis-solicitudes .tickets-table thead th { background:#dfe7f0; color:#304969; border-right:1px solid #d8e1eb; border-bottom:1px solid #cbd5e1; }
+    html[data-theme="light"] .mi-panel-shell #mis-solicitudes .tickets-table tbody tr.ticket-row > td { background:#f8fafc; color:#17243a; border-right:1px solid #e0e7ef; border-bottom:1px solid #dce4ee; }
+    html[data-theme="light"] .mi-panel-shell #mis-solicitudes .tickets-table tbody tr.ticket-row:nth-child(even) > td { background:#edf2f7; }
+    html[data-theme="light"] .mi-panel-shell #mis-solicitudes .tickets-table tbody tr.ticket-row:is(:hover,:focus-within) > td { background:#d8e6f4; }
+    html[data-theme="light"] .mi-panel-shell #mis-solicitudes .tickets-table tbody tr.ticket-row > td:first-child { box-shadow:inset 4px 0 #d62b1f; }
+    html[data-theme="light"] .mi-panel-shell #mis-solicitudes .td-code .stub-code { color:#d62b1f; font-weight:700; }
+    html[data-theme="light"] .mi-panel-shell #mis-solicitudes .td-title .row-title { color:#17243a; font-weight:500; }
+    html[data-theme="light"] .mi-panel-shell #mis-solicitudes .tickets-table :is(th,td) { border:0; }
+    html[data-theme="light"] .mi-panel-shell #mis-solicitudes .tickets-table thead th,
+    html[data-theme="light"] .mi-panel-shell #mis-solicitudes .tickets-table tbody tr.ticket-row > td { border:0; }
+}

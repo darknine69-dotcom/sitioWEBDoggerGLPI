@@ -17,7 +17,8 @@
     function cargar(url, historial) {
         clearTimeout(timer); if (controller) controller.abort();
         controller = typeof AbortController === "function" ? new AbortController() : null;
-        var actual = ++secuencia; region.setAttribute("aria-busy", "true");
+        var estado = form.querySelector('[data-users-loading]');
+        var actual = ++secuencia; region.setAttribute("aria-busy", "true"); if (estado) { estado.textContent = 'Actualizando resultados…'; estado.hidden = false; }
         fetch(url, { credentials:"same-origin", headers:{"X-Requested-With":"XMLHttpRequest"}, signal:controller ? controller.signal : undefined })
             .then(function (r) { if (!r.ok || r.redirected) throw new Error("No se pudo actualizar la tabla"); return r.text(); })
             .then(function (html) {
@@ -31,11 +32,49 @@
                 if (historial) history.pushState({tablaUsuarios:true}, "", url.pathname + url.search + url.hash);
                 region.dispatchEvent(new CustomEvent("dogger:tabla-actualizada", {bubbles:true}));
             })
-            .catch(function (error) { if (error.name !== "AbortError" && actual === secuencia) location.href = url.href; })
-            .finally(function () { if (actual === secuencia) region.removeAttribute("aria-busy"); });
+            .catch(function (error) { if (error.name !== "AbortError" && actual === secuencia && estado) estado.textContent = 'No fue posible actualizar los resultados. Intenta nuevamente.'; })
+            .finally(function () { if (actual === secuencia) { region.removeAttribute("aria-busy"); if (estado && estado.textContent === 'Actualizando resultados…') estado.hidden = true; } });
     }
-    search.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { cargar(urlFormulario(), true); }, 350); });
-    form.addEventListener("submit", function (e) { e.preventDefault(); cargar(urlFormulario(), true); });
+    var advanced = form.querySelector('#usuariosAvanzados');
+    var toggle = form.querySelector('[data-users-advanced-toggle]');
+    var chips = form.querySelector('[data-users-active-filters]');
+    var count = form.querySelector('[data-users-filter-count]');
+    var rolTab = form.querySelector('input[name="rol"]');
+    var rolFiltro = advanced && advanced.querySelector('[name="rol_filtro"]');
+    if (rolTab && rolFiltro && rolTab.value) {
+        Array.from(rolFiltro.options).forEach(function (opcion) {
+            opcion.disabled = !!opcion.value && opcion.value !== rolTab.value && !(rolTab.value === 'tecnico' && opcion.value === 'admin');
+        });
+        if (rolFiltro.selectedOptions[0] && rolFiltro.selectedOptions[0].disabled) rolFiltro.value = '';
+    }
+    function actualizarEtiquetas() {
+        if (!advanced || !chips) return;
+        chips.replaceChildren(); var total = 0;
+        advanced.querySelectorAll('[name]').forEach(function (campo) {
+            if (!campo.value || (campo.type === 'checkbox' && !campo.checked)) return;
+            total++;
+            var etiqueta = campo.closest('label');
+            var valor = campo.tagName === 'SELECT' ? campo.options[campo.selectedIndex].text : campo.type === 'checkbox' ? '' : campo.value;
+            var boton = document.createElement('button'); boton.type = 'button';
+            boton.textContent = (etiqueta ? (etiqueta.dataset.filterLabel || (campo.type === 'checkbox' ? etiqueta.textContent.trim() : etiqueta.childNodes[0].textContent.trim())) : campo.name) + (valor ? ': ' + valor : '') + ' ×';
+            boton.addEventListener('click', function () { if (campo.type === 'checkbox') campo.checked = false; else campo.value = ''; actualizarEtiquetas(); cargar(urlFormulario(), true); });
+            chips.appendChild(boton);
+        });
+        if (count) count.textContent = total;
+        if (total || search.value) { var limpiar = document.createElement('button'); limpiar.type = 'button'; limpiar.textContent = 'Limpiar todo'; limpiar.addEventListener('click', function () { limpiarCampos(true); cargar(urlFormulario(), true); }); chips.appendChild(limpiar); }
+    }
+    function limpiarCampos(incluirBusqueda) {
+        if (incluirBusqueda) search.value = '';
+        if (advanced) advanced.querySelectorAll('[name]').forEach(function (campo) { if (campo.type === 'checkbox') campo.checked = false; else campo.value = ''; });
+        actualizarEtiquetas();
+    }
+    if (toggle && advanced) toggle.addEventListener('click', function () { advanced.hidden = !advanced.hidden; toggle.setAttribute('aria-expanded', String(!advanced.hidden)); });
+    var reset = form.querySelector('[data-users-reset]'); if (reset) reset.addEventListener('click', function () { limpiarCampos(false); cargar(urlFormulario(), true); });
+    var clearSearch = form.querySelector('[data-users-search-clear]'); if (clearSearch) clearSearch.addEventListener('click', function () { search.value = ''; actualizarEtiquetas(); cargar(urlFormulario(), true); search.focus(); });
+    document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); var trigger = document.querySelector('[data-users-search-toggle]'); if (form.hidden && trigger) trigger.click(); search.focus(); } });
+    search.addEventListener("input", function () { actualizarEtiquetas(); clearTimeout(timer); timer = setTimeout(function () { cargar(urlFormulario(), true); }, 300); });
+    actualizarEtiquetas();
+    form.addEventListener("submit", function (e) { e.preventDefault(); actualizarEtiquetas(); cargar(urlFormulario(), true); });
     form.addEventListener("click", function (e) {
         var enlace = e.target.closest(".users-clear-button[href]");
         if (!enlace || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -54,6 +93,7 @@
     }, true);
     function sincronizarFormulario(url) {
         search.value = url.searchParams.get(search.name) || "";
+        if (advanced) advanced.querySelectorAll('[name]').forEach(function (campo) { if (campo.type === 'checkbox') campo.checked = url.searchParams.get(campo.name) === campo.value; else campo.value = url.searchParams.get(campo.name) || ''; });
         form.querySelectorAll("[data-toolbar-picker]").forEach(function (picker) {
             var campo = picker.querySelector('input[type="hidden"][name]'); if (!campo) return;
             campo.value = url.searchParams.get(campo.name) || "";
@@ -65,6 +105,7 @@
             });
         });
         var rol = form.querySelector('input[name="rol"]'); if (rol) rol.value = url.searchParams.get("rol") || "";
+        actualizarEtiquetas();
     }
     window.addEventListener("popstate", function () { var url = new URL(location.href); sincronizarFormulario(url); cargar(url, false); });
 })();

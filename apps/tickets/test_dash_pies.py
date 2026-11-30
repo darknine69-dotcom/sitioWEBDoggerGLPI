@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Usuario
-from apps.tickets.models import Categoria, Ticket
+from apps.tickets.models import Categoria, Ticket, TicketComentario
 from apps.tickets.views import _build_tecnico_dashboard
 
 
@@ -54,6 +54,30 @@ class DashPiesTest(SmokeTestCase):
 
     def _dash(self):
         return json.loads(_build_tecnico_dashboard(self.tecnico.id))
+
+    def test_lista_grafica_siete_dias_consecutivos_y_sin_inventar_eventos(self):
+        anterior = self._ticket(Ticket.Estado.ABIERTO, Ticket.Prioridad.BAJA, self.cat_a, "Hace cuatro días")
+        Ticket.objects.filter(pk=anterior.pk).update(fecha_creacion=timezone.now() - timedelta(days=4))
+        self._ticket(Ticket.Estado.ABIERTO, Ticket.Prioridad.BAJA, self.cat_a, "Hoy")
+        respuesta = self.client.get(reverse("tickets:lista"))
+        historico = respuesta.context["ticket_kpi_historico"]
+        self.assertEqual(len(historico["labels"]), 7)
+        self.assertEqual(historico["series"]["total"], [0, 0, 1, 0, 0, 0, 1])
+
+    def test_lista_cuenta_y_filtra_tickets_con_presion_sin_duplicarlos(self):
+        presionado = self._ticket(Ticket.Estado.ABIERTO, Ticket.Prioridad.BAJA, self.cat_a, "Con seguimiento")
+        self._ticket(Ticket.Estado.ABIERTO, Ticket.Prioridad.BAJA, self.cat_a, "Sin seguimiento")
+        for _ in range(2):
+            TicketComentario.objects.create(ticket=presionado, comentario="Seguimiento", es_presion=True)
+        otro = Usuario.objects.create_user(email="otro@x.com", password="x", nombre="Otro", rol=Usuario.Rol.TECNICO)
+        ajeno = self._ticket(Ticket.Estado.ABIERTO, Ticket.Prioridad.BAJA, self.cat_a, "Ajeno")
+        ajeno.tecnico_asignado = otro
+        ajeno.save()
+        TicketComentario.objects.create(ticket=ajeno, comentario="Seguimiento", es_presion=True)
+        respuesta = self.client.get(reverse("tickets:lista"), {"presion": "1"})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.context["stats"]["con_presion"], 1)
+        self.assertEqual([t.pk for t in respuesta.context["page_obj"].object_list], [presionado.pk])
 
     def test_lista_permite_quince_y_todos_con_busqueda(self):
         for i in range(17):

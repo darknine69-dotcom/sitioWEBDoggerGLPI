@@ -557,6 +557,7 @@ table.data-table tbody tr.ue-row.is-open { background: #FFF9ED; box-shadow: 0 10
 .usuarios-page .users-tabs-bar .tab-pill:nth-child(1) .icon,.usuarios-page .users-tabs-bar .tab-pill:nth-child(1).active .icon { color:#dc2626; background:linear-gradient(145deg,#ffe4e6,#fff1f2); }
 .usuarios-page .users-tabs-bar .tab-pill:nth-child(2) .icon,.usuarios-page .users-tabs-bar .tab-pill:nth-child(2).active .icon { color:#2563eb; background:linear-gradient(145deg,#dbeafe,#eff6ff); }
 .usuarios-page .users-tabs-bar .tab-pill:nth-child(3) .icon,.usuarios-page .users-tabs-bar .tab-pill:nth-child(3).active .icon { color:#059669; background:linear-gradient(145deg,#d1fae5,#ecfdf5); }
+.usuarios-page .users-tabs-bar .tab-pill:nth-child(4) .icon,.usuarios-page .users-tabs-bar .tab-pill:nth-child(4).active .icon { color:#7c3aed; background:linear-gradient(145deg,#ede9fe,#f5f3ff); }
 @media (prefers-reduced-motion:reduce) { .usuarios-page .users-tabs-bar::after { transition:none; } }
 .usuarios-page .users-tabs-bar .tab-pill span { min-width:25px; height:25px; border-radius:8px; }
 .usuarios-page .users-tabs-bar .tab-pill small { padding:4px 7px; border-radius:7px; color:#b45309; background:#fffbeb; font-size:10px; }
@@ -629,11 +630,94 @@ table.data-table tbody tr.ue-row.is-open { background: #FFF9ED; box-shadow: 0 10
 .usuarios-page #tablaUsuarios .ue-name-line .ue-dot-w { left:auto; right:0; bottom:0; margin:0; }
 .usuarios-page #tablaUsuarios .ue-user-identity { flex:1 1 auto; min-width:0; }
 .usuarios-page #tablaUsuarios .ue-name-line .file-chip { flex:none; }
+/* Pestañas y búsqueda comparten una sola superficie de trabajo. */
+.usuarios-page .users-command-panel { margin:0 0 16px; padding:10px; border:1px solid var(--line); border-radius:16px; background:var(--dogger-paper); box-shadow:0 4px 18px rgba(15,23,42,.06); }
+.usuarios-page .users-command-panel .users-tabs-bar { margin:0; padding:0 0 10px; border:0 !important; border-radius:0; background:transparent !important; box-shadow:none !important; }
+.usuarios-page .users-command-panel .table-toolbar { margin:0; padding:10px 0 0; border:0 !important; border-radius:0; background:transparent !important; box-shadow:none !important; }
+.usuarios-page .users-command-panel .users-tabs-bar::after { bottom:3px; }
+.usuarios-page .users-command-top { display:flex; align-items:center; gap:10px; }
+.usuarios-page .users-command-top .users-tabs-bar { flex:1 1 auto; min-width:0; }
+.usuarios-page .users-command-actions { display:flex; align-items:center; flex:none; gap:8px; }
+.usuarios-page .users-search-toggle { display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid var(--line); border-radius:10px; color:var(--ink); background:var(--dogger-paper); cursor:pointer; }
+.usuarios-page .users-search-toggle:hover,.usuarios-page .users-search-toggle[aria-expanded="true"] { color:var(--dogger-red); border-color:var(--dogger-red); }
+.usuarios-page .users-search-toggle .icon { width:19px; height:19px; }
+.usuarios-page .users-command-panel .table-toolbar[hidden],.usuarios-page .users-search-toggle[hidden] { display:none !important; }
+.usuarios-page .users-command-panel .table-toolbar { display:block; }
+.usuarios-page .users-search-row { display:flex; gap:12px; align-items:center; }
+.usuarios-page .users-search-row .search-field { flex:1 1 auto; max-width:none; min-width:0; }
+.usuarios-page .users-search-row input { flex:1 1 auto; width:0; min-width:0; }
+.usuarios-page [data-users-search-clear] { border:0; background:transparent; color:var(--ink-muted); font-size:22px; cursor:pointer; padding:0 10px; }
+.usuarios-page .users-advanced { margin-top:12px; padding:16px; border:1px solid var(--line); border-radius:10px; background:var(--dogger-paper); animation:users-filter-in .2s ease-in-out; }
+.usuarios-page .users-advanced[hidden] { display:none; }
+@keyframes users-filter-in { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:none; } }
+.usuarios-page .users-advanced-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+.usuarios-page .users-advanced-grid label { display:grid; gap:5px; min-width:0; color:var(--ink-muted); font-size:12px; }
+.usuarios-page .users-advanced-grid :is(select,input) { box-sizing:border-box; width:100%; min-width:0; height:42px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:var(--dogger-paper); color:var(--ink); font-size:13px; }
+.usuarios-page .users-advanced-checks,.usuarios-page .users-advanced-actions,.usuarios-page .users-active-filters { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; }
+.usuarios-page .users-advanced-checks label { display:flex; align-items:center; gap:6px; font-size:13px; }
+.usuarios-page .users-advanced-actions { justify-content:flex-end; }
+.usuarios-page .users-filter-note { color:var(--ink-muted); font-size:12px; margin:10px 0 0; }
+.usuarios-page .users-active-filters:empty { display:none; }
+.usuarios-page .users-active-filters button { border:1px solid var(--line); border-radius:999px; padding:5px 9px; color:var(--ink); background:var(--dogger-paper); cursor:pointer; font-size:12px; }
+.usuarios-page .toolbar-count { display:block; margin-top:8px; color:var(--ink-muted); font-size:12px; }
+/* Panel compacto de filtros para ambos temas. */
+.usuarios-page .users-search-row { flex-wrap:wrap; gap:12px; }
+.usuarios-page .users-search-row .search-field { flex:0 1 580px; max-width:580px; min-height:42px; height:42px; }
+.usuarios-page .users-search-shortcut { flex:none; padding:4px 7px; border-radius:6px; background:var(--line); color:var(--ink-muted); font:600 11px var(--font-body); white-space:nowrap; }
+.usuarios-page .users-search-row .users-filter-button { height:42px; min-height:42px; padding:0 10px; gap:6px; border-color:var(--dogger-red); color:var(--dogger-red); }
+.usuarios-page .users-filter-chevron { transition:transform .2s ease; }
+.usuarios-page [data-users-advanced-toggle][aria-expanded="true"] .users-filter-chevron { transform:rotate(180deg); }
+.usuarios-page .users-active-filters { flex:1 1 220px; margin:0; gap:8px; }
+.usuarios-page .users-active-filters::before { content:'Filtros activos:'; color:var(--ink-muted); font-size:12px; font-weight:600; }
+.usuarios-page .users-active-filters button { padding:5px 10px; border-color:var(--dogger-red); }
+.usuarios-page .users-advanced { padding:14px 16px 10px; border-radius:14px; }
+.usuarios-page .users-advanced-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 20px; align-items:start; }
+.usuarios-page .users-advanced-grid label > span:not(.users-visually-hidden),.usuarios-page .users-control-heading { display:flex; align-items:center; gap:7px; min-height:16px; color:var(--ink); font-size:12px; font-weight:600; }
+.usuarios-page .users-advanced-grid .icon { width:15px; height:15px; flex:none; }
+.usuarios-page .users-advanced-grid :is(select,input[type="date"]) { height:36px; border-radius:9px; }
+.usuarios-page .users-date-group,.usuarios-page .users-quick-group { display:grid; gap:5px; min-width:0; }
+.usuarios-page .users-date-group > div { display:flex; gap:6px; }
+.usuarios-page .users-date-group label { min-width:0; flex:1 1 0; }
+.usuarios-page .users-visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.usuarios-page .users-advanced-checks { margin:0; gap:8px 14px; min-height:36px; }
+.usuarios-page .users-advanced-checks label { display:flex; align-items:center; gap:6px; font-size:12px; white-space:nowrap; }
+.usuarios-page .users-advanced-checks input { appearance:none; position:relative; flex:none; width:34px; height:20px; margin:0; border:0; border-radius:999px; background:#94a3b8; cursor:pointer; }
+.usuarios-page .users-advanced-checks input::before { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:white; transition:transform .2s ease; }
+.usuarios-page .users-advanced-checks input:checked { background:var(--dogger-red); }
+.usuarios-page .users-advanced-checks input:checked::before { transform:translateX(14px); }
+.usuarios-page .users-advanced-checks input:focus-visible { outline:2px solid var(--dogger-red); outline-offset:2px; }
+.usuarios-page .users-advanced-actions { margin-top:10px; gap:10px; }
+.usuarios-page .users-advanced-actions :is(button,.btn) { min-height:38px; padding:0 14px; font-size:13px; }
+.usuarios-page .users-advanced-actions .icon { width:16px; height:16px; }
+@media(min-width:1200px) {
+    .usuarios-page .users-command-panel { display:grid; grid-template-columns:minmax(0,auto) minmax(360px,1fr) auto; column-gap:12px; align-items:center; }
+    .usuarios-page .users-command-top,.usuarios-page .users-command-panel .table-toolbar { display:contents; }
+    .usuarios-page .users-command-panel .users-tabs-bar { grid-column:1; grid-row:1; min-width:0; padding-bottom:6px; }
+    .usuarios-page .users-search-row { grid-column:2; grid-row:1; flex-wrap:nowrap; min-width:0; }
+    .usuarios-page .users-search-row .search-field { flex:1 1 250px; min-width:0; }
+    .usuarios-page .users-search-row .users-filter-button { flex:none; }
+    .usuarios-page .users-active-filters:not(:empty) { position:absolute; z-index:2; top:100%; left:0; padding:8px; background:var(--dogger-paper); border:1px solid var(--line); border-radius:10px; }
+    .usuarios-page .users-search-row { position:relative; }
+    .usuarios-page .users-command-actions { grid-column:3; grid-row:1; }
+    .usuarios-page .users-advanced { grid-column:1 / -1; grid-row:2; }
+    .usuarios-page .toolbar-count,.usuarios-page [data-users-loading] { grid-column:1 / -1; }
+}
+html[data-theme="dark"] .usuarios-page .users-search-row .users-filter-button,html[data-theme="dark"] .usuarios-page .users-advanced-actions .users-filter-button { background:#1d2633; color:#f1f5f9; border-color:#59677b; }
+html[data-theme="dark"] .usuarios-page .users-search-row .users-filter-button[aria-expanded="true"] { border-color:#e52c3b; background:#411a24; }
+html[data-theme="dark"] .usuarios-page .users-advanced { background:#192330; border-color:#435165; }
+html[data-theme="dark"] .usuarios-page .users-advanced-grid :is(select,input[type="date"]) { background:#1d2836; color:#f1f5f9; border-color:#536176; color-scheme:dark; }
+@media(max-width:1000px) { .usuarios-page .users-advanced-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:620px) { .usuarios-page .users-advanced-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .usuarios-page .users-search-row { flex-wrap:wrap; } .usuarios-page .users-search-row .search-field { flex-basis:100%; } }
+@media(max-width:620px) { .usuarios-page .users-date-group,.usuarios-page .users-quick-group { grid-column:1 / -1; } .usuarios-page .users-active-filters { flex-basis:100%; } .usuarios-page .users-search-shortcut { display:none; } }
+@media(prefers-reduced-motion:reduce) { .usuarios-page .users-advanced { animation:none; } }
+@media(max-width:900px) { .usuarios-page .users-command-top { flex-wrap:wrap; } .usuarios-page .users-command-top .users-tabs-bar { flex-basis:100%; } .usuarios-page .users-command-actions { margin-left:auto; } }
 </style>
 {% endblock %}
 
 {% block content %}
 <main class="page">
+    <div class="users-command-panel">
+    <div class="users-command-top">
     <div class="tabs-bar users-tabs-bar">
         <a class="tab-pill {% if not tab %}active{% endif %}" {% if not tab %}aria-current="page"{% endif %} href="{% url 'tickets:usuarios' %}{% if q %}?q={{ q|urlencode }}{% endif %}">
             <svg class="icon icon-sm"><use href="#i-users"/></svg> Todos <span>{{ total }}</span>
@@ -644,16 +728,38 @@ table.data-table tbody tr.ue-row.is-open { background: #FFF9ED; box-shadow: 0 10
         <a class="tab-pill {% if tab == 'tecnico' %}active{% endif %}" {% if tab == 'tecnico' %}aria-current="page"{% endif %} href="?rol=tecnico{% if q %}&q={{ q|urlencode }}{% endif %}">
             <svg class="icon icon-sm"><use href="#i-wrench"/></svg> Técnicos <span>{{ n_tecnicos }}</span> <small>({{ n_tecnicos_glpi }} en GLPI)</small>
         </a>
+        <a class="tab-pill {% if tab == 'observador' %}active{% endif %}" {% if tab == 'observador' %}aria-current="page"{% endif %} href="?rol=observador{% if q %}&q={{ q|urlencode }}{% endif %}">
+            <svg class="icon icon-sm"><use href="#i-eye"/></svg> Observadores <span>{{ n_observadores }}</span>
+        </a>
+    </div>
+    <div class="users-command-actions">
+        {% if tab == 'tecnico' %}<a href="{% url 'tickets:usuarios_importar_glpi' %}" class="link-clear" title="Volver a consultar GLPI"><svg class="icon icon-sm"><use href="#i-refresh"/></svg> GLPI</a>{% endif %}
+        <button type="button" class="btn btn-primary users-new-button" data-open-modal="#modal-usuario" data-new-user data-default-rol="{{ tab }}"><svg class="icon"><use href="#i-plus"/></svg> Nueva cuenta</button>
+    </div>
     </div>
 
-    <form method="get" class="table-toolbar" data-ajax-table-form="usuarios">
-        {% if tab %}<input type="hidden" name="rol" value="{{ tab }}">{% endif %}
-        <label class="search-field">
+    <form method="get" class="table-toolbar" id="usuariosFiltros" data-ajax-table-form="usuarios">
+        <input type="hidden" name="rol" value="{{ tab }}">
+        <div class="users-search-row"><label class="search-field">
             <svg class="icon icon-sm"><use href="#i-search"/></svg>
-            <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre, correo o contacto…" />
+            <input type="search" name="q" value="{{ q }}" placeholder="Nombre, correo, contacto o ID de GLPI" aria-label="Buscar usuarios" />
+            <button type="button" data-users-search-clear aria-label="Borrar búsqueda">×</button>
         </label>
+        <button type="button" class="users-filter-button" data-users-advanced-toggle aria-expanded="false" aria-controls="usuariosAvanzados"><svg class="icon"><use href="#i-filter"/></svg> Filtros avanzados <svg class="icon users-filter-chevron"><use href="#i-chevron-down"/></svg></button><div class="users-active-filters" data-users-active-filters></div></div>
+        <div id="usuariosAvanzados" class="users-advanced" hidden>
+        <div class="users-advanced-grid">
+        <label data-filter-label="Rol"><span><svg class="icon"><use href="#i-user"/></svg> Rol</span><select name="rol_filtro"><option value="">Todos los roles</option>{% for valor, texto in roles_filtro %}<option value="{{ valor }}" {% if rol_filtro == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select></label>
+        <label data-filter-label="Estado"><span><svg class="icon"><use href="#i-activity"/></svg> Estado</span><select name="estado"><option value="">Todos</option><option value="activo" {% if estado_filtro == 'activo' %}selected{% endif %}>Activos</option><option value="inactivo" {% if estado_filtro == 'inactivo' %}selected{% endif %}>Inactivos</option></select></label>
+        <label data-filter-label="Punto de venta"><span><svg class="icon"><use href="#i-store"/></svg> Punto de venta</span><select name="punto"><option value="">Todos</option>{% for punto in puntos_filtro %}<option value="{{ punto }}" {% if request.GET.punto == punto %}selected{% endif %}>{{ punto }}</option>{% endfor %}</select></label>
+        <label data-filter-label="Zona"><span><svg class="icon"><use href="#i-map-pin"/></svg> Zona</span><select name="zona"><option value="">Todas</option>{% for zona in zonas_filtro %}<option value="{{ zona.pk }}" {% if request.GET.zona == zona.pk|stringformat:'s' %}selected{% endif %}>{{ zona.nombre }} · {{ zona.observador.nombre }}</option>{% endfor %}</select></label>
+        <label data-filter-label="Vinculación GLPI"><span><svg class="icon"><use href="#i-wrench"/></svg> GLPI</span><select name="glpi"><option value="">Todos</option><option value="con" {% if glpi_filtro == 'con' %}selected{% endif %}>Vinculados</option><option value="sin" {% if glpi_filtro == 'sin' %}selected{% endif %}>No vinculados</option></select></label>
+        <label data-filter-label="Actividad"><span><svg class="icon"><use href="#i-clock"/></svg> Actividad</span><select name="actividad"><option value="">Todas</option><option value="reciente" {% if request.GET.actividad == 'reciente' %}selected{% endif %}>Últimos 7 días</option><option value="sin_actividad" {% if request.GET.actividad == 'sin_actividad' %}selected{% endif %}>Sin actividad registrada</option></select></label>
+        <div class="users-date-group"><span class="users-control-heading"><svg class="icon"><use href="#i-calendar"/></svg> Rango de último acceso</span><div><label data-filter-label="Desde"><span class="users-visually-hidden">Desde</span><input aria-label="Último acceso desde" type="date" name="acceso_desde" value="{{ request.GET.acceso_desde }}"></label><label data-filter-label="Hasta"><span class="users-visually-hidden">Hasta</span><input aria-label="Último acceso hasta" type="date" name="acceso_hasta" value="{{ request.GET.acceso_hasta }}"></label></div></div>
+        <div class="users-quick-group"><span class="users-control-heading">Opciones rápidas</span><div class="users-advanced-checks"><label><input type="checkbox" name="en_linea" value="1" {% if request.GET.en_linea == '1' %}checked{% endif %}> Solo en línea</label><label><input type="checkbox" name="con_tickets" value="1" {% if request.GET.con_tickets == '1' %}checked{% endif %}> Con tickets</label><label><input type="checkbox" name="sin_actividad" value="1" {% if request.GET.sin_actividad == '1' %}checked{% endif %}> Sin actividad</label></div></div>
+        </div><div class="users-advanced-actions"><button type="button" class="users-filter-button" data-users-reset><svg class="icon"><use href="#i-refresh"/></svg> Restablecer</button><button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-filter"/></svg> Aplicar filtros</button></div></div>
+        <div hidden>
         <div class="users-toolbar-select users-toolbar-picker users-toolbar-picker--estado" data-toolbar-picker data-selected-value="{{ estado_filtro|default:'todos' }}">
-            <input type="hidden" name="estado" value="{{ estado_filtro }}">
+            <input type="hidden" value="{{ estado_filtro }}">
             <span>Estado</span>
             <details>
                 <summary><b data-picker-label>{% if estado_filtro == 'activo' %}Activos{% elif estado_filtro == 'inactivo' %}Inactivos{% else %}Todos{% endif %}</b><svg class="icon"><use href="#i-chevron-down"/></svg></summary>
@@ -665,7 +771,7 @@ table.data-table tbody tr.ue-row.is-open { background: #FFF9ED; box-shadow: 0 10
             </details>
         </div>
         <div class="users-toolbar-select users-toolbar-picker" data-toolbar-picker>
-            <input type="hidden" name="rol_filtro" value="{{ rol_filtro }}">
+            <input type="hidden" value="{{ rol_filtro }}">
             <span>Rol</span>
             <details>
                 <summary><b data-picker-label>{% if rol_filtro == 'usuario' %}Punto de venta{% elif rol_filtro == 'tecnico' %}Técnico{% elif rol_filtro == 'admin' %}Administrador{% elif rol_filtro == 'observador' %}Observador{% else %}Todos{% endif %}</b><svg class="icon"><use href="#i-chevron-down"/></svg></summary>
@@ -678,15 +784,11 @@ table.data-table tbody tr.ue-row.is-open { background: #FFF9ED; box-shadow: 0 10
                 </div>
             </details>
         </div>
-        <button type="submit" class="users-filter-button"><svg class="icon"><use href="#i-filter"/></svg> Filtros</button>
-        {% if q or estado_filtro or rol_filtro or glpi_filtro %}<a href="{% url 'tickets:usuarios' %}" class="users-clear-button">Limpiar</a>{% endif %}
+        </div>
         <span class="toolbar-count">{{ page_obj.paginator.count }} de {{ total }}</span>
-        {% if tab == 'tecnico' %}
-        <a href="{% url 'tickets:usuarios_importar_glpi' %}" class="link-clear"
-           title="Volver a consultar GLPI ahora (también se sincroniza solo al abrir el panel)"><svg class="icon icon-sm"><use href="#i-refresh"/></svg> GLPI</a>
-        {% endif %}
-        <button type="button" class="btn btn-primary users-new-button" data-open-modal="#modal-usuario" data-new-user data-default-rol="{{ tab }}"><svg class="icon"><use href="#i-plus"/></svg> Nueva cuenta</button>
+        <span data-users-loading role="status" class="users-filter-note" hidden>Actualizando resultados…</span>
     </form>
+    </div>
 
     {% if glpi_error %}
     <div class="notice-box">
@@ -831,7 +933,7 @@ table.data-table tbody tr.ue-row.is-open { background: #FFF9ED; box-shadow: 0 10
                                             {% if u.activo %}Desactivar cuenta{% else %}Activar cuenta{% endif %}
                                         </button>
                                     </form>
-                                    <form method="post" action="{% url 'tickets:usuario_eliminar' u.pk %}"
+                                    <form method="post" action="{% url 'tickets:usuario_eliminar' u.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"
                                           onsubmit="return confirm('¿Eliminar definitivamente a {{ u.nombre|escapejs }}? Los tickets asignados quedarán sin técnico.');">
                                         {% csrf_token %}
                                         <button type="submit" class="row-menu-item danger"><svg class="icon"><use href="#i-trash"/></svg> Eliminar cuenta</button>
@@ -1042,6 +1144,21 @@ table.data-table tbody tr.ue-row.is-open { background: #FFF9ED; box-shadow: 0 10
 {% block extra_js %}
 <script>
 (function () {
+    var botonBusqueda = document.querySelector('[data-users-search-toggle]');
+    var filtrosUsuarios = document.getElementById('usuariosFiltros');
+    if (botonBusqueda && filtrosUsuarios) {
+        var abiertos = false;
+        try { abiertos = sessionStorage.getItem('usuarios-filtros-abiertos') === '1'; } catch (error) {}
+        function mostrarFiltros(mostrar) {
+            filtrosUsuarios.hidden = !mostrar;
+            botonBusqueda.setAttribute('aria-expanded', String(mostrar));
+            botonBusqueda.setAttribute('aria-label', mostrar ? 'Ocultar búsqueda y filtros' : 'Mostrar búsqueda y filtros');
+            try { sessionStorage.setItem('usuarios-filtros-abiertos', mostrar ? '1' : '0'); } catch (error) {}
+        }
+        mostrarFiltros(abiertos);
+        botonBusqueda.hidden = false;
+        botonBusqueda.addEventListener('click', function () { mostrarFiltros(filtrosUsuarios.hidden); });
+    }
     var barra = document.querySelector('.users-tabs-bar');
     if (!barra) return;
     var activo = barra.querySelector('.tab-pill.active');
@@ -1057,7 +1174,17 @@ table.data-table tbody tr.ue-row.is-open { background: #FFF9ED; box-shadow: 0 10
         var enlace = e.target.closest('a.tab-pill');
         if (!enlace || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || enlace.target || enlace === activo || navegando) return;
         e.preventDefault(); navegando = true; mover(enlace);
-        window.setTimeout(function () { window.location.href = enlace.href; }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
+        var destino = new URL(enlace.href, location.href);
+        var formulario = document.getElementById('usuariosFiltros');
+        if (formulario) {
+            var parametros = new URLSearchParams(new FormData(formulario));
+            var rolPestana = destino.searchParams.get('rol') || '';
+            var rolFiltro = parametros.get('rol_filtro');
+            parametros.set('rol', rolPestana);
+            if (rolFiltro && rolPestana && !(rolPestana === rolFiltro || (rolPestana === 'tecnico' && rolFiltro === 'admin'))) parametros.delete('rol_filtro');
+            destino.search = parametros.toString();
+        }
+        window.setTimeout(function () { window.location.href = destino.href; }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
     });
 })();
 </script>

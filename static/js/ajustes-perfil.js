@@ -46,6 +46,29 @@
             document.getElementById("perfil-photo-zoom-value").textContent = zoom.value + "%";
         }
         [zoom, posX, posY].forEach(function (control) { control.addEventListener("input", dibujar); });
+        document.getElementById("perfil-photo-reset").addEventListener("click", function () {
+            zoom.value = 100; posX.value = posY.value = 0; dibujar();
+        });
+        var arrastre = null;
+        lienzo.addEventListener("pointerdown", function (event) {
+            if (event.button !== 0 || !imagen.naturalWidth) return;
+            var escala = Math.max(lienzo.width / imagen.naturalWidth, lienzo.height / imagen.naturalHeight) * Number(zoom.value) / 100;
+            arrastre = { x: event.clientX, y: event.clientY, inicioX: Number(posX.value), inicioY: Number(posY.value),
+                excesoX: imagen.naturalWidth * escala - lienzo.width, excesoY: imagen.naturalHeight * escala - lienzo.height };
+            lienzo.setPointerCapture(event.pointerId);
+            lienzo.classList.add("is-dragging");
+        });
+        lienzo.addEventListener("pointermove", function (event) {
+            if (!arrastre) return;
+            var ratio = lienzo.width / lienzo.getBoundingClientRect().width;
+            if (arrastre.excesoX > 0) posX.value = Math.max(-100, Math.min(100, arrastre.inicioX + (event.clientX - arrastre.x) * ratio * 200 / arrastre.excesoX));
+            if (arrastre.excesoY > 0) posY.value = Math.max(-100, Math.min(100, arrastre.inicioY + (event.clientY - arrastre.y) * ratio * 200 / arrastre.excesoY));
+            dibujar();
+        });
+        function terminarArrastre() { arrastre = null; lienzo.classList.remove("is-dragging"); }
+        lienzo.addEventListener("pointerup", terminarArrastre);
+        lienzo.addEventListener("pointercancel", terminarArrastre);
+        lienzo.addEventListener("lostpointercapture", terminarArrastre);
         foto.addEventListener("change", function () {
             var archivo = foto.files && foto.files[0]; if (!archivo) return;
             var error = !/^image\/(jpeg|png|gif|webp)$/i.test(archivo.type) ? "Selecciona una imagen JPG, PNG, GIF o WebP." : archivo.size > 2 * 1024 * 1024 ? "La foto no debe pesar más de 2 MB." : "";
@@ -74,6 +97,24 @@
         });
         quitar.addEventListener("click", function () { lectura++; confirmado = null; foto.value = ""; borrar.checked = true; quitar.hidden = true; vista(""); estado.textContent = "La foto se eliminará al guardar los cambios."; mostrarError(""); });
         if (form) form.addEventListener("reset", function () { lectura++; confirmado = null; mostrarError(""); estado.textContent = ""; quitar.hidden = foto.dataset.tieneAvatar !== "1"; var actual = document.getElementById("avatar-preview"); actual.replaceWith(original.cloneNode(true)); });
+    }
+    var password = document.getElementById("id_password_nueva");
+    var indicador = document.getElementById("perfil-password-strength");
+    if (password && indicador) {
+        var texto = document.getElementById("perfil-password-strength-text");
+        var consejo = document.getElementById("perfil-password-advice");
+        function evaluarPassword() {
+            var valor = password.value;
+            var variedad = [/[a-záéíóúñ]/.test(valor), /[A-ZÁÉÍÓÚÑ]/.test(valor), /\d/.test(valor), /[^\p{L}\p{N}\s]/u.test(valor)].filter(Boolean).length;
+            var repetida = /^(.)\1+$/.test(valor) || /^(?:123456|password|contrase(?:ñ|n)a|qwerty)/i.test(valor);
+            var nivel = !valor ? "empty" : valor.length < 8 || repetida ? "weak" : valor.length >= 12 && variedad >= 3 ? "strong" : variedad >= 2 ? "medium" : "weak";
+            var etiquetas = {empty: "Escribe una contraseña", weak: "Débil", medium: "Moderada", strong: "Fuerte"};
+            indicador.dataset.level = nivel;
+            texto.textContent = etiquetas[nivel];
+            consejo.textContent = nivel === "empty" ? "Usa al menos 8 caracteres; una frase única y más larga ofrece mayor protección." : nivel === "weak" ? "Usa al menos 8 caracteres y evita palabras o secuencias comunes." : nivel === "medium" ? "Cumple el mínimo de 8 caracteres. Una contraseña más larga y variada ofrece mayor protección." : "Usa esta contraseña solo para esta cuenta.";
+        }
+        password.addEventListener("input", evaluarPassword);
+        evaluarPassword();
     }
     pagina.querySelectorAll("[data-toggle-password]").forEach(function (boton) {
         boton.addEventListener("click", function () {

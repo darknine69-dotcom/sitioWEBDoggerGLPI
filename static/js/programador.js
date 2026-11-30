@@ -1569,7 +1569,7 @@ if (data.festivos[fecha]) nota = "Festivo: " + data.festivos[fecha];
                 var confirmacion = formularioEvento.get("editar_id") ? ["Anuncio actualizado", "Los cambios se guardaron correctamente."] : (confirmaciones[tipoEvento] || confirmaciones.proyecto);
                 state.fechaActiva = formularioEvento.get("fecha");
                 cerrarModales();
-                mostrarDialogo(confirmacion[0], confirmacion[1], detalles, [{ texto: "Entendido", primaria: true, callback: function () { if (focoAnterior && focoAnterior.isConnected) focoAnterior.focus(); } }, { texto: "Ver en calendario", callback: function () { document.querySelector('[data-tab="programador"]').click(); var celda = document.querySelector('.prog-day[data-fecha="' + state.fechaActiva + '"]'); if (celda) celda.scrollIntoView({ behavior: "smooth", block: "center" }); } }], tipoEvento);
+                mostrarDialogo(confirmacion[0], confirmacion[1], detalles, [{ texto: "Entendido", primaria: true, callback: function () { if (focoAnterior && focoAnterior.isConnected) focoAnterior.focus(); } }, { texto: "Ver en calendario", callback: function () { document.querySelector('[data-tab="programador"]').click(); var celda = document.querySelector('.prog-day[data-fecha="' + state.fechaActiva + '"]'); if (celda) celda.scrollIntoView({ behavior: window.DoggerScroll.behavior(), block: "center" }); } }], tipoEvento);
                 load();
             }, function () { delete $("modalEvento").dataset.guardando; guardarEvento.disabled = false; guardarEvento.innerHTML = textoGuardarEvento; });
         });
@@ -1590,7 +1590,7 @@ if (data.festivos[fecha]) nota = "Festivo: " + data.festivos[fecha];
             post(U.disp, fd, function () {
                 state.fechaActiva = fd.get("fecha");
                 cerrarModales();
-                mostrarDialogo("Disponibilidad programada", "La disponibilidad del técnico se registró correctamente.", [["Técnico", nombreTecnico], ["Fecha", fd.get("fecha")], ["Estado", estadoDisp]], [{ texto: "Entendido", primaria: true, callback: function () { if (focoAnterior && focoAnterior.isConnected) focoAnterior.focus(); } }, { texto: "Ver en calendario", callback: function () { document.querySelector('[data-tab="programador"]').click(); var celda = document.querySelector('.prog-day[data-fecha="' + state.fechaActiva + '"]'); if (celda) celda.scrollIntoView({ behavior: "smooth", block: "center" }); } }], "disponibilidad");
+                mostrarDialogo("Disponibilidad programada", "La disponibilidad del técnico se registró correctamente.", [["Técnico", nombreTecnico], ["Fecha", fd.get("fecha")], ["Estado", estadoDisp]], [{ texto: "Entendido", primaria: true, callback: function () { if (focoAnterior && focoAnterior.isConnected) focoAnterior.focus(); } }, { texto: "Ver en calendario", callback: function () { document.querySelector('[data-tab="programador"]').click(); var celda = document.querySelector('.prog-day[data-fecha="' + state.fechaActiva + '"]'); if (celda) celda.scrollIntoView({ behavior: window.DoggerScroll.behavior(), block: "center" }); } }], "disponibilidad");
                 load();
             }, function () { delete $("modalDisp").dataset.guardando; guardarDisponibilidad.disabled = !$('dispTipo').value; guardarDisponibilidad.innerHTML = textoGuardarDisp; });
         });

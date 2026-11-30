@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static asset %}
 
 {% block title %}Dogger · Ajustes de cuenta{% endblock %}
 {% block body_class %}admin-shell{% endblock %}
@@ -214,79 +214,55 @@ html[data-theme="dark"] .cierre-toast { background:#193c2b; color:#b6efc9; borde
     .profile-ident-actions .btn { flex: 1 1 140px; }
 }
 </style>
+<link rel="stylesheet" href="{% asset 'css/cuenta-rediseno.css' %}">
 {% endblock %}
 
 {% block content %}
 <main class="page page-corporate profile-page">
     <div class="profile-grid">
-        <!-- ==== Identidad ==== -->
-        <aside class="profile-card profile-ident">
-            <div class="profile-avatar">
-                {% if request.user.avatar %}
-                <img src="{{ request.user.avatar.url }}" alt="{{ request.user.nombre }}">
-                {% else %}
-                {{ request.user.iniciales }}
-                {% endif %}
-            </div>
-            <span class="badge-role badge-role-perfil {{ request.user.rol }}">{{ request.user.get_rol_display }}</span>
-            <h3>{{ request.user.nombre }}</h3>
-            <p class="profile-email">{{ request.user.email }}</p>
-
-            <dl class="profile-facts">
-                <div><dt>Ubicación</dt><dd>{{ request.user.ubicacion|default:"—" }}</dd></div>
-                <div><dt>Teléfono</dt><dd>{{ request.user.telefono|default:"—" }}</dd></div>
-                <div><dt>Miembro</dt><dd>{{ request.user.fecha_creacion|date:"d/m/Y" }}</dd></div>
-            </dl>
-
-            <div class="profile-ident-actions">
-                <a class="btn btn-primary btn-sm" href="{% url 'accounts:ajustes' %}">
-                    <svg class="icon"><use href="#i-user"/></svg> Mi perfil
-                </a>
-            </div>
-        </aside>
-
         <!-- ==== Ajustes ==== -->
         <div class="profile-main">
-            <nav class="profile-tabs" id="profileTabs">
-                <button type="button" data-tab="visualizacion" class="is-active"><svg class="icon-sm"><use href="#i-eye"/></svg> Visualización</button>
-                <button type="button" data-tab="general"><svg class="icon-sm"><use href="#i-settings"/></svg> General</button>
-                <button type="button" data-tab="accesibilidad"><svg class="icon-sm"><use href="#i-help"/></svg> Accesibilidad</button>
-                <button type="button" data-tab="navegacion"><svg class="icon-sm"><use href="#i-layers"/></svg> Navegación</button>
+            <nav class="profile-tabs" id="profileTabs" role="tablist" aria-label="Preferencias de cuenta">
+                <button type="button" id="tab-visualizacion" role="tab" aria-controls="panel-visualizacion" aria-selected="true" tabindex="0" data-tab="visualizacion" class="is-active"><svg class="icon-sm"><use href="#i-eye"/></svg> Visualización</button>
+                <button type="button" id="tab-general" role="tab" aria-controls="panel-general" aria-selected="false" tabindex="-1" data-tab="general"><svg class="icon-sm"><use href="#i-settings"/></svg> General</button>
+                <button type="button" id="tab-accesibilidad" role="tab" aria-controls="panel-accesibilidad" aria-selected="false" tabindex="-1" data-tab="accesibilidad"><svg class="icon-sm"><use href="#i-help"/></svg> Accesibilidad</button>
+                <button type="button" id="tab-navegacion" role="tab" aria-controls="panel-navegacion" aria-selected="false" tabindex="-1" data-tab="navegacion"><svg class="icon-sm"><use href="#i-layers"/></svg> Navegación</button>
             </nav>
 
             <!-- Visualización -->
-            <section class="profile-card profile-panel active" data-panel="visualizacion">
+            <section class="profile-card profile-panel active" id="panel-visualizacion" role="tabpanel" aria-labelledby="tab-visualizacion" data-panel="visualizacion">
                 <div class="profile-panel-head">
                     <div><h3>Apariencia</h3><p>Elige el modo de visualización de la plataforma.</p></div>
                     <span class="profile-save-hint"><svg class="icon"><use href="#i-check"/></svg> Guardado automático</span>
                 </div>
-                <div class="prof-mode-grid">
+                <div class="prof-mode-grid" role="radiogroup" aria-label="Tema de la interfaz">
                     <label class="prof-radio">
                         <input type="radio" name="prefTema" value="light">
-                        <span class="prof-radio-box">
+                        <span class="prof-radio-box"><span class="theme-preview theme-preview--light" aria-hidden="true"><i></i><em><b></b><b></b></em></span><span class="theme-check" aria-hidden="true">&#10003;</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
                             <b>Claro</b>
                         </span>
                     </label>
                     <label class="prof-radio">
                         <input type="radio" name="prefTema" value="dark">
-                        <span class="prof-radio-box">
+                        <span class="prof-radio-box"><span class="theme-preview theme-preview--dark" aria-hidden="true"><i></i><em><b></b><b></b></em></span><span class="theme-check" aria-hidden="true">&#10003;</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
                             <b>Oscuro</b>
                         </span>
                     </label>
                     <label class="prof-radio">
                         <input type="radio" name="prefTema" value="system">
-                        <span class="prof-radio-box">
+                        <span class="prof-radio-box"><span class="theme-preview theme-preview--system" aria-hidden="true"><i></i><em><b></b><b></b></em></span><span class="theme-check" aria-hidden="true">&#10003;</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                             <b>Sistema</b>
                         </span>
                     </label>
                 </div>
+                <div class="appearance-options" id="appearanceOptions"></div>
             </section>
 
             <!-- Preferencias generales -->
-            <section class="profile-card profile-panel" data-panel="general">
+            <section class="profile-card profile-panel" id="panel-general" role="tabpanel" aria-labelledby="tab-general" data-panel="general">
                 <div class="profile-panel-head">
                     <div><h3>{{ perfil_textos.0 }}</h3><p>{{ perfil_textos.1 }}</p></div>
                 </div>
@@ -319,7 +295,7 @@ html[data-theme="dark"] .cierre-toast { background:#193c2b; color:#b6efc9; borde
             </section>
 
             <!-- Accesibilidad -->
-            <section class="profile-card profile-panel" data-panel="accesibilidad">
+            <section class="profile-card profile-panel" id="panel-accesibilidad" role="tabpanel" aria-labelledby="tab-accesibilidad" data-panel="accesibilidad">
                 <div class="profile-panel-head">
                     <div><h3>Accesibilidad</h3><p>Ajusta el tamaño del texto y el contraste de la interfaz.</p></div>
                 </div>
@@ -341,14 +317,27 @@ html[data-theme="dark"] .cierre-toast { background:#193c2b; color:#b6efc9; borde
             </section>
 
             <!-- Navegación -->
-            <section class="profile-card profile-panel" data-panel="navegacion">
-                <div class="profile-panel-head">
-                    <div><h3>Pestañas de navegación</h3><p>Organiza cómo se muestran las pestañas de la barra de menú.</p></div>
+            <section class="profile-card profile-panel" id="panel-navegacion" role="tabpanel" aria-labelledby="tab-navegacion" data-panel="navegacion">
+                <div class="profile-panel-head"><div><h3>Distribuci&#243;n del men&#250;</h3><p>Elige c&#243;mo organizar la navegaci&#243;n y tu cuenta.</p></div><span class="profile-save-hint"><svg class="icon"><use href="#i-check"/></svg> Guardado autom&#225;tico</span></div>
+                <details class="menu-desktop-settings" id="menuDesktopSettings" open>
+                <summary>Configurar para pantallas grandes</summary>
+                <p class="menu-layout-note">Estas opciones se aplican en pantallas grandes y se guardan en este navegador. En m&#243;viles se usa el men&#250; desplegable.</p>
+                <div class="menu-layout-choices" role="radiogroup" aria-label="Distribuci&#243;n del men&#250;">
+                  <label class="menu-layout-choice"><input type="radio" name="menuLayout" value="side"><span><span class="menu-layout-preview side" aria-hidden="true"><i></i><b></b><em></em></span><strong>Men&#250; lateral</strong><small>Navegaci&#243;n lateral y cuenta arriba</small></span></label>
+                  <label class="menu-layout-choice"><input type="radio" name="menuLayout" value="side-user"><span><span class="menu-layout-preview inverted" aria-hidden="true"><i></i><b></b><em></em></span><strong>Men&#250; superior</strong><small>Navegaci&#243;n y cuenta en el encabezado</small></span></label>
+                </div>
+                <div class="menu-layout-options">
+                  <label class="prof-row"><span class="prof-row-label"><b>Posici&#243;n de la barra lateral</b><small>Selecciona el lado del men&#250;.</small></span><select data-menu-setting="position"><option value="left">Izquierda</option><option value="right">Derecha</option></select></label>
+                  <label class="prof-row"><span class="prof-row-label"><b>Etiquetas de navegaci&#243;n</b><small>Los iconos conservan su descripci&#243;n accesible.</small></span><select data-menu-setting="labels"><option value="always">Siempre</option><option value="hover">Al pasar el cursor</option><option value="never">Solo iconos</option></select></label>
+                  <label class="prof-row"><span class="prof-row-label"><b>Indicador activo</b><small>Destaca la secci&#243;n actual.</small></span><select data-menu-setting="indicator"><option value="pill">Pastilla rellena</option><option value="line">L&#237;nea</option><option value="color">Solo color</option></select></label>
+                  <label class="prof-row"><span class="prof-row-label"><b>Barra lateral</b><small>Selecciona el estado inicial.</small></span><select data-menu-setting="state"><option value="remember">Recordar &#250;ltimo estado</option><option value="expanded">Expandida</option><option value="collapsed">Colapsada</option></select></label>
+                  <div class="menu-layout-actions"><button type="button" class="btn btn-outline btn-sm" id="menuLayoutReset"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Restablecer distribuci&#243;n</button></div>
                 </div>
                 <div class="prof-row">
                     <div class="prof-row-label"><b>Menú compacto</b><small>Reduce el alto de las pestañas de navegación.</small></div>
                     <label class="switch"><input type="checkbox" id="prefNavCompact"><span class="slider"></span></label>
                 </div>
+                </details>
                 <div class="prof-row">
                     <div class="prof-row-label"><b>Mostrar iconos</b><small>Muestra los iconos junto a cada pestaña.</small></div>
                     <label class="switch"><input type="checkbox" id="prefNavIcons" checked><span class="slider"></span></label>
@@ -395,7 +384,7 @@ html[data-theme="dark"] .cierre-toast { background:#193c2b; color:#b6efc9; borde
     </div>
 </main>
 
-<div class="profile-toast" id="profileToast">
+<div class="profile-toast" id="profileToast" role="status" aria-live="polite">
     <svg class="icon" style="width:13px;height:13px;color:#7BD88F;vertical-align:-2px"><use href="#i-check"/></svg>
     &nbsp;Preferencia guardada
 </div>
@@ -414,6 +403,8 @@ html[data-theme="dark"] .cierre-toast { background:#193c2b; color:#b6efc9; borde
     var toastTimer;
     function saved() {
         toast.classList.add("show");
+        var hint = document.querySelector(".profile-save-hint");
+        hint.classList.remove("just-saved"); void hint.offsetWidth; hint.classList.add("just-saved");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1600);
     }
@@ -606,14 +597,18 @@ html[data-theme="dark"] .cierre-toast { background:#193c2b; color:#b6efc9; borde
         colorGuardado && /^#[0-9a-f]{6}$/i.test(colorGuardado) ? colorGuardado : "");
 
     // Pestañas
+    var appearance = document.getElementById("appearanceOptions");
+    var palette = document.getElementById("prefPaletas");
+    [palette.previousElementSibling, palette, palette.nextElementSibling, document.querySelector('input[name="prefFuente"]').closest('.prof-row'), document.getElementById('prefNavCompact').closest('.prof-row')].forEach(function (node) { appearance.appendChild(node); });
     var tabs = Array.prototype.slice.call(document.querySelectorAll("#profileTabs button"));
     var panels = Array.prototype.slice.call(document.querySelectorAll(".profile-panel"));
     function mostrar(tab) {
-        tabs.forEach(function (t) { t.classList.toggle("is-active", t.getAttribute("data-tab") === tab); });
+        tabs.forEach(function (t) { var active = t.getAttribute("data-tab") === tab; t.classList.toggle("is-active", active); t.setAttribute("aria-selected", String(active)); t.tabIndex = active ? 0 : -1; });
         panels.forEach(function (p) { p.classList.toggle("active", p.getAttribute("data-panel") === tab); });
     }
     tabs.forEach(function (t) {
         t.addEventListener("click", function () { mostrar(t.getAttribute("data-tab")); });
+        t.addEventListener("keydown", function (e) { var i = tabs.indexOf(t), next; if (e.key === "ArrowRight") next = (i + 1) % tabs.length; else if (e.key === "ArrowLeft") next = (i + tabs.length - 1) % tabs.length; else if (e.key === "Home") next = 0; else if (e.key === "End") next = tabs.length - 1; else return; e.preventDefault(); tabs[next].focus(); mostrar(tabs[next].getAttribute("data-tab")); });
     });
     function abrirPreferenciaBuscada() {
         var mapa = {

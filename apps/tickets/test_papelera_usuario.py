@@ -41,6 +41,17 @@ class PapeleraDelUsuario(TestCase):
             estado=estado,
         )
 
+    def test_mi_panel_busca_codigo_hd_sin_ceros_ni_guion(self):
+        propio = self.ticket("HD-0030")
+        self.ticket("HD-0031")
+        self.ticket("HD-0130", dueno=self.otro)
+        self.client.force_login(self.user)
+        for consulta in ("HD 30", "hd-30", "HD0030", "30", "HD-0030"):
+            with self.subTest(consulta=consulta):
+                respuesta = self.client.get(reverse("tickets:mi_panel"), {"q": consulta})
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertEqual(list(respuesta.context["tickets"]), [propio])
+
     def test_resueltas_excluye_cierres_directos(self):
         from django.utils import timezone
 

@@ -325,7 +325,7 @@ html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
 <main class="page">
     <div class="tickets-stats">
         <div class="dash-stat-row dash-stat-row--mesas tickets-kpis">
-            <a class="dash-stat ticket-kpi dash-hov-total {% if not filtro_estado and sv == 'todas' %}is-active{% endif %}" href="{{ ticket_kpi_urls.total }}" title="Ver todos los tickets">
+            <a class="dash-stat ticket-kpi dash-hov-total {% if not filtro_estado and sv == 'todas' and request.GET.presion != '1' %}is-active{% endif %}" href="{{ ticket_kpi_urls.total }}" title="Ver todos los tickets">
                 <span class="dash-stat-icon">
                     <span class="dash-stat-value">{{ stats.total|default:0 }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-ticket"/></svg></span>
@@ -401,6 +401,14 @@ html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
                 </span>
                 {% with trend=ticket_kpi_historico.tendencias.sin_asignar %}{% if trend %}<span class="dash-stat-trend {{ trend.clase }}"><b>{{ trend.texto }}</b><small>vs. 7 días previos</small></span>{% endif %}{% endwith %}
                 <span class="ticket-kpi-spark" data-ticket-spark="sin_asignar" aria-label="Actividad de tickets sin asignar en los últimos siete días"></span>
+                <span class="ticket-kpi-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"/></svg></span>
+            </a>
+            <a class="dash-stat ticket-kpi dash-hov-sla-no {% if request.GET.presion == '1' %}is-active{% endif %}" href="{{ ticket_kpi_urls.con_presion }}" title="Ver tickets con solicitudes de seguimiento">
+                <span class="dash-stat-icon st-ic-sla-no">
+                    <span class="dash-stat-value st-sla-no">{{ stats.con_presion|default:0 }}</span>
+                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-message"/></svg></span>
+                </span>
+                <span class="dash-stat-body"><span class="dash-stat-label">Con presión</span><span class="dash-stat-hint">Tickets con seguimiento solicitado</span></span>
                 <span class="ticket-kpi-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"/></svg></span>
             </a>
         </div>
@@ -652,7 +660,7 @@ html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
             stage.classList.add('is-bars');
             var width = 240 / values.length;
             var rects = values.map(function (value, index) {
-                var height = Math.max(2, Math.round(value / max * 32));
+                var height = value > 0 ? Math.max(2, Math.round(value / max * 32)) : 0;
                 var x = Math.round(index * width + 3);
                 return '<rect x="' + x + '" y="' + (36 - height) + '" width="' + Math.max(5, Math.round(width - 6)) + '" height="' + height + '" rx="3"><title>' + (labels[index] || '') + ': ' + value + ' tickets</title></rect>';
             }).join('');

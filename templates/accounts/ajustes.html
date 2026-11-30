@@ -135,6 +135,11 @@
                             <div class="perfil-input"><span><svg class="icon"><use href="#i-phone"/></svg></span>{{ form.telefono }}</div>
                             {% if form.telefono.errors %}<small class="field-error">{{ form.telefono.errors.0 }}</small>{% endif %}
                         </div>
+                        <div class="form-group">
+                            <label for="id_ubicacion">Ubicación / punto</label>
+                            <div class="perfil-input"><span><svg class="icon"><use href="#i-map-pin"/></svg></span>{{ form.ubicacion }}</div>
+                            {% if form.ubicacion.errors %}<small class="field-error">{{ form.ubicacion.errors.0 }}</small>{% endif %}
+                        </div>
                         {% if form.horario_atencion %}<div class="form-group"><label for="id_horario_atencion">Horario de atención</label><div class="perfil-input"><span><svg class="icon"><use href="#i-clock"/></svg></span>{{ form.horario_atencion }}</div>{% if form.horario_atencion.errors %}<small class="field-error">{{ form.horario_atencion.errors.0 }}</small>{% endif %}</div>{% endif %}
                         <div class="form-group">
                             <label for="perfil-rol">Rol</label>
@@ -187,7 +192,8 @@
                         </div>
                         <div class="form-group">
                             <label for="id_password_nueva">Nueva contraseña</label>
-                            <div class="perfil-password-field"><input type="password" name="password_nueva" id="id_password_nueva" required placeholder="Mínimo 8 caracteres" minlength="8"><button type="button" data-toggle-password="id_password_nueva" aria-label="Mostrar nueva contraseña" aria-pressed="false"><svg class="icon"><use href="#i-eye"/></svg></button></div>
+                            <div class="perfil-password-field"><input type="password" name="password_nueva" id="id_password_nueva" required placeholder="Mínimo 8 caracteres" minlength="8" autocomplete="new-password" aria-describedby="perfil-password-strength-text perfil-password-advice"><button type="button" data-toggle-password="id_password_nueva" aria-label="Mostrar nueva contraseña" aria-pressed="false"><svg class="icon"><use href="#i-eye"/></svg></button></div>
+                            <div class="perfil-password-strength" id="perfil-password-strength" data-level="empty"><div class="perfil-password-strength-label"><span>Seguridad estimada</span><strong id="perfil-password-strength-text" aria-live="polite">Escribe una contraseña</strong></div><div class="perfil-password-meter" aria-hidden="true"><span></span><span></span><span></span></div><small id="perfil-password-advice">Una frase larga y única es más difícil de adivinar.</small></div>
                             <small class="perfil-field-hint">Utiliza al menos 8 caracteres.</small>
                             {% if form.password_nueva.errors %}<small class="field-error">{{ form.password_nueva.errors.0 }}</small>{% endif %}
                         </div>
@@ -767,13 +773,13 @@
     <div class="perfil-photo-dialog-head"><div><h2 id="perfil-photo-title">Personalizar foto</h2><p id="perfil-photo-description">Ajusta el tamaño y la posición de tu foto de perfil.</p></div><button type="button" class="perfil-photo-close" data-photo-cancel aria-label="Cerrar">×</button></div>
     <div class="perfil-photo-dialog-body">
         <div class="perfil-photo-crop"><canvas id="perfil-photo-canvas" width="512" height="512" aria-label="Vista previa del encuadre"></canvas></div>
-        <p class="perfil-photo-hint">La imagen se mostrará dentro del círculo.</p>
+        <p class="perfil-photo-hint">Arrastra la foto para encuadrarla o ajusta los controles. La imagen se mostrará dentro del círculo.</p>
         <label for="perfil-photo-zoom">Tamaño <output id="perfil-photo-zoom-value">100%</output></label><input id="perfil-photo-zoom" type="range" min="100" max="300" value="100">
         <label for="perfil-photo-x">Posición horizontal</label><input id="perfil-photo-x" type="range" min="-100" max="100" value="0">
         <label for="perfil-photo-y">Posición vertical</label><input id="perfil-photo-y" type="range" min="-100" max="100" value="0">
         <p id="perfil-photo-dialog-error" class="field-error" role="alert" hidden></p>
     </div>
-    <div class="perfil-photo-dialog-actions"><button type="button" class="perfil-photo-action" data-photo-cancel>Cancelar</button><button type="button" class="perfil-photo-apply" id="perfil-photo-apply">Aplicar foto</button></div>
+    <div class="perfil-photo-dialog-actions"><button type="button" class="perfil-photo-action perfil-photo-reset" id="perfil-photo-reset">Restablecer</button><button type="button" class="perfil-photo-action" data-photo-cancel>Cancelar</button><button type="button" class="perfil-photo-apply" id="perfil-photo-apply">Aplicar foto</button></div>
 </dialog>
 {% endblock %}
 

@@ -122,11 +122,12 @@ class PerfilForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["nombre", "email", "telefono", "avatar", "horario_atencion"]
+        fields = ["nombre", "email", "telefono", "ubicacion", "avatar", "horario_atencion"]
         widgets = {
-            "nombre": forms.TextInput(attrs={"placeholder": "Tu nombre completo"}),
-            "email": forms.EmailInput(attrs={"placeholder": "correo@dogger.com.co"}),
-            "telefono": forms.TextInput(attrs={"placeholder": "Ej: 310 371 6129"}),
+            "nombre": forms.TextInput(attrs={"placeholder": "Tu nombre completo", "autocomplete": "name"}),
+            "email": forms.EmailInput(attrs={"placeholder": "correo@dogger.com.co", "autocomplete": "email"}),
+            "telefono": forms.TextInput(attrs={"placeholder": "Ej: 310 371 6129", "type": "tel", "autocomplete": "tel", "inputmode": "tel"}),
+            "ubicacion": forms.TextInput(attrs={"placeholder": "Ej: sede o punto de venta"}),
             "horario_atencion": forms.TextInput(attrs={"placeholder": "Ej: Lunes a sábado · 8:00 a. m. – 6:00 p. m."}),
         }
 
@@ -134,11 +135,25 @@ class PerfilForm(forms.ModelForm):
         foto = self.cleaned_data.get("avatar")
         if foto and getattr(foto, "size", 0) > 2 * 1024 * 1024:
             raise forms.ValidationError("La foto no debe pesar más de 2 MB.")
+        if foto and hasattr(foto, "image") and foto.image.format not in {"JPEG", "PNG", "GIF", "WEBP"}:
+            raise forms.ValidationError("Selecciona una imagen JPG, PNG, GIF o WebP.")
         return foto
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data["nombre"].strip()
+        if not any(char.isalpha() for char in nombre):
+            raise forms.ValidationError("Ingresa un nombre que contenga letras.")
+        return nombre
+
+    def clean_telefono(self):
+        telefono = self.cleaned_data["telefono"].strip()
+        if telefono and (not re.fullmatch(r"\+?[0-9 ()-]+", telefono) or not 7 <= sum(char.isdigit() for char in telefono) <= 15):
+            raise forms.ValidationError("Ingresa un teléfono válido de 7 a 15 dígitos; puedes usar +, espacios, paréntesis o guiones.")
+        return telefono
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
-        if User.objects.filter(email=email).exclude(pk=self.instance.pk).exists():
+        if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("Este correo ya está en uso por otra cuenta.")
         return email
 

@@ -1103,6 +1103,10 @@ def _punto_venta_panel_datos(usuario, zona_context):
     # El botón solo se ofrece cuando realmente necesita seguimiento: ANS
     # vencido o dentro de las dos últimas horas, y con técnico asignado.
     presionables = []
+    seguimiento_enviado = []
+    tickets_con_seguimiento = set(TicketComentario.objects.filter(
+        ticket__solicitante_email=usuario.email, usuario=usuario, es_presion=True,
+    ).values_list("ticket_id", flat=True))
     for t in tickets:
         estado_ans, texto_ans, _detalle, _limite, _aviso = t.datos_ans_desde_resultado(resultados_ans[t.pk])
         if (
@@ -1110,7 +1114,8 @@ def _punto_venta_panel_datos(usuario, zona_context):
             and t.tecnico_asignado_id
             and estado_ans in ("por-vencer", "vencido")
         ):
-            presionables.append({
+            destino = seguimiento_enviado if t.pk in tickets_con_seguimiento else presionables
+            destino.append({
                 "pk": t.pk,
                 "codigo": t.codigo,
                 "titulo": t.titulo,
@@ -1123,6 +1128,7 @@ def _punto_venta_panel_datos(usuario, zona_context):
                 "tecnico": t.tecnico_asignado.nombre,
             })
     presionables.sort(key=lambda item: item["limite"] or timezone.now())
+    seguimiento_enviado.sort(key=lambda item: item["limite"] or timezone.now())
     return {
         "kpis": kpis,
         "total": len(tickets),
@@ -1130,7 +1136,7 @@ def _punto_venta_panel_datos(usuario, zona_context):
         "etiquetas": [dia.strftime("%d/%m") for dia in dias],
         "categorias": [{"nombre": nombre, "total": total} for nombre, total in categorias.most_common(6)],
         "categorias_por_estado": categorias_por_estado,
-        "puntos": [{"nombre": nombre, "total": total} for nombre, total in puntos.most_common(6)],
+        "puntos": [{"nombre": nombre, "total": total} for nombre, total in puntos.most_common()],
         "periodo": {
             "etiquetas": [dia.strftime("%d/%m") for dia in dias_periodo],
             "entrantes": [por_dia("fecha_creacion", dia) for dia in dias_periodo],
@@ -1138,6 +1144,7 @@ def _punto_venta_panel_datos(usuario, zona_context):
             "vencidos": vencidos_periodo,
         },
         "presionables": presionables,
+        "seguimiento_enviado": seguimiento_enviado,
         "ranking": sorted(zona_context["zona_seguimiento_dashboard"]["zonas"], key=lambda z: -z["total"]),
     }
 
@@ -1912,6 +1919,8 @@ def usuarios_lista(request):
         usuarios = usuarios.filter(rol="usuario")
     elif tab == "tecnico":
         usuarios = usuarios.filter(rol__in=["tecnico", "admin"])
+    elif tab == "observador":
+        usuarios = usuarios.filter(rol="observador")
     if estado_filtro == "activo":
         usuarios = usuarios.filter(activo=True)
     elif estado_filtro == "inactivo":
@@ -1925,11 +1934,44 @@ def usuarios_lista(request):
     if q:
         # Búsqueda por palabras separadas: cada término debe coincidir
         for palabra in q.split():
-            usuarios = usuarios.filter(
+            condicion = (
                 Q(nombre__icontains=palabra)
                 | Q(email__icontains=palabra)
                 | Q(telefono__icontains=palabra)
             )
+            if palabra.isdecimal():
+                condicion |= Q(glpi_user_id=int(palabra))
+            usuarios = usuarios.filter(condicion)
+
+    punto_filtro = request.GET.get("punto", "").strip()[:120]
+    if punto_filtro:
+        usuarios = usuarios.filter(ubicacion__iexact=punto_filtro)
+    zona_filtro = request.GET.get("zona", "")
+    if zona_filtro.isdecimal():
+        elementos = ElementoMiLista.objects.filter(zona_id=int(zona_filtro))
+        usuarios = usuarios.filter(
+            Q(pk__in=elementos.exclude(usuario_id__isnull=True).values("usuario_id"))
+            | Q(email__in=elementos.exclude(usuario_email="").values("usuario_email"))
+            | Q(ubicacion__in=elementos.exclude(punto__isnull=True).values("punto__nombre"))
+        )
+    actividad = request.GET.get("actividad", "")
+    limite_actividad = timezone.now() - timedelta(days=7)
+    if actividad == "reciente":
+        usuarios = usuarios.filter(Q(ultima_actividad__gte=limite_actividad) | Q(ultima_actividad__isnull=True, last_login__gte=limite_actividad))
+    elif actividad == "sin_actividad":
+        usuarios = usuarios.filter(ultima_actividad__isnull=True, last_login__isnull=True)
+    for campo, lookup in (("acceso_desde", "last_login__date__gte"), ("acceso_hasta", "last_login__date__lte")):
+        try:
+            valor = date.fromisoformat(request.GET.get(campo, ""))
+        except ValueError:
+            continue
+        usuarios = usuarios.filter(**{lookup: valor})
+    if request.GET.get("en_linea") == "1":
+        usuarios = usuarios.filter(activo=True, ultima_actividad__gte=timezone.now() - timedelta(minutes=10))
+    if request.GET.get("sin_actividad") == "1":
+        usuarios = usuarios.filter(ultima_actividad__isnull=True, last_login__isnull=True)
+    if request.GET.get("con_tickets") == "1":
+        usuarios = usuarios.filter(Q(n_tickets__gt=0) | Q(email__in=Ticket.objects.exclude(solicitante_email__isnull=True).exclude(solicitante_email="").values("solicitante_email")))
 
     pp_us = _resolve_per_page(request, "per_page", PER_PAGE_DEFECTO)
     page_obj = _paginar(usuarios, request, per_page_default=pp_us)
@@ -2155,9 +2197,13 @@ def usuarios_lista(request):
             "estado_filtro": estado_filtro,
             "rol_filtro": rol_filtro,
             "glpi_filtro": glpi_filtro,
+            "puntos_filtro": User.objects.exclude(ubicacion="").values_list("ubicacion", flat=True).distinct().order_by("ubicacion"),
+            "zonas_filtro": ZonaObservador.objects.select_related("observador").order_by("nombre", "observador__nombre"),
+            "roles_filtro": User.Rol.choices,
             "total": User.objects.count(),
             "n_usuarios_finales": User.objects.filter(rol="usuario").count(),
             "n_tecnicos": User.objects.filter(rol__in=["tecnico", "admin"]).count(),
+            "n_observadores": User.objects.filter(rol="observador").count(),
             "n_tecnicos_glpi": User.objects.filter(
                 rol__in=["tecnico", "admin"], glpi_user_id__isnull=False
             ).count(),
@@ -2553,19 +2599,25 @@ def usuario_toggle(request, pk):
 @escritura_coordinada
 def usuario_eliminar(request, pk):
     """Elimina definitivamente una cuenta. Los tickets asignados quedan sin técnico."""
+    def volver_a_usuarios():
+        respuesta = redirect("tickets:usuarios")
+        if request.GET:
+            respuesta["Location"] += "?" + request.GET.urlencode()
+        return respuesta
+
     usuario = get_object_or_404(User, pk=pk)
     if usuario.pk == request.user.pk:
         messages.error(request, "No puedes eliminar tu propia cuenta.")
-        return redirect("tickets:usuarios")
+        return volver_a_usuarios()
     if usuario.rol == "admin" and User.objects.filter(rol="admin", activo=True).exclude(pk=pk).count() == 0:
         messages.error(request, "No puedes eliminar al único administrador activo.")
-        return redirect("tickets:usuarios")
+        return volver_a_usuarios()
     nombre = usuario.nombre
     n_asignados = usuario.tickets_asignados.count()
     usuario.delete()
     detalle = f" · {n_asignados} ticket(s) quedaron sin técnico" if n_asignados else ""
     messages.success(request, f"Cuenta '{nombre}' eliminada{detalle}.")
-    return redirect("tickets:usuarios")
+    return volver_a_usuarios()
 
 
 def _glpi_sincronizar_cuentas():
@@ -3493,10 +3545,11 @@ def mi_panel(request):
     else:
         categoria_filtro = ""
     if q_filtro:
-        tickets_qs = tickets_qs.filter(
-            Q(codigo__icontains=q_filtro.upper())
-            | Q(titulo__icontains=q_filtro)
-        )
+        criterio_busqueda = Q(codigo__icontains=q_filtro.upper()) | Q(titulo__icontains=q_filtro)
+        codigo_hd = re.fullmatch(r"HD\s*[-#]?\s*(\d+)", q_filtro, re.IGNORECASE)
+        if codigo_hd:
+            criterio_busqueda |= Q(codigo__iexact=f"HD-{codigo_hd.group(1).zfill(4)}")
+        tickets_qs = tickets_qs.filter(criterio_busqueda)
 
     stats = {
         "total": total_qs,
@@ -4378,7 +4431,7 @@ def dashboard(request):
     dashboard_context = _build_dashboard_context(request, tickets)
     recientes = _adjuntar_solicitantes(recientes_page.object_list)
     n_tecnicos = User.objects.filter(activo=True, rol__in=[User.Rol.TECNICO, User.Rol.ADMIN]).count()
-    n_puntos = tickets_qs.exclude(solicitante_punto__isnull=True).exclude(solicitante_punto="").values("solicitante_punto").distinct().count()
+    n_puntos = User.objects.filter(rol=User.Rol.USUARIO).count()
     # Solo se compara cuando la base conserva el evento histórico necesario.
     # Técnicos, puntos y vencidos son estados actuales: no existe un snapshot
     # histórico de ellos, por lo que mostrar un porcentaje sería inventarlo.
@@ -4432,9 +4485,7 @@ def dashboard_data_api(request):
     metricas["tecnicos"] = User.objects.filter(
         activo=True, rol__in=[User.Rol.TECNICO, User.Rol.ADMIN]
     ).count()
-    metricas["puntos"] = qs.exclude(solicitante_punto__isnull=True).exclude(
-        solicitante_punto=""
-    ).values("solicitante_punto").distinct().count()
+    metricas["puntos"] = User.objects.filter(rol=User.Rol.USUARIO).count()
     tecnicos_stats = _tecnicos_resumen(tickets)
     busqueda = (request.GET.get("busqueda_equipo") or "").strip()[:150].casefold()
     coincidencias = {
@@ -4843,8 +4894,8 @@ def lista_tickets(request):
             tecnico_asignado__isnull=True,
         ).count()
     )
+    stats["con_presion"] = scope_qs.filter(comentarios__es_presion=True, comentarios__es_interno=False).values("pk").distinct().count()
     kpi_historico = _ticket_kpis_historico(scope_qs)
-    kpi_historico.update(_tecnico_actividad_graficas(scope_qs))
 
     estado = request.GET.get("estado", "").strip()
     prioridad = request.GET.get("prioridad", "").strip()
@@ -4870,6 +4921,7 @@ def lista_tickets(request):
         parametros.pop("page", None)
         parametros.pop("estado", None)
         parametros.pop("sv", None)
+        parametros.pop("presion", None)
         for clave, valor in cambios.items():
             parametros[clave] = valor
         query = parametros.urlencode()
@@ -4883,9 +4935,12 @@ def lista_tickets(request):
         "resueltas": url_kpi(estado=Ticket.Estado.RESUELTO),
         "cerradas": url_kpi(estado=Ticket.Estado.CERRADO),
         "sin_asignar": url_kpi(sv="no-asignadas"),
+        "con_presion": url_kpi(presion="1"),
     }
 
     abiertos = [Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO]
+    if request.GET.get("presion") == "1":
+        qs = qs.filter(comentarios__es_presion=True, comentarios__es_interno=False).distinct()
     if sv == "pendientes":
         qs = qs.filter(estado__in=abiertos)
     elif sv == "completadas":

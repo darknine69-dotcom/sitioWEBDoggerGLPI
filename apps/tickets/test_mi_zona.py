@@ -66,6 +66,30 @@ class MiZonaSupervisorTest(TestCase):
                 ticket=self.ticket, comentario="Ayuda por favor",
                 es_interno=False).exists())
 
+    def test_seguimiento_mueve_ticket_al_indicador_sin_duplicarlo(self):
+        from apps.tickets.tests_ans_fixtures import envejecer_ticket
+
+        envejecer_ticket(self.ticket, timezone.now() - timedelta(days=30))
+        antes = self.client.get(reverse("tickets:mi_panel")).context["punto_dashboard"]
+        self.assertIn(self.ticket.pk, [item["pk"] for item in antes["presionables"]])
+        self.assertEqual(antes["seguimiento_enviado"], [])
+        self.client.post(reverse("tickets:mi_presionar", args=[self.ticket.pk]), {"mensaje": "Seguimiento"})
+        TicketComentario.objects.create(ticket=self.ticket, usuario=self.usuario, comentario="Otro", es_presion=True)
+        despues = self.client.get(reverse("tickets:mi_panel")).context["punto_dashboard"]
+        self.assertNotIn(self.ticket.pk, [item["pk"] for item in despues["presionables"]])
+        self.assertEqual([item["pk"] for item in despues["seguimiento_enviado"]], [self.ticket.pk])
+
+    def test_grafico_incluye_mas_de_seis_puntos_propios(self):
+        for numero in range(7):
+            Ticket.objects.create(titulo="Solicitud", descripcion="d", solicitante_nombre="Ana",
+                                  solicitante_email=self.usuario.email, solicitante_punto=f"Punto {numero}")
+        Ticket.objects.create(titulo="Ajeno", descripcion="d", solicitante_nombre="Otro",
+                              solicitante_email="otro@example.com", solicitante_punto="Punto ajeno")
+        datos = self.client.get(reverse("tickets:mi_panel")).context["punto_dashboard"]
+        nombres = {punto["nombre"] for punto in datos["puntos"]}
+        self.assertTrue({f"Punto {numero}" for numero in range(7)} <= nombres)
+        self.assertNotIn("Punto ajeno", nombres)
+
     def test_presionar_ajeno_da_404(self):
         ajeno = Ticket.objects.create(
             titulo="Otro", descripcion="d", solicitante_nombre="Luis",

@@ -172,7 +172,7 @@
         {% with zona_seguimiento=mi_zona.zonas_seguimiento|first zona_punto=mi_zona.zonas|first supervisor=mi_zona.supervisores|first %}
         {% now 'H' as hora_actual %}
         <section class="pv-welcome" aria-label="Resumen de tus solicitudes">
-            <span class="pv-welcome-avatar">{% if request.user.avatar %}<img src="{{ request.user.avatar.url }}" alt="">{% else %}{{ request.user.iniciales }}{% endif %}</span>
+            <span class="pv-welcome-avatar pv-welcome-store" aria-hidden="true"><svg class="icon"><use href="#i-store"/></svg></span>
             <div class="pv-welcome-copy">
                 <h2>{% if hora_actual >= '06' and hora_actual < '12' %}☀️ Buenos días{% elif hora_actual >= '12' and hora_actual < '18' %}🌤️ Buenas tardes{% else %}🌙 Buenas noches{% endif %}, {{ request.user.nombre }}</h2>
                 {% with abiertos=punto_dashboard.estados.abiertos|default:0 progreso=punto_dashboard.estados.progreso|default:0 %}
@@ -238,12 +238,24 @@
             <article class="pv-card pv-chart-card"><header><svg class="icon pv-chart-heading-icon" aria-hidden="true"><use href="#i-chart"/></svg><span>Solicitudes por período</span><span class="pv-chart-controls"><b class="pv-period-label">Últimos registros</b><button type="button" class="pv-chart-refresh" data-pv-refresh title="Actualizar gráfica"><svg class="icon"><use href="#i-refresh"/></svg></button></span></header><div class="pv-chart-content" data-pv-period></div></article>
         </div></section>
 
+        <div class="pv-followup-layout">
         <section class="pv-card pv-press-card" id="tickets-presionar">
-            <header><span class="pv-press-title"><svg class="icon"><use href="#i-ticket"/></svg><span><h3>Tickets que puedes presionar</h3><small>Solicitudes próximas a vencer o vencidas que requieren seguimiento.</small></span></span><span class="pv-press-count"><span aria-hidden="true"></span>{{ punto_dashboard.presionables|length }} pendiente{{ punto_dashboard.presionables|length|pluralize }}</span></header>
+            <header><span class="pv-press-title"><svg class="icon"><use href="#i-ticket"/></svg><span><h3>Tickets que requieren seguimiento</h3><small>Solicitudes próximas a vencer o vencidas que requieren seguimiento.</small></span></span><span class="pv-press-count"><span aria-hidden="true"></span>{{ punto_dashboard.presionables|length }} pendiente{{ punto_dashboard.presionables|length|pluralize }}</span></header>
             <div class="pv-press-table-wrap"><table class="pv-press-table data-table cards-mobile"><thead><tr><th>Código</th><th>Título</th><th>Categoría</th><th>Prioridad</th><th>Tiempo restante</th><th>Acción</th></tr></thead><tbody>
-                {% for t in punto_dashboard.presionables %}<tr class="pv-press-row is-{{ t.ans_estado }}"><td data-label="Código"><a href="{% url 'tickets:mi_ticket' t.pk %}">{{ t.codigo }}</a></td><td data-label="Título"><a href="{% url 'tickets:mi_ticket' t.pk %}">{{ t.titulo }}</a><small>Técnico asignado: {{ t.tecnico }}</small></td><td data-label="Categoría">{{ t.categoria }}</td><td data-label="Prioridad"><span class="pv-priority is-{{ t.prioridad_clase }}">{{ t.prioridad }}</span></td><td data-label="Tiempo restante"><span class="pv-ans is-{{ t.ans_estado }}">{% if t.ans_estado == 'vencido' %}<svg class="icon"><use href="#i-alert"/></svg>{% else %}<svg class="icon"><use href="#i-clock"/></svg>{% endif %}{{ t.ans_texto }}</span></td><td data-label="Acción"><form method="post" action="{% url 'tickets:mi_presionar' t.pk %}">{% csrf_token %}<input type="hidden" name="mensaje" value="Solicito seguimiento para el ticket {{ t.codigo }} antes del vencimiento ANS."><button class="pv-press-btn" type="submit"><svg class="icon"><use href="#i-message"/></svg> Solicitar seguimiento</button></form></td></tr>{% empty %}<tr class="table-empty"><td colspan="6" data-label=""><div class="pv-press-empty"><svg class="icon"><use href="#i-check-circle"/></svg><span><b>No tienes tickets próximos a vencer.</b><small>Los casos con ANS vencido o dentro de las últimas dos horas aparecerán aquí.</small></span></div></td></tr>{% endfor %}
+                {% for t in punto_dashboard.presionables %}<tr class="pv-press-row is-{{ t.ans_estado }}"><td data-label="Código"><a href="{% url 'tickets:mi_ticket' t.pk %}">{{ t.codigo }}</a></td><td data-label="Título"><a href="{% url 'tickets:mi_ticket' t.pk %}">{{ t.titulo }}</a><small>Técnico asignado: {{ t.tecnico }}</small></td><td data-label="Categoría">{{ t.categoria }}</td><td data-label="Prioridad"><span class="pv-priority is-{{ t.prioridad_clase }}">{{ t.prioridad }}</span></td><td data-label="Tiempo restante"><span class="pv-ans is-{{ t.ans_estado }}">{% if t.ans_estado == 'vencido' %}<svg class="icon"><use href="#i-alert"/></svg>{% else %}<svg class="icon"><use href="#i-clock"/></svg>{% endif %}{{ t.ans_texto }}</span></td><td data-label="Acción"><form method="post" action="{% url 'tickets:mi_presionar' t.pk %}">{% csrf_token %}<input type="hidden" name="mensaje" value="Solicito seguimiento para el ticket {{ t.codigo }} antes del vencimiento ANS."><button class="pv-press-btn" type="submit" title="Solicitar seguimiento del ticket {{ t.codigo }}" aria-label="Solicitar seguimiento del ticket {{ t.codigo }}"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg> Seguimiento</button></form></td></tr>{% empty %}<tr class="table-empty"><td colspan="6" data-label=""><div class="pv-press-empty"><svg class="icon"><use href="#i-check-circle"/></svg><span><b>No tienes tickets próximos a vencer.</b><small>Los casos con ANS vencido o dentro de las últimas dos horas aparecerán aquí.</small></span></div></td></tr>{% endfor %}
             </tbody></table></div>
         </section>
+        <aside class="pv-card pv-followup-card" aria-labelledby="pvFollowupTitle">
+            <header><span class="pv-followup-icon"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span><div><h3 id="pvFollowupTitle">Seguimientos solicitados</h3><p>Tickets que ya enviaste para seguimiento.</p></div><b class="pv-followup-count">{{ punto_dashboard.seguimiento_enviado|length }}</b></header>
+            {% with enviados=punto_dashboard.seguimiento_enviado|length pendientes=punto_dashboard.presionables|length %}
+            {% with total=enviados|add:pendientes %}{% widthratio enviados total 100 as porcentaje %}
+            <div class="pv-followup-chart" role="img" aria-label="{{ enviados }} seguimientos solicitados y {{ pendientes }} pendientes">
+                <div class="pv-followup-donut" style="--followup-progress:{{ porcentaje }}%"><div><strong>{{ enviados }}</strong><small>solicitados</small></div></div>
+                <div class="pv-followup-legend"><span><i class="is-sent"></i>Solicitados <b>{{ enviados }}</b></span><span><i class="is-pending"></i>Pendientes <b>{{ pendientes }}</b></span></div>
+            </div>
+            {% endwith %}{% endwith %}
+        </aside>
+        </div>
     </section>
     {{ punto_dashboard|json_script:"puntoDashboardData" }}
     {% endif %}
@@ -473,30 +485,29 @@
                     <p class="corp-sub">Historial completo de tus pedidos. Usa las acciones de cada fila para ver respuestas, editar o cerrar.</p>
                 </div>
             </div>
-            <a class="pv-new-request" href="{% url 'tickets:crear_ticket' %}"><svg class="icon"><use href="#i-plus"/></svg> Nueva solicitud</a>
+            <div class="pv-table-head-actions"><button type="button" class="pv-filters-toggle" aria-controls="pvSolicitudesFiltros" aria-expanded="false" aria-label="Mostrar búsqueda y filtros" title="Búsqueda y filtros"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg><svg class="pv-filters-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a class="pv-new-request" href="{% url 'tickets:crear_ticket' %}"><svg class="icon"><use href="#i-plus"/></svg> Nueva solicitud</a></div>
         </div>
 
-        <form method="get" class="table-toolbar toolbar-corp">
+        <form method="get" class="table-toolbar toolbar-corp" id="pvSolicitudesFiltros" hidden>
             <label class="search-field">
                 <svg class="icon icon-sm"><use href="#i-search"/></svg>
-                <input type="search" data-vivo data-vivo-conteo=".corp-badge" name="q" value="{{ q }}" placeholder="Buscar por código o título…" />
+                <input type="search" name="q" value="{{ q }}" placeholder="Buscar por código o título…" />
             </label>
-            <select name="estado" data-autosubmit>
+            <select name="estado" data-custom-dropdown aria-label="Filtrar por estado">
                 <option value="">Todos los estados</option>
                 {% for val, label in estados %}
                 <option value="{{ val }}" {% if filtro_estado == val %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
             </select>
-            <select name="categoria" data-autosubmit aria-label="Filtrar por categoría">
+            <select name="categoria" data-custom-dropdown aria-label="Filtrar por categoría">
                 <option value="">Todas las categorías</option>
                 {% for categoria in categorias_panel %}<option value="{{ categoria.pk }}"{% if filtro_categoria == categoria.pk|stringformat:'s' %} selected{% endif %}>{{ categoria.nombre }}</option>{% endfor %}
             </select>
             <span class="pv-table-period"><svg class="icon icon-sm"><use href="#i-calendar"/></svg> Solicitudes registradas</span>
-            {% if q or filtro_estado or filtro_categoria %}
-            <a href="{% url 'tickets:mi_panel' %}" class="link-clear">✕ Limpiar</a>
-            {% endif %}
+            <a href="{% url 'tickets:mi_panel' %}" class="link-clear"{% if not q and not filtro_estado and not filtro_categoria %} hidden{% endif %}>✕ Limpiar</a>
         </form>
-
+        <p class="pv-filter-error" role="status" hidden>No se pudo actualizar la tabla. Inténtalo de nuevo.</p>
+        <div id="pvSolicitudesResultados" aria-live="polite">
         <div class="tickets-table-wrap tabla-scroll-seis" data-filas="6">
             <table class="tickets-table data-table cards-mobile">
                 <thead>
@@ -598,10 +609,11 @@
             </div>
         </div>
         {% endif %}
+        </div>
     </section>
 
+    {% if DOGGER.panel_mostrar_actividad_glpi %}
     <div class="corp-grid corp-grid-activity">
-        {% if DOGGER.panel_mostrar_actividad_glpi %}
         <!-- ===== Actividad reciente GLPI + mini chat ===== -->
         <section class="corp-card corp-activity-panel">
             <div class="corp-card-head">
@@ -661,9 +673,8 @@
                 </form>
             </div>
         </section>
-        {% endif %}
-
     </div>
+    {% endif %}
 </main>
 
 <!-- Acciones de cada fila: se muestran en una ventana con el ticket elegido. -->
@@ -694,7 +705,29 @@
 
 {% block extra_js %}
 {% load static asset %}
+<script>
+(function () {
+    var button = document.querySelector('.pv-filters-toggle');
+    var filters = document.getElementById('pvSolicitudesFiltros');
+    if (!button || !filters) return;
+    var storageKey = 'dogger:solicitudes:filtros:{{ request.user.pk }}';
+    function setOpen(open) {
+        filters.hidden = !open;
+        button.setAttribute('aria-expanded', String(open));
+        button.setAttribute('aria-label', open ? 'Ocultar búsqueda y filtros' : 'Mostrar búsqueda y filtros');
+    }
+    var initiallyOpen = true;
+    try { initiallyOpen = sessionStorage.getItem(storageKey) !== 'closed'; } catch (_) {}
+    setOpen(initiallyOpen);
+    button.addEventListener('click', function () {
+        var open = button.getAttribute('aria-expanded') !== 'true';
+        setOpen(open);
+        try { sessionStorage.setItem(storageKey, open ? 'open' : 'closed'); } catch (_) {}
+    });
+})();
+</script>
 <script src="{% asset 'js/punto-venta-dashboard.js' %}"></script>
+<script src="{% asset 'js/mis-solicitudes-filtros.js' %}" defer></script>
 {% comment %}Con {% asset %} la versión sale del archivo, así un cambio en el
    JavaScript no se queda en la caché del navegador (los pulgares).
 {% endcomment %}

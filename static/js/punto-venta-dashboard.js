@@ -102,7 +102,8 @@
       const y = 44 - (value / max) * 38;
       return `<span class="pv-spark-dot" style="left:${x}%;top:${y / 48 * 100}%" data-index="${index}"></span>`;
     }).join('');
-    node.innerHTML = `<svg viewBox="0 0 100 48" preserveAspectRatio="none" role="img"><title>${esc(title)}</title><polyline vector-effect="non-scaling-stroke" points="${points(item.serie)}"></polyline></svg>${dots}`;
+    const seriesPoints = points(item.serie);
+    node.innerHTML = `<svg viewBox="0 0 100 48" preserveAspectRatio="none" role="img"><title>${esc(title)}</title><polygon class="pv-spark-fill" points="0,44 ${seriesPoints} 100,44"></polygon><polyline vector-effect="non-scaling-stroke" points="${seriesPoints}"></polyline></svg>${dots}`;
     bindChartDetails(node, node.querySelectorAll('.pv-spark-dot[data-index]'), dot => {
       const index = Number(dot.dataset.index);
       return {title: data.etiquetas[index] || '', value: `${item.serie[index]} tickets`, meta: item.titulo || ''};
@@ -190,6 +191,17 @@
     if (!rows.length) { target.innerHTML = '<p class="pv-empty">Sin datos para el período seleccionado.</p>'; return; }
     const max = Math.max(...rows.map(row => row.total), 1);
     target.innerHTML = `<div class="pv-bars">${rows.map(row => `<span class="pv-bar-item" data-pv-name="${esc(row.nombre)}" data-pv-total="${row.total}"><i style="height:${Math.max(5, row.total * 100 / max)}%"></i><b>${row.total}</b><small>${esc(row.nombre)}</small></span>`).join('')}</div>`;
+    if (target.hasAttribute('data-pv-points')) {
+      const bars = target.querySelector('.pv-bars');
+      bars.tabIndex = 0;
+      bars.setAttribute('role', 'region');
+      bars.setAttribute('aria-label', 'Puntos de venta. Usa las flechas para desplazar el gráfico.');
+      bars.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        bars.scrollBy({left: event.key === 'ArrowRight' ? 100 : -100, behavior:'auto'});
+      });
+    }
     target.querySelectorAll('.pv-bar-item i').forEach(bar => bar.style.background = color);
     bindChartDetails(target, target.querySelectorAll('.pv-bar-item'), node => ({
       title: node.dataset.pvName,

@@ -837,7 +837,7 @@ html[data-theme="dark"] .obs-page #por-vencer .obs-carousel-controls button { bo
                 campo.value = fila.dataset.tecnicoFilter || "";
                 campo.dispatchEvent(new Event("input", { bubbles: true }));
                 var ticketsRecientes = document.getElementById("tickets-recientes");
-                if (ticketsRecientes) ticketsRecientes.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                if (ticketsRecientes) ticketsRecientes.scrollIntoView({ behavior: window.DoggerScroll.behavior(), block: "nearest" });
             });
         });
         var campoTec = document.getElementById("actBuscarTec");
@@ -903,7 +903,7 @@ html[data-theme="dark"] .obs-page #por-vencer .obs-carousel-controls button { bo
         }
         actualizarTiempos(); setInterval(actualizarTiempos, 60000);
         seccion.querySelectorAll("[data-ans-scroll]").forEach(function (boton) {
-            boton.addEventListener("click", function () { carrusel.scrollBy({left:(Number(boton.dataset.ansScroll) || 1) * Math.max(300, carrusel.clientWidth * .75), behavior:"smooth"}); });
+            boton.addEventListener("click", function () { carrusel.scrollBy({left:(Number(boton.dataset.ansScroll) || 1) * Math.max(300, carrusel.clientWidth * .75), behavior:window.DoggerScroll.behavior()}); });
         });
         carrusel.querySelectorAll("details.ans-alerta").forEach(function (tarjeta) {
             tarjeta.addEventListener("toggle", function () {

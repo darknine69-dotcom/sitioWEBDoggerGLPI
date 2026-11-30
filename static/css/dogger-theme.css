@@ -4,6 +4,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
+    --layout-max-width: 1440px;
+    --layout-gutter: 24px;
+    --layout-card-gap: 16px;
+    --layout-section-gap: 24px;
+    --layout-card-padding: 20px;
+    --layout-card-radius: 12px;
+    --layout-kpi-min-height: 144px;
+    --layout-secondary-min-height: 96px;
     --dogger-red:        #D62B1F;
     --dogger-red-dark:   #A11B12;
     --dogger-orange:     #F26522;
@@ -82,8 +90,11 @@
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 70px;
-    overscroll-behavior-y: contain;
+    overscroll-behavior-y: auto;
+    --scroll-duration: 350ms;
+    --scroll-easing: cubic-bezier(.22, 1, .36, 1);
 }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 html, body {
     margin: 0;

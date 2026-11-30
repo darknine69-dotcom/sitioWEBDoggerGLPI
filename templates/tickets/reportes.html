@@ -593,8 +593,10 @@ html[data-theme="dark"] :is(.rpt-section-head > span,.rpt-tech-head-icon,.rpt-us
             <span class="rpt-tech-head-icon"><svg class="icon"><use href="#i-users"/></svg></span>
             <div class="rpt-tech-title"><h2 id="rptTechTitle">Rendimiento por técnico</h2><p>Resumen del rendimiento y estado de los técnicos en la mesa de ayuda.</p></div>
             <span class="rpt-tech-range"><svg class="icon"><use href="#i-calendar"/></svg>{% if f.desde or f.hasta %}{{ f.desde|date:"d/m/Y"|default:"Inicio" }} – {{ f.hasta|date:"d/m/Y"|default:"Hoy" }}{% else %}Todo el tiempo{% endif %}</span>
+            <button type="button" class="rpt-section-toggle" aria-expanded="false" aria-controls="rptTechFilters" aria-label="Opciones de tabla de técnicos" title="Opciones de tabla"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg><svg class="icon rpt-toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
         </header>
-        <div class="rpt-tech-controls">
+        <div id="rptTechContent">
+        <div class="rpt-tech-controls" id="rptTechFilters" hidden>
             <label class="rpt-tech-search"><svg class="icon"><use href="#i-search"/></svg><input id="tecBuscar" type="search" placeholder="Buscar técnico…" aria-label="Buscar técnico"></label>
             <label class="rpt-tech-select"><span>Estado</span><select id="tecEstado"><option value="">Todos</option><option value="activo">Activo</option><option value="inactivo">Inactivo</option><option value="sin_asignar">Sin asignar</option></select></label>
             <label class="rpt-tech-select"><span>Ordenar por</span><select id="tecOrden"><option value="asignados">Asignados</option><option value="resueltos">Resueltos</option><option value="progreso">En curso</option><option value="porcentaje">% resueltos</option><option value="tiempo">Tiempo resolución</option></select></label>
@@ -619,11 +621,13 @@ html[data-theme="dark"] :is(.rpt-section-head > span,.rpt-tech-head-icon,.rpt-us
             </table>
         </div>
         <footer class="rpt-table-footer" id="tecPager"><span class="rpt-table-summary" id="tecPageSummary">—</span><div class="rpt-table-pagination"><select class="rpt-page-size" id="tecPerPage" aria-label="Técnicos por página"><option value="5">5 por página</option><option value="10" selected>10 por página</option><option value="20">20 por página</option></select><button class="rpt-page-button" type="button" id="tecPrev" aria-label="Página anterior"><svg class="icon"><use href="#i-arrow-left"/></svg></button><span class="rpt-page-numbers" id="tecPageNumbers"></span><button class="rpt-page-button" type="button" id="tecNext" aria-label="Página siguiente"><svg class="icon"><use href="#i-arrow-right"/></svg></button></div></footer>
+        </div>
     </section>
 
     <section class="rpt-user-report" aria-labelledby="rptUserTitle">
-        <header class="rpt-user-head"><span class="rpt-user-head-icon"><svg class="icon"><use href="#i-user"/></svg></span><div><h2 id="rptUserTitle">Rendimiento por usuario</h2><p>Actividad y resultados de las solicitudes creadas por cada usuario.</p></div></header>
-        <div class="rpt-user-controls">
+        <header class="rpt-user-head"><span class="rpt-user-head-icon"><svg class="icon"><use href="#i-user"/></svg></span><div><h2 id="rptUserTitle">Rendimiento por usuario</h2><p>Actividad y resultados de las solicitudes creadas por cada usuario.</p></div><button type="button" class="rpt-section-toggle" aria-expanded="false" aria-controls="rptUserFilters" aria-label="Opciones de tabla de usuarios" title="Opciones de tabla"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg><svg class="icon rpt-toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></header>
+        <div id="rptUserContent">
+        <div class="rpt-user-controls" id="rptUserFilters" hidden>
             <label class="rpt-user-search"><svg class="icon"><use href="#i-search"/></svg><input type="search" id="usuBuscar" placeholder="Buscar por nombre, correo o usuario…" aria-label="Buscar usuario"></label>
             <label class="rpt-user-select"><span>Estado</span><select id="usuEstado"><option value="">Todos</option><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></label>
             <label class="rpt-user-select"><span>Último estado</span><select id="usuUltimoEstado"><option value="">Todos</option><option value="abierto">Abierto</option><option value="en-progreso">En progreso</option><option value="resuelto">Resuelto</option><option value="cerrado">Cerrado</option></select></label>
@@ -636,6 +640,7 @@ html[data-theme="dark"] :is(.rpt-section-head > span,.rpt-tech-head-icon,.rpt-us
             </tr>{% empty %}<tr class="table-empty"><td colspan="11">Sin tickets en el rango seleccionado.</td></tr>{% endfor %}
         </tbody></table></div>
         <footer class="rpt-table-footer" id="usuPager"><span class="rpt-table-summary" id="usuPageSummary">—</span><div class="rpt-table-pagination"><select class="rpt-page-size" id="usuPerPage" aria-label="Usuarios por página"><option value="5">5 por página</option><option value="10" selected>10 por página</option><option value="20">20 por página</option></select><button class="rpt-page-button" type="button" id="usuPrev" aria-label="Página anterior"><svg class="icon"><use href="#i-arrow-left"/></svg></button><span class="rpt-page-numbers" id="usuPageNumbers"></span><button class="rpt-page-button" type="button" id="usuNext" aria-label="Página siguiente"><svg class="icon"><use href="#i-arrow-right"/></svg></button></div></footer>
+        </div>
     </section>
 </main>
 {% endblock %}
@@ -644,9 +649,42 @@ html[data-theme="dark"] :is(.rpt-section-head > span,.rpt-tech-head-icon,.rpt-us
 {% block extra_js %}
 <span id="rptUserMenuRoutes" hidden data-users-url="{% url 'tickets:usuarios' %}" data-reports-url="{% url 'tickets:reportes' %}" data-export-url="{% url 'tickets:exportar_reportes' %}"></span>
 {{ usuarios_glpi|json_script:"rptUserGlpiMap" }}
+<style>
+.rpt-tech-head,.rpt-user-head { border-bottom:0; }
+.rpt-user-head > div { flex:1; min-width:0; }
+.rpt-tech-head { gap:11px; padding:17px 20px 13px; }
+.rpt-tech-head-icon { width:38px; height:38px; border-radius:11px; }
+.rpt-tech-head-icon .icon { width:20px; height:20px; }
+.rpt-tech-title h2 { font-size:19px; }
+.rpt-tech-title p { margin-top:2px; font-size:12px; }
+.rpt-tech-controls { gap:10px; padding:0 20px 15px; }
+.rpt-tech-search input { height:43px; padding-left:40px; }
+.rpt-tech-select > span { padding-left:2px; color:#758299; font:600 10px var(--font-body); }
+.rpt-tech-filter { width:43px; height:43px; }
+.rpt-section-toggle { display:inline-flex; align-items:center; justify-content:center; gap:6px; flex:none; min-height:40px; padding:0 12px; border:1px solid var(--line); border-radius:10px; color:var(--ink); background:var(--dogger-paper); font:600 13px var(--font-body); cursor:pointer; }
+.rpt-tech-controls[hidden],.rpt-user-controls[hidden] { display:none; }
+.rpt-section-toggle .icon { width:18px; height:18px; transition:transform .2s ease; }
+.rpt-section-toggle[aria-expanded="false"] .rpt-toggle-chevron { transform:rotate(180deg); }
+.rpt-section-toggle:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+.rpt-tech-select,.rpt-user-select { flex:0 1 174px; min-width:140px; }
+.rpt-tech-select select,.rpt-user-select select { width:100%; height:45px; border:1px solid #dfe6ef; border-radius:10px; color:var(--ink); background-color:var(--dogger-paper); font:600 13px var(--font-body); }
+html[data-theme="dark"] :is(.rpt-tech-select,.rpt-user-select) select { border-color:var(--line); }
+@media(max-width:600px) { .rpt-tech-select,.rpt-user-select { flex:1 1 140px; min-width:0; } }
+</style>
 {{ kpi_historico|json_script:"rptKpiHistorico" }}
 <script src="{% static 'js/vendor/chart.umd.min.js' %}?v=20261402"></script>
 <script>
+(function () {
+    document.querySelectorAll('.rpt-section-toggle').forEach(function (button) {
+        var content = document.getElementById(button.getAttribute('aria-controls'));
+        if (!content) return;
+        button.addEventListener('click', function () {
+            var expanded = button.getAttribute('aria-expanded') === 'true';
+            content.hidden = expanded;
+            button.setAttribute('aria-expanded', String(!expanded));
+        });
+    });
+})();
 (function () {
     var source = document.getElementById("rptKpiHistorico");
     if (!source) return;
@@ -668,9 +706,40 @@ html[data-theme="dark"] :is(.rpt-section-head > span,.rpt-tech-head-icon,.rpt-us
         }
         var max = Math.max.apply(null, values.concat([1]));
         var points = values.map(function (value, index) { return (index * (236 / Math.max(1, values.length - 1)) + 2).toFixed(1) + "," + (34 - value / max * 27).toFixed(1); });
-        var dots = values.map(function (value, index) { var point = points[index].split(","); return '<circle class="spark-dot" cx="' + point[0] + '" cy="' + point[1] + '" r="2.2"><title>' + (labels[index] || "") + ": " + value + " tickets</title></circle>"; }).join("");
+        var dots = values.map(function (value, index) { var point = points[index].split(","); return '<circle class="spark-dot" cx="' + point[0] + '" cy="' + point[1] + '" r="2.2"></circle>'; }).join("");
         spark.innerHTML = '<svg viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true"><polygon class="spark-fill" points="2,36 ' + points.join(" ") + ' 238,36"/><polyline class="spark-line" points="' + points.join(" ") + '"/>' + dots + "</svg>";
         card.appendChild(spark);
+        var tooltip = document.createElement('span');
+        tooltip.className = 'rpt-spark-tooltip';
+        tooltip.setAttribute('role', 'tooltip');
+        tooltip.hidden = true;
+        document.body.appendChild(tooltip);
+        var activePoint = 0;
+        spark.tabIndex = 0;
+        spark.setAttribute('role', 'img');
+        spark.setAttribute('aria-label', 'Gráfica de ' + (card.dataset.rptKpi || 'tickets') + '. Usa las flechas para consultar los valores por fecha.');
+        function showPoint(index) {
+            activePoint = Math.max(0, Math.min(values.length - 1, index));
+            tooltip.textContent = (labels[activePoint] || 'Día ' + (activePoint + 1)) + ': ' + values[activePoint] + (values[activePoint] === 1 ? ' ticket' : ' tickets');
+            tooltip.hidden = false;
+            var rect = spark.getBoundingClientRect();
+            var x = rect.left + (values.length > 1 ? activePoint / (values.length - 1) : .5) * rect.width;
+            tooltip.style.left = Math.max(8, Math.min(x - tooltip.offsetWidth / 2, window.innerWidth - tooltip.offsetWidth - 8)) + 'px';
+            tooltip.style.top = Math.max(8, rect.top - tooltip.offsetHeight - 6) + 'px';
+        }
+        function hidePoint() { tooltip.hidden = true; }
+        spark.addEventListener('pointermove', function (event) {
+            var rect = spark.getBoundingClientRect();
+            if (rect.width) showPoint(Math.round((event.clientX - rect.left) / rect.width * (values.length - 1)));
+        });
+        spark.addEventListener('pointerleave', hidePoint);
+        spark.addEventListener('focus', function () { showPoint(activePoint); });
+        spark.addEventListener('blur', hidePoint);
+        spark.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); showPoint(activePoint + (event.key === 'ArrowRight' ? 1 : -1)); }
+            else if (event.key === 'Escape') hidePoint();
+        });
+        window.addEventListener('scroll', hidePoint, {passive:true});
     });
 })();
 

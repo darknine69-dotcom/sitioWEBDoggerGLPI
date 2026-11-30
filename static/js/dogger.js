@@ -435,7 +435,7 @@
                 var punto = JSON.parse(raw);
                 window.requestAnimationFrame(function () {
                     window.requestAnimationFrame(function () {
-                        window.scrollTo({ left: Number(punto.x) || 0, top: Number(punto.y) || 0, behavior: "auto" });
+                        window.scrollTo({ left: Number(punto.x) || 0, top: Number(punto.y) || 0, behavior: "instant" });
                     });
                 });
             } catch (err) { }
@@ -895,8 +895,8 @@
         tituloAjustes(name);
         setTimeout(function () {
             var destino = interno && document.getElementById(interno);
-            if (destino) destino.scrollIntoView({ behavior: "smooth", block: "start" });
-            else if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (destino) destino.scrollIntoView({ behavior: window.DoggerScroll.behavior(), block: "start" });
+            else if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ behavior: window.DoggerScroll.behavior(), block: "start" });
         }, 50);
     }
     if (location.hash && location.hash.length > 1) {
@@ -1409,7 +1409,7 @@
             faqBoton.setAttribute("aria-expanded", abierto ? "true" : "false");
             if (faqTexto) faqTexto.textContent = abierto ? "Ocultar las demás preguntas" : "Ver todas las preguntas frecuentes";
             if (abierto) {
-                faqExtra.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                faqExtra.scrollIntoView({ behavior: window.DoggerScroll.behavior(), block: "nearest" });
             }
         });
     }
