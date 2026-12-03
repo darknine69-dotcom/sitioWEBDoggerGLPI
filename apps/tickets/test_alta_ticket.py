@@ -6,19 +6,19 @@ obligatorio para el staff y toda alta devolvia "Este campo es obligatorio".
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TransactionTestCase
 from django.db import connection
 from django.urls import reverse
 
 from apps.tickets.management.commands.seed_categorias import CATEGORIAS
-from apps.tickets.models import Categoria, ConfiguracionAutoasignacion, PerfilAutoasignacion, Ticket
+from apps.tickets.models import Categoria, ConfiguracionAutoasignacion, PerfilAutoasignacion, SecuenciaConsecutivo, Ticket
 from apps.tickets.sla import horas_por_prioridad
 from apps.tickets.views import _auto_asignar_tecnico
 
 
-class AltaDeTicket(TestCase):
-    @classmethod
-    def setUpTestData(cls):
+class AltaDeTicket(TransactionTestCase):
+    def setUp(self):
+        SecuenciaConsecutivo.objects.update_or_create(pk=1, defaults={"ultimo": 0})
         for grupo, nombre, prioridad in CATEGORIAS:
             Categoria.objects.create(
                 grupo=grupo,

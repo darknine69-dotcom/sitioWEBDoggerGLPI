@@ -52,6 +52,18 @@ class PapeleraDelUsuario(TestCase):
                 self.assertEqual(respuesta.status_code, 200)
                 self.assertEqual(list(respuesta.context["tickets"]), [propio])
 
+    def test_contadores_con_filtro_solo_incluyen_tickets_propios(self):
+        self.ticket("HD-0101", estado=Ticket.Estado.ABIERTO)
+        self.ticket("HD-0102", estado=Ticket.Estado.EN_PROGRESO)
+        self.ticket("HD-0103", dueno=self.otro)
+        self.client.force_login(self.user)
+        respuesta = self.client.get(reverse("tickets:mi_panel"), {"q": "HD-0101"})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.context["stats"], {
+            "total": 2, "abiertos": 1, "en_progreso": 1, "resueltos": 0,
+        })
+        self.assertEqual(len(respuesta.context["tickets"]), 1)
+
     def test_resueltas_excluye_cierres_directos(self):
         from django.utils import timezone
 

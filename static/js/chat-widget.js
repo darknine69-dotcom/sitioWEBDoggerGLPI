@@ -765,9 +765,26 @@
 
     /* FAB arrastrable: clic abre, arrastrar reposiciona y se guarda. */
     var moviendo = false, movido = false, ox = 0, oy = 0, fx = 0, fy = 0;
+    var posRelativa = null;
+    function limitesFab() { return { x: Math.max(8, window.innerWidth - fab.offsetWidth - 8), y: Math.max(8, window.innerHeight - fab.offsetHeight - 8) }; }
+    function colocarFab(x, y) {
+        var limites = limitesFab();
+        fab.style.left = Math.min(Math.max(8, x), limites.x) + "px";
+        fab.style.top = Math.min(Math.max(8, y), limites.y) + "px";
+        fab.style.right = "auto"; fab.style.bottom = "auto";
+    }
+    function guardarPosicionFab() {
+        var rect = fab.getBoundingClientRect(), limites = limitesFab();
+        posRelativa = { x: (rect.left - 8) / Math.max(1, limites.x - 8), y: (rect.top - 8) / Math.max(1, limites.y - 8) };
+        try { localStorage.setItem("dogger:chat:pos", JSON.stringify(posRelativa)); } catch (e) { }
+    }
     try {
         var pos = JSON.parse(localStorage.getItem("dogger:chat:pos") || "null");
-        if (pos && typeof pos.left === "number" && typeof pos.top === "number") {
+        if (pos && typeof pos.x === "number" && typeof pos.y === "number") {
+            posRelativa = pos;
+            var limites = limitesFab();
+            colocarFab(8 + pos.x * (limites.x - 8), 8 + pos.y * (limites.y - 8));
+        } else if (pos && typeof pos.left === "number" && typeof pos.top === "number") {
             /* La ventana pudo cambiar de tamaño o de monitor desde que se
                guardo la posicion: se limita a lo visible para que el boton
                nunca quede fuera de la pantalla. */
@@ -777,6 +794,7 @@
             fab.style.top = Math.min(Math.max(8, pos.top), maxT) + "px";
             fab.style.right = "auto";
             fab.style.bottom = "auto";
+            guardarPosicionFab();
         } else if (document.querySelector(".corp-fab")) {
             fab.style.bottom = "92px";
         }
@@ -793,10 +811,7 @@
         var dx = e.clientX - ox, dy = e.clientY - oy;
         if (Math.abs(dx) + Math.abs(dy) > 6) { movido = true; }
         if (movido) {
-            fab.style.left = Math.min(Math.max(8, fx + dx), window.innerWidth - 66) + "px";
-            fab.style.top = Math.min(Math.max(8, fy + dy), window.innerHeight - 66) + "px";
-            fab.style.right = "auto";
-            fab.style.bottom = "auto";
+            colocarFab(fx + dx, fy + dy);
         }
     });
     fab.addEventListener("pointerup", function (e) {
@@ -805,10 +820,13 @@
             if (abierto) { cerrarWin(); } else { abrir(); }
             return;
         }
-        try {
-            var r = fab.getBoundingClientRect();
-            localStorage.setItem("dogger:chat:pos", JSON.stringify({ left: r.left, top: r.top }));
-        } catch (err) { }
+        guardarPosicionFab();
+    });
+    fab.addEventListener("pointercancel", function () { if (moviendo && movido) guardarPosicionFab(); moviendo = false; });
+    window.addEventListener("resize", function () {
+        if (!posRelativa || moviendo) return;
+        var limites = limitesFab();
+        colocarFab(8 + posRelativa.x * (limites.x - 8), 8 + posRelativa.y * (limites.y - 8));
     });
     fab.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (abierto) { cerrarWin(); } else { abrir(); } }

@@ -55,7 +55,7 @@ class BotonCambiarRolTest(TestCase):
         for url in (reverse("accounts:perfil"), reverse("accounts:ajustes")):
             html = self.client.get(url).content.decode()
             self.assertNotIn('id="rolModal"', html)
-            self.assertNotIn("rol-cambio-btn", html)
+            self.assertNotIn('class="profile-menu-switch"', html)
 
     def test_con_la_casilla_sale_el_boton_en_cualquier_vista(self):
         """El botón vive en la barra superior, así que sale en todas las vistas."""
@@ -66,17 +66,18 @@ class BotonCambiarRolTest(TestCase):
             reverse("tickets:panel_tecnico"),
         ):
             html = self.client.get(url).content.decode()
-            self.assertIn("rol-cambio-btn", html, f"No salió el botón en {url}")
+            self.assertIn('class="profile-menu-switch"', html, f"No salió el botón en {url}")
             self.assertIn('id="rolModal"', html)
 
     def test_el_boton_va_junto_al_nombre_del_usuario(self):
-        """Está en la barra superior, a la derecha de la tarjeta del usuario."""
+        """El control visible está dentro del menú del perfil."""
         self._encender()
         html = self.client.get(reverse("accounts:perfil")).content.decode()
         self.assertLess(
             html.index('class="user-chip"'),
-            html.index("rol-cambio-btn"),
+            html.index('class="profile-menu-switch"'),
         )
+        self.assertNotIn('class="profile-role-return"', html)
 
     def test_la_ventana_ofrece_los_cuatro_roles(self):
         self._encender()
@@ -163,8 +164,9 @@ class BotonCambiarRolTest(TestCase):
         )
 
         html = self.client.get(reverse("accounts:perfil")).content.decode()
-        self.assertIn("Base: Técnico", html)
-        self.assertIn("Activo: Punto de venta", html)
+        self.assertIn('<span class="profile-current-role">Punto de venta</span>', html)
+        self.assertIn('name="rol" value="tecnico"', html)
+        self.assertIn("Volver a Técnico", html)
         self.assertIn("Rol base: Técnico", html)
 
         self.client.post(

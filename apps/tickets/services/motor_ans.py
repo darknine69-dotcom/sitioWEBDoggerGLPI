@@ -154,11 +154,13 @@ def historial_ans(ticket, *, eventos=None, ajustes=None):
     return resultados
 
 
-def evaluar_lote(tickets, *, ahora=None, umbral=timedelta(hours=2), permitir_provisional=False, incluir_historial=False):
+def evaluar_lote(tickets, *, ahora=None, umbral=timedelta(hours=2), permitir_provisional=False, incluir_historial=False, ambos_modos=False):
     """Evalúa un lote sin consultas por ticket ni cachés persistentes de resultados."""
     from django.db.models import prefetch_related_objects
     from apps.tickets.models import TicketAjusteANS, TicketTransicionANS
 
+    if ambos_modos and (permitir_provisional or incluir_historial):
+        raise ValueError("Ambos modos no se combina con historial ni con permitir_provisional")
     tickets = list(tickets)
     # Solo los históricos sin duración necesitan la categoría actual para el
     # cálculo provisional. Refrescarla por lote evita consultas por ticket.
@@ -191,5 +193,12 @@ def evaluar_lote(tickets, *, ahora=None, umbral=timedelta(hours=2), permitir_pro
             evaluado = copy(ticket)
             evaluado.ans_version_ajuste = datos_ajustes[-1].version
         resultado = calcular_ans(evaluado, ahora=instante, umbral=umbral, permitir_provisional=permitir_provisional, ajustes=datos_ajustes, eventos=eventos[ticket.pk])
-        resultados[ticket.pk] = (resultado, historial_ans(evaluado, eventos=eventos[ticket.pk], ajustes=datos_ajustes)) if incluir_historial else resultado
+        if ambos_modos:
+            provisional = calcular_ans(
+                evaluado, ahora=instante, umbral=umbral, permitir_provisional=True,
+                ajustes=datos_ajustes, eventos=eventos[ticket.pk],
+            )
+            resultados[ticket.pk] = (resultado, provisional)
+        else:
+            resultados[ticket.pk] = (resultado, historial_ans(evaluado, eventos=eventos[ticket.pk], ajustes=datos_ajustes)) if incluir_historial else resultado
     return resultados

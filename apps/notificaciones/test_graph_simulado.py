@@ -30,6 +30,7 @@ class GraphSimuladoTests(SimpleTestCase):
         with patch.object(self.modulo.requests, "post", return_value=Mock(status_code=202)) as post:
             self.assertEqual(self.modulo.GraphEmailBackend().send_messages([self.mensaje()]), 1)
         self.app.acquire_token_for_client.assert_called_once_with(scopes=["https://graph.microsoft.com/.default"])
+        self.assertEqual(self.msal.ConfidentialClientApplication.call_args.kwargs["timeout"], 10)
         self.assertTrue(post.call_args.args[0].endswith("/sendMail"))
         self.assertEqual(post.call_args.kwargs["json"]["message"]["body"]["contentType"], "HTML")
         self.assertEqual(post.call_args.kwargs["json"]["message"]["toRecipients"][0]["emailAddress"]["address"], "destino@example.invalid")
@@ -55,3 +56,13 @@ class GraphSimuladoTests(SimpleTestCase):
                 with self.assertRaises(RuntimeError):
                     self.modulo.GraphEmailBackend().send_messages([self.mensaje()])
         self.assertNotIn("token-privado-ficticio", " ".join(logs.output))
+
+    def test_timeout_token_no_envia_ni_reintenta_correo(self):
+        self.app.acquire_token_for_client.side_effect = self.modulo.requests.exceptions.Timeout("token-ficticio")
+        with patch.object(self.modulo.requests, "post") as post:
+            with self.assertLogs("config.graph_email_backend", level="ERROR") as logs:
+                with self.assertRaises(self.modulo.requests.exceptions.Timeout):
+                    self.modulo.GraphEmailBackend().send_messages([self.mensaje()])
+        post.assert_not_called()
+        self.app.acquire_token_for_client.assert_called_once()
+        self.assertNotIn("token-ficticio", " ".join(logs.output))

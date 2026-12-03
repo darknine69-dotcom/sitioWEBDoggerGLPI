@@ -2,6 +2,7 @@ import json
 import secrets
 import string
 from collections import Counter
+from contextlib import nullcontext
 from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 import logging
@@ -63,7 +64,7 @@ from .forms import (
     TicketForm,
     UsuarioPanelForm,
 )
-from .context_processors import _tipos_por_revisar
+from .context_processors import _tipos_por_revisar, _total_sin_revisar_en_request
 from .services.motor_ans import calcular_ans, evaluar_lote
 from .services.autoasignacion_transaccional import asignar_manual, coordinacion_asignacion, escritura_coordinada
 from .models import (
@@ -383,7 +384,7 @@ def _serie_dias(inicio, fin, con_dia=False):
     return dias
 
 
-def _agrupar_vencidos(tickets, dimension):
+def _agrupar_vencidos(tickets, dimension, *, resultados=None):
     """Cuenta tickets por dimensión según estado ANS (vencido / por vencer).
 
     Cada vencimiento se trata como una SANCIÓN: vencidos es el número de
@@ -398,7 +399,8 @@ def _agrupar_vencidos(tickets, dimension):
     tickets = list(tickets)
     guardados = [ticket for ticket in tickets if not ticket._state.adding]
     ahora = timezone.now()
-    resultados = evaluar_lote(guardados, ahora=ahora, permitir_provisional=True) if guardados else {}
+    if resultados is None:
+        resultados = evaluar_lote(guardados, ahora=ahora, permitir_provisional=True) if guardados else {}
     agg = {}
     for t in tickets:
         clave, label = dimension(t)
@@ -762,10 +764,10 @@ def _build_tecnico_dashboard(
 
     # --- SLA por dimensión ------------------------------------------------
     sla = {
-        "por_tecnico": _agrupar_vencidos(tickets, dim_tecnico),
-        "por_prioridad": _agrupar_vencidos(tickets, dim_prioridad),
-        "por_categoria": _agrupar_vencidos(tickets, dim_categoria),
-        "por_grupo": _agrupar_vencidos(tickets, dim_grupo),
+        "por_tecnico": _agrupar_vencidos(tickets, dim_tecnico, resultados=estados_ans),
+        "por_prioridad": _agrupar_vencidos(tickets, dim_prioridad, resultados=estados_ans),
+        "por_categoria": _agrupar_vencidos(tickets, dim_categoria, resultados=estados_ans),
+        "por_grupo": _agrupar_vencidos(tickets, dim_grupo, resultados=estados_ans),
     }
 
     # --- Comparativos últimos 20 días -------------------------------------
@@ -878,12 +880,11 @@ def _calificacion_de(tecnico):
 
     me_gusta, no_me_gusta = 0, 0
     try:
-        me_gusta = CalificacionTecnico.objects.filter(
-            tecnico=tecnico, valor=CalificacionTecnico.Valor.ME_GUSTA
-        ).count()
-        no_me_gusta = CalificacionTecnico.objects.filter(
-            tecnico=tecnico, valor=CalificacionTecnico.Valor.NO_ME_GUSTA
-        ).count()
+        votos = CalificacionTecnico.objects.filter(tecnico=tecnico).aggregate(
+            positivos=Count("pk", filter=Q(valor=CalificacionTecnico.Valor.ME_GUSTA)),
+            negativos=Count("pk", filter=Q(valor=CalificacionTecnico.Valor.NO_ME_GUSTA)),
+        )
+        me_gusta, no_me_gusta = votos["positivos"], votos["negativos"]
     except Exception:
         pass
     total = me_gusta + no_me_gusta
@@ -1879,6 +1880,19 @@ def _indicador_cuenta(u, ahora=None):
     }
 
 
+def _usuarios_contadores(hace_7d, hace_10min):
+    """Indicadores globales de cuentas calculados sobre el mismo conjunto."""
+    return User.objects.aggregate(
+        total=Count("pk"),
+        n_usuarios_finales=Count("pk", filter=Q(rol="usuario")),
+        n_tecnicos=Count("pk", filter=Q(rol__in=["tecnico", "admin"])),
+        n_observadores=Count("pk", filter=Q(rol="observador")),
+        n_tecnicos_glpi=Count("pk", filter=Q(rol__in=["tecnico", "admin"], glpi_user_id__isnull=False)),
+        n_nuevos=Count("pk", filter=Q(fecha_creacion__gte=hace_7d)),
+        n_en_linea=Count("pk", filter=Q(ultima_actividad__gte=hace_10min) | Q(last_login__gte=hace_10min)),
+    )
+
+
 @admin_required
 def usuarios_lista(request):
     import time
@@ -1889,14 +1903,16 @@ def usuarios_lista(request):
     estado_filtro = request.GET.get("estado", "").strip()
     rol_filtro = request.GET.get("rol_filtro", "").strip()
     glpi_filtro = request.GET.get("glpi", "").strip()
+    glpi_habilitado = esta_activo_glpi()
 
     # Auto-sincronización con GLPI al abrir el panel (sin pulsar botones).
     # Máximo una consulta cada 45 s salvo ?force_glpi=1.
-    if esta_activo_glpi():
+    if glpi_habilitado:
         forzado = request.GET.get("force_glpi") == "1"
         ahora = time.time()
         ultima = request.session.get("_glpi_usuarios_sync", 0)
-        if forzado or (ahora - ultima) > 45:
+        es_ajax = request.headers.get("x-requested-with") == "XMLHttpRequest"
+        if forzado or (not es_ajax and (ahora - ultima) > 45):
             request.session["_glpi_usuarios_sync"] = ahora
             try:
                 conteos, error = _glpi_sincronizar_cuentas()
@@ -2097,12 +2113,15 @@ def usuarios_lista(request):
 
     # Búsqueda en vivo del perfil en GLPI (pestaña Técnicos con texto de búsqueda)
     perfiles_encontrados = 0
-    if tab == "tecnico" and q and esta_activo_glpi():
+    perfiles_glpi_peticion = None
+    if tab == "tecnico" and q and glpi_habilitado:
         client = GlpiClient()
         if client.available:
             try:
                 client.init_session()
                 remotos = client.list_users()
+                if remotos:
+                    perfiles_glpi_peticion = remotos
             except Exception:
                 remotos = []
             finally:
@@ -2147,7 +2166,7 @@ def usuarios_lista(request):
                 )
 
     glpi_base = ""
-    if esta_activo_glpi():
+    if glpi_habilitado:
         glpi_base = configuracion_glpi()["base_url"].split("/apirest.php")[0].rstrip("/")
 
     # Técnicos en GLPI que aún no están en el aplicativo:
@@ -2162,12 +2181,14 @@ def usuarios_lista(request):
         )
         correos_locales = set(User.objects.values_list("email", flat=True))
         try:
-            client = GlpiClient()
-            remotos = []
-            if client.available:
-                client.init_session()
-                remotos = client.list_users()
-                client.kill_session()
+            remotos = perfiles_glpi_peticion
+            if remotos is None:
+                client = GlpiClient()
+                remotos = []
+                if client.available:
+                    client.init_session()
+                    remotos = client.list_users()
+                    client.kill_session()
         except Exception as exc:
             remotos = []
             glpi_error = str(exc)[:200] or "GLPI no responde."
@@ -2200,13 +2221,7 @@ def usuarios_lista(request):
             "puntos_filtro": User.objects.exclude(ubicacion="").values_list("ubicacion", flat=True).distinct().order_by("ubicacion"),
             "zonas_filtro": ZonaObservador.objects.select_related("observador").order_by("nombre", "observador__nombre"),
             "roles_filtro": User.Rol.choices,
-            "total": User.objects.count(),
-            "n_usuarios_finales": User.objects.filter(rol="usuario").count(),
-            "n_tecnicos": User.objects.filter(rol__in=["tecnico", "admin"]).count(),
-            "n_observadores": User.objects.filter(rol="observador").count(),
-            "n_tecnicos_glpi": User.objects.filter(
-                rol__in=["tecnico", "admin"], glpi_user_id__isnull=False
-            ).count(),
+            **_usuarios_contadores(hace_7d, hace_10min),
             "n_tickets_asignados": Ticket.objects.filter(
                 tecnico_asignado__isnull=False
             ).count(),
@@ -2219,13 +2234,6 @@ def usuarios_lista(request):
             # validación no se puedan quedar desincronizados.
             "rol_choices": UsuarioPanelForm.ROL_CHOICES,
             "hoy": date.today(),
-            "n_nuevos": User.objects.filter(fecha_creacion__gte=hace_7d).count(),
-            # En línea es en vivo (latido o login reciente), igual que el
-            # punto de cada fila: solo last_login quedaba rancio a los minutos.
-            "n_en_linea": User.objects.filter(
-                Q(ultima_actividad__gte=hace_10min)
-                | Q(last_login__gte=hace_10min)
-            ).count(),
         },
     )
 
@@ -2762,6 +2770,7 @@ def politica_privacidad(request):
     return render(request, "tickets/politica_privacidad.html")
 
 
+@transaction.non_atomic_requests
 def portal(request):
     # Quien ya entró no ve el portal: lo manda a su panel. El destino lo
     # decide `landing_por_rol`, el mismo que usa el login, para que ninguna
@@ -2772,28 +2781,27 @@ def portal(request):
     if request.method == "POST":
         form = TicketForm(request.POST, request.FILES)
         if form.is_valid():
-            ticket = form.save()
-            _auto_asignar_tecnico(ticket)
-            files = form.cleaned_data.get("adjuntos") or []
-            for f in files:
-                TicketAdjunto.objects.create(
-                    ticket=ticket,
-                    nombre_original=f.name,
-                    archivo=f,
-                    mime_type=f.content_type or "application/octet-stream",
-                    tamano_bytes=f.size,
-                    subido_por=ticket.solicitante_nombre,
-                )
-            # Sync opcional a GLPI (no bloquea si falla)
-            _sincronizar_ticket_nuevo(request, ticket, files)
-
-            notificar_ticket_creado(ticket)
-
-            n = len(files)
-            msg = f"Ticket creado: {ticket.codigo}"
-            if n:
-                msg += f" · {n} archivo(s) adjunto(s)"
-            messages.success(request, msg)
+            ticket = form.save(commit=False)
+            from .services.consecutivos import crear_ticket_con_reserva
+            with crear_ticket_con_reserva(ticket):
+                _auto_asignar_tecnico(ticket)
+                files = form.cleaned_data.get("adjuntos") or []
+                for f in files:
+                    TicketAdjunto.objects.create(
+                        ticket=ticket,
+                        nombre_original=f.name,
+                        archivo=f,
+                        mime_type=f.content_type or "application/octet-stream",
+                        tamano_bytes=f.size,
+                        subido_por=ticket.solicitante_nombre,
+                    )
+                _sincronizar_ticket_nuevo(request, ticket, files)
+                notificar_ticket_creado(ticket)
+                n = len(files)
+                msg = f"Ticket creado: {ticket.codigo}"
+                if n:
+                    msg += f" · {n} archivo(s) adjunto(s)"
+                messages.success(request, msg)
             return redirect("tickets:portal")
     else:
         form = TicketForm()
@@ -2827,9 +2835,11 @@ def consultar_ticket(request):
     )
 
 
-def _sin_revisar(usuario):
+def _sin_revisar(usuario, request=None):
     """Cuántos avisos tiene este usuario sin mirar (el número del morrito)."""
     try:
+        if request is not None:
+            return _total_sin_revisar_en_request(request, usuario)
         from apps.notificaciones import services as avisos
 
         return avisos.sin_revisar(
@@ -3476,6 +3486,7 @@ def mi_presionar_tecnico(request, pk):
     return redirect("tickets:mi_panel")
 
 
+@transaction.non_atomic_requests
 @user_required
 def mi_panel(request):
     if request.method == "GET" and request.GET.get("actividad") == "1":
@@ -3500,33 +3511,33 @@ def mi_panel(request):
         ticket = form.save(commit=False)
         ticket.solicitante_email = request.user.email
         ticket.solicitante_nombre = request.user.nombre or ticket.solicitante_nombre
-        ticket.save()
-        _auto_asignar_tecnico(ticket)
-        if ticket.asignacion_automatica:
-            messages.info(
-                request,
-                f"Asignado automáticamente a {ticket.tecnico_asignado.nombre} "
-                f"según la categoría del problema.",
-            )
-        files = form.cleaned_data.get("adjuntos") or []
-        for f in files:
-            TicketAdjunto.objects.create(
-                ticket=ticket,
-                nombre_original=f.name,
-                archivo=f,
-                mime_type=f.content_type or "application/octet-stream",
-                tamano_bytes=f.size,
-                subido_por=ticket.solicitante_nombre,
-            )
-        _sincronizar_ticket_nuevo(request, ticket, files)
-        notificar_ticket_creado(ticket)
-        messages.success(request, f"Ticket creado: {ticket.codigo}")
+        from .services.consecutivos import crear_ticket_con_reserva
+        with crear_ticket_con_reserva(ticket):
+            _auto_asignar_tecnico(ticket)
+            if ticket.asignacion_automatica:
+                messages.info(
+                    request,
+                    f"Asignado automáticamente a {ticket.tecnico_asignado.nombre} "
+                    f"según la categoría del problema.",
+                )
+            files = form.cleaned_data.get("adjuntos") or []
+            for f in files:
+                TicketAdjunto.objects.create(
+                    ticket=ticket,
+                    nombre_original=f.name,
+                    archivo=f,
+                    mime_type=f.content_type or "application/octet-stream",
+                    tamano_bytes=f.size,
+                    subido_por=ticket.solicitante_nombre,
+                )
+            _sincronizar_ticket_nuevo(request, ticket, files)
+            notificar_ticket_creado(ticket)
+            messages.success(request, f"Ticket creado: {ticket.codigo}")
         return redirect("tickets:mi_panel")
 
     tickets_qs = Ticket.objects.select_related("categoria", "tecnico_asignado").filter(
         solicitante_email=request.user.email
     )
-    total_qs = tickets_qs.count()
     estado_filtro = request.GET.get("estado", "").strip()
     categoria_filtro = request.GET.get("categoria", "").strip()
     q_filtro = (request.GET.get("q", "") or "")[:120].strip()
@@ -3551,19 +3562,16 @@ def mi_panel(request):
             criterio_busqueda |= Q(codigo__iexact=f"HD-{codigo_hd.group(1).zfill(4)}")
         tickets_qs = tickets_qs.filter(criterio_busqueda)
 
-    stats = {
-        "total": total_qs,
-        # Un solo agregado en vez de tres COUNT: misma cuenta, una ida a la BD.
-        **Ticket.objects.filter(solicitante_email=request.user.email).aggregate(
-            abiertos=Count("id", filter=Q(estado=Ticket.Estado.ABIERTO)),
-            en_progreso=Count("id", filter=Q(estado=Ticket.Estado.EN_PROGRESO)),
-            resueltos=Count(
-                "id",
-                filter=Q(fecha_resolucion__isnull=False)
-                | Q(estado=Ticket.Estado.RESUELTO),
-            ),
+    stats = Ticket.objects.filter(solicitante_email=request.user.email).aggregate(
+        total=Count("id"),
+        abiertos=Count("id", filter=Q(estado=Ticket.Estado.ABIERTO)),
+        en_progreso=Count("id", filter=Q(estado=Ticket.Estado.EN_PROGRESO)),
+        resueltos=Count(
+            "id",
+            filter=Q(fecha_resolucion__isnull=False)
+            | Q(estado=Ticket.Estado.RESUELTO),
         ),
-    }
+    )
     pp_mp = _resolve_per_page(request, "per_page", PER_PAGE_DEFECTO)
     page_obj = _paginar(
         tickets_qs.annotate(_prioridad_orden=orden_prioridad_annotation()).order_by(
@@ -3594,7 +3602,7 @@ def mi_panel(request):
             # Lo mismo que cuenta el morrito del menú: lo que tiene sin mirar.
             # Al entrar a Mi panel ya queda revisado, así que el número baja
             # a cero y solo vuelve a subir cuando pase algo.
-            "pendientes": _sin_revisar(request.user),
+            "pendientes": _sin_revisar(request.user, request),
             "form": form,
             "per_page": pp_mp,
             "cat_sugerencias_json": json.dumps(claves_para_json(), ensure_ascii=False),
@@ -3704,6 +3712,7 @@ def calificar_tecnico(request, pk):
     )
 
 
+@transaction.non_atomic_requests
 @sin_observador
 @login_required
 def crear_ticket(request):
@@ -3741,36 +3750,37 @@ def crear_ticket(request):
         if es_usuario_final:
             ticket.solicitante_email = request.user.email
             ticket.solicitante_nombre = request.user.nombre or ticket.solicitante_nombre
-        ticket.save()
-        _auto_asignar_tecnico(ticket)
-        if ticket.asignacion_automatica:
-            messages.info(
-                request,
-                f"Asignado automáticamente a {ticket.tecnico_asignado.nombre} "
-                f"según categoría, prioridad y disponibilidad.",
-            )
-        files = form.cleaned_data.get("adjuntos") or []
-        for f in files:
-            TicketAdjunto.objects.create(
-                ticket=ticket,
-                nombre_original=f.name,
-                archivo=f,
-                mime_type=f.content_type or "application/octet-stream",
-                tamano_bytes=f.size,
-                subido_por=ticket.solicitante_nombre,
-            )
-        _sincronizar_ticket_nuevo(request, ticket, files)
-        notificar_ticket_creado(ticket)
-        request.session["ticket_creado_info"] = {
-            "codigo": ticket.codigo,
-            "titulo": ticket.titulo,
-            "categoria": str(ticket.categoria) if ticket.categoria_id else "Sin categoría",
-            "prioridad": ticket.prioridad,
-            "prioridad_label": ticket.get_prioridad_display(),
-            "tecnico_nombre": ticket.tecnico_asignado.nombre if ticket.tecnico_asignado_id else "",
-            "tecnico_iniciales": ticket.tecnico_asignado.iniciales if ticket.tecnico_asignado_id else "",
-        }
-        messages.success(request, f"Ticket creado: {ticket.codigo}")
+        from .services.consecutivos import crear_ticket_con_reserva
+        with crear_ticket_con_reserva(ticket):
+            _auto_asignar_tecnico(ticket)
+            if ticket.asignacion_automatica:
+                messages.info(
+                    request,
+                    f"Asignado automáticamente a {ticket.tecnico_asignado.nombre} "
+                    f"según categoría, prioridad y disponibilidad.",
+                )
+            files = form.cleaned_data.get("adjuntos") or []
+            for f in files:
+                TicketAdjunto.objects.create(
+                    ticket=ticket,
+                    nombre_original=f.name,
+                    archivo=f,
+                    mime_type=f.content_type or "application/octet-stream",
+                    tamano_bytes=f.size,
+                    subido_por=ticket.solicitante_nombre,
+                )
+            _sincronizar_ticket_nuevo(request, ticket, files)
+            notificar_ticket_creado(ticket)
+            request.session["ticket_creado_info"] = {
+                "codigo": ticket.codigo,
+                "titulo": ticket.titulo,
+                "categoria": str(ticket.categoria) if ticket.categoria_id else "Sin categoría",
+                "prioridad": ticket.prioridad,
+                "prioridad_label": ticket.get_prioridad_display(),
+                "tecnico_nombre": ticket.tecnico_asignado.nombre if ticket.tecnico_asignado_id else "",
+                "tecnico_iniciales": ticket.tecnico_asignado.iniciales if ticket.tecnico_asignado_id else "",
+            }
+            messages.success(request, f"Ticket creado: {ticket.codigo}")
         return redirect("tickets:crear_ticket")
 
     tecnicos_disponibles = _tecnicos_disponibles_para_formulario()
@@ -4182,7 +4192,15 @@ def _dashboard_filtros(request, fecha_campo="fecha_creacion"):
     }, qs
 
 
-def _dashboard_metricas(tickets):
+def _dashboard_evaluacion_ans(tickets):
+    """Instantánea ANS reutilizable únicamente durante esta construcción del panel."""
+    instante = timezone.now()
+    guardados = [ticket for ticket in tickets if not ticket._state.adding]
+    pares = evaluar_lote(guardados, ahora=instante, ambos_modos=True) if guardados else {}
+    return instante, pares
+
+
+def _dashboard_metricas(tickets, *, evaluacion_ans=None):
     """Métricas reales de una colección ya filtrada, sin estimar datos ausentes."""
     total = len(tickets)
     activos = (Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO)
@@ -4198,10 +4216,9 @@ def _dashboard_metricas(tickets):
     sla_dentro = sla_proximos = sla_sin = 0
     sla_tickets = {clave: [] for clave in ("dentro", "vencidos", "proximos", "sin")}
     duraciones = []
-    ahora_ans = timezone.now()
-    guardados = [ticket for ticket in tickets if not ticket._state.adding]
-    resultados_ans = evaluar_lote(guardados, ahora=ahora_ans) if guardados else {}
-    resultados_operativos = evaluar_lote(guardados, ahora=ahora_ans, permitir_provisional=True) if guardados else {}
+    ahora_ans, pares_ans = _dashboard_evaluacion_ans(tickets) if evaluacion_ans is None else evaluacion_ans
+    resultados_ans = {pk: par[0] for pk, par in pares_ans.items()}
+    resultados_operativos = {pk: par[1] for pk, par in pares_ans.items()}
     for ticket in tickets:
         resultado_ans = resultados_ans[ticket.pk] if not ticket._state.adding else calcular_ans(ticket, ahora=ahora_ans)
         final = ticket.fecha_finalizacion
@@ -4279,7 +4296,7 @@ def _dashboard_metricas(tickets):
     }
 
 
-def _dashboard_sparks(tickets, dias=7):
+def _dashboard_sparks(tickets, dias=7, *, evaluacion_ans=None):
     """Series históricas derivadas exclusivamente de fechas reales de tickets."""
     inicio = timezone.localdate() - timedelta(days=dias - 1)
     fechas = [inicio + timedelta(days=i) for i in range(dias)]
@@ -4287,10 +4304,9 @@ def _dashboard_sparks(tickets, dias=7):
               "cerrados": [0] * dias, "vencidos": [0] * dias}
     for clave in ("sin_asignar", "urgentes", "altas", "sla_total", "pendientes", "vencidos_pendientes", "completados_actuales"):
         series[clave] = [0] * dias
-    ahora_ans = timezone.now()
-    guardados = [ticket for ticket in tickets if not ticket._state.adding]
-    resultados_ans = evaluar_lote(guardados, ahora=ahora_ans) if guardados else {}
-    resultados_operativos = evaluar_lote(guardados, ahora=ahora_ans, permitir_provisional=True) if guardados else {}
+    ahora_ans, pares_ans = _dashboard_evaluacion_ans(tickets) if evaluacion_ans is None else evaluacion_ans
+    resultados_ans = {pk: par[0] for pk, par in pares_ans.items()}
+    resultados_operativos = {pk: par[1] for pk, par in pares_ans.items()}
     for ticket in tickets:
         resultado_ans = resultados_ans[ticket.pk] if not ticket._state.adding else calcular_ans(ticket, ahora=ahora_ans)
         fecha = _key_fecha(ticket.fecha_creacion)
@@ -4325,12 +4341,16 @@ def _dashboard_sparks(tickets, dias=7):
     return series
 
 
-def _dashboard_atencion(tickets):
+def _dashboard_atencion(tickets, *, evaluacion_ans=None):
     orden = {Ticket.Prioridad.URGENTE: 0, Ticket.Prioridad.ALTA: 1,
              Ticket.Prioridad.MEDIA: 2, Ticket.Prioridad.BAJA: 3}
     pendientes = [t for t in tickets if t.estado in (Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO)]
-    ahora = timezone.now()
-    resultados_ans = evaluar_lote(pendientes, ahora=ahora, permitir_provisional=True)
+    if evaluacion_ans is None:
+        ahora = timezone.now()
+        resultados_ans = evaluar_lote(pendientes, ahora=ahora, permitir_provisional=True)
+    else:
+        ahora, pares = evaluacion_ans
+        resultados_ans = {t.pk: pares[t.pk][1] for t in pendientes}
     pendientes.sort(key=lambda t: (resultados_ans[t.pk].estado != "vencido", orden.get(t.prioridad, 9), resultados_ans[t.pk].limite or ahora))
     return pendientes[:8]
 
@@ -4381,11 +4401,22 @@ def registro_seguimientos_api(request):
                          "total": pagina.paginator.count})
 
 
+def _dashboard_conteo_mes(consulta):
+    """Contadores del mismo periodo en una sola consulta, sin cambiar filtros."""
+    return consulta.aggregate(
+        total=Count("pk"),
+        abiertos=Count("pk", filter=Q(estado=Ticket.Estado.ABIERTO)),
+        progreso=Count("pk", filter=Q(estado=Ticket.Estado.EN_PROGRESO)),
+        resueltos=Count("pk", filter=Q(estado__in=[Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO])),
+    )
+
+
 @admin_required
 def dashboard(request):
     filtros, tickets_qs = _dashboard_filtros(request)
     tickets_todos = list(tickets_qs)
-    stats = _dashboard_metricas(tickets_todos)
+    evaluacion_ans = _dashboard_evaluacion_ans(tickets_todos)
+    stats = _dashboard_metricas(tickets_todos, evaluacion_ans=evaluacion_ans)
     _, resueltos_qs = _dashboard_filtros(request, fecha_campo="fecha_resolucion")
     stats["resueltos_periodo"] = resueltos_qs.filter(estado__in=[Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO]).count()
     stats["variacion_resueltos"] = _dashboard_comparacion_resueltos(request, filtros, stats["resueltos_periodo"])
@@ -4393,18 +4424,8 @@ def dashboard(request):
     inicio_mes = ahora.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     inicio_mes_anterior = (inicio_mes - timedelta(days=1)).replace(day=1)
 
-    def conteo_mes(consulta):
-        return {
-            "total": consulta.count(),
-            "abiertos": consulta.filter(estado=Ticket.Estado.ABIERTO).count(),
-            "progreso": consulta.filter(estado=Ticket.Estado.EN_PROGRESO).count(),
-            "resueltos": consulta.filter(
-                estado__in=[Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO]
-            ).count(),
-        }
-
-    mes_actual = conteo_mes(tickets_qs.filter(fecha_creacion__gte=inicio_mes))
-    mes_anterior = conteo_mes(
+    mes_actual = _dashboard_conteo_mes(tickets_qs.filter(fecha_creacion__gte=inicio_mes))
+    mes_anterior = _dashboard_conteo_mes(
         tickets_qs.filter(
             fecha_creacion__gte=inicio_mes_anterior,
             fecha_creacion__lt=inicio_mes,
@@ -4456,12 +4477,12 @@ def dashboard(request):
             "dash_json": _build_tecnico_dashboard(consulta=tickets_qs),
             "alcances_tortas": _ALCANCES_TORTAS,
             "alcances_20dias": _ALCANCES_20_DIAS,
-            "tecnicos_stats": _tecnicos_resumen(tickets_todos),
+            "tecnicos_stats": _tecnicos_resumen(tickets_todos, evaluacion_ans=evaluacion_ans),
             "n_tecnicos": n_tecnicos,
             "n_puntos": n_puntos,
             "kpi_trends": kpi_trends,
-            "kpi_sparks": {**_dashboard_sparks(tickets_todos), "resueltos_periodo": _dashboard_sparks_resueltos(resueltos_qs)},
-            "atencion": _dashboard_atencion(tickets_todos),
+            "kpi_sparks": {**_dashboard_sparks(tickets_todos, evaluacion_ans=evaluacion_ans), "resueltos_periodo": _dashboard_sparks_resueltos(resueltos_qs)},
+            "atencion": _dashboard_atencion(tickets_todos, evaluacion_ans=evaluacion_ans),
             "filtros": filtros,
             "categorias_dashboard": Categoria.objects.filter(activo=True).order_by("nombre"),
             "tecnicos_dashboard": User.objects.filter(activo=True, rol__in=[User.Rol.TECNICO, User.Rol.ADMIN]).order_by("nombre"),
@@ -4478,7 +4499,8 @@ def dashboard_data_api(request):
     """Datos del dashboard para actualización parcial; no altera tickets ni sesión."""
     filtros, qs = _dashboard_filtros(request)
     tickets = list(qs)
-    metricas = _dashboard_metricas(tickets)
+    evaluacion_ans = _dashboard_evaluacion_ans(tickets)
+    metricas = _dashboard_metricas(tickets, evaluacion_ans=evaluacion_ans)
     _, resueltos_qs = _dashboard_filtros(request, fecha_campo="fecha_resolucion")
     metricas["resueltos_periodo"] = resueltos_qs.filter(estado__in=[Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO]).count()
     metricas["variacion_resueltos"] = _dashboard_comparacion_resueltos(request, filtros, metricas["resueltos_periodo"])
@@ -4486,7 +4508,7 @@ def dashboard_data_api(request):
         activo=True, rol__in=[User.Rol.TECNICO, User.Rol.ADMIN]
     ).count()
     metricas["puntos"] = User.objects.filter(rol=User.Rol.USUARIO).count()
-    tecnicos_stats = _tecnicos_resumen(tickets)
+    tecnicos_stats = _tecnicos_resumen(tickets, evaluacion_ans=evaluacion_ans)
     busqueda = (request.GET.get("busqueda_equipo") or "").strip()[:150].casefold()
     coincidencias = {
         ticket.tecnico_asignado_id for ticket in tickets
@@ -4499,7 +4521,7 @@ def dashboard_data_api(request):
             and busqueda not in (tecnico["email"] or "").casefold())
     return JsonResponse({
         "kpis": metricas,
-        "sparks": {**_dashboard_sparks(tickets), "resueltos_periodo": _dashboard_sparks_resueltos(resueltos_qs)},
+        "sparks": {**_dashboard_sparks(tickets, evaluacion_ans=evaluacion_ans), "resueltos_periodo": _dashboard_sparks_resueltos(resueltos_qs)},
         "charts": json.loads(_build_tecnico_dashboard(consulta=qs)),
         "tecnicos_html": render_to_string("tickets/_dashboard_tecnicos_rows.html", {"tecnicos_stats": tecnicos_stats}, request=request),
         "updated_at": timezone.localtime().strftime("%H:%M"),
@@ -4550,7 +4572,7 @@ def _adjuntar_solicitantes(tickets):
     return tickets
 
 
-def _tecnicos_resumen(tickets=None):
+def _tecnicos_resumen(tickets=None, *, evaluacion_ans=None):
     """Resumen por técnico/admin activo: carga, ANS (vencidos/por vencer) y categorías.
 
     Permite al dashboard del administrador seguir el historial de cada técnico:
@@ -4591,8 +4613,9 @@ def _tecnicos_resumen(tickets=None):
         for uid, u in tecnicos.items()
     }
     origen = list(tickets if tickets is not None else Ticket.objects.select_related("categoria", "tecnico_asignado"))
-    evaluados = evaluar_lote(origen) if origen else {}
-    operativos = evaluar_lote(origen, permitir_provisional=True) if origen else {}
+    _, pares = _dashboard_evaluacion_ans(origen) if evaluacion_ans is None else evaluacion_ans
+    evaluados = {pk: par[0] for pk, par in pares.items()}
+    operativos = {pk: par[1] for pk, par in pares.items()}
     for t in origen:
         tid = t.tecnico_asignado_id
         if not tid or tid not in agg:
@@ -4764,7 +4787,7 @@ def sin_asignar(request):
             "tecnicos": tecnicos,
             "per_page": pp_mp,
             "querystring": _params_sin_page(request),
-            "pendientes": _sin_revisar(request.user),
+            "pendientes": _sin_revisar(request.user, request),
         },
     )
 
@@ -6031,22 +6054,11 @@ def panel_tecnico(request):
             if match_codigo:
                 condicion = Q(codigo__iexact=q.upper()) | Q(titulo__icontains=q) | Q(solicitante_nombre__icontains=q)
             mis_qs = mis_qs.filter(condicion)
-        # "abiertas" alimenta la tabla y la rejilla de tarjetas. Se pagina
-        # sobre mis_qs (el queryset ya filtrado de la pestaña) para que las
-        # tarjetas salgan en la rejilla 3x3 y no la lista completa; con filtro
-        # de texto o "todas" se mantiene la lista entera.
+        # Cuando se solicita todo, conservar la caché del queryset evita que
+        # el paginador vuelva a contar y cargar los mismos resultados.
         if q or pp_mis == 0:
-            tarjetas = list(mis_qs)
-        else:
-            tarjetas = list(
-                _paginar(
-                    mis_qs.annotate(_prioridad_orden=orden_prioridad_annotation()).order_by(
-                        "-fecha_creacion", "_prioridad_orden", "-pk"
-                    ),
-                    request,
-                    per_page_default=pp_mis,
-                ).object_list
-            )
+            list(mis_qs)
+        # La tabla y las tarjetas usan la misma página del queryset filtrado.
         mis_page = _paginar(mis_qs, request, per_page_default=pp_mis)
         abiertas = list(mis_page.object_list)
         tarjetas = list(mis_page.object_list)

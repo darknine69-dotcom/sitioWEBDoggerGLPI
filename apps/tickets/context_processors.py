@@ -115,7 +115,7 @@ def _contadores_menu(request):
         # El observador no tiene campana de avisos: se queda con la cuenta real
         # de los tickets de sus puntos.
         try:
-            from apps.tickets.models import Ticket
+            from apps.tickets.models import ElementoMiLista, Ticket
 
             base = _tickets_de_puntos_del_observador(usuario, dict(estado__in=ESTADOS_ACTIVOS))
             return {
@@ -132,8 +132,8 @@ def _contadores_menu(request):
         from apps.notificaciones.models import Notificacion
 
         tipos = _tipos_por_revisar(rol)
-        sin_asignar = _sin_revisar_sin_asignar(usuario)
-        total = avisos.sin_revisar(usuario, tipos=tipos)
+        sin_asignar = _sin_asignar_en_request(request, usuario) if rol in ("admin", "tecnico") else 0
+        total = _total_sin_revisar_en_request(request, usuario)
         urgentes = avisos.sin_revisar(usuario, tipos=tipos, clave_prefijo="rec:urgentes")
 
         respondidos = 0
@@ -169,6 +169,19 @@ def _contadores_menu(request):
         return vacio
 
 
+def _total_sin_revisar_en_request(request, usuario):
+    """Reutiliza el mismo contador solo para el usuario y rol de esta petición."""
+    from apps.notificaciones import services as avisos
+
+    clave = (usuario.pk, getattr(usuario, "rol", None))
+    guardado = getattr(request, "_dogger_total_sin_revisar", None)
+    if guardado is None or guardado[0] != clave:
+        total = avisos.sin_revisar(usuario, tipos=_tipos_por_revisar(clave[1]))
+        guardado = (clave, total)
+        request._dogger_total_sin_revisar = guardado
+    return guardado[1]
+
+
 def _sin_revisar_sin_asignar(usuario):
     """Avisos sin revisar que apuntan a la bandeja de "sin asignar".
 
@@ -187,6 +200,14 @@ def _sin_revisar_sin_asignar(usuario):
     ).filter(
         Q(url=_url_sin_asignar()) | Q(clave__startswith="rec:sin-asignar")
     ).count()
+
+
+def _sin_asignar_en_request(request, usuario):
+    """Comparte el conteo solo durante esta petición, sin caché entre usuarios."""
+    clave = "_dogger_sin_asignar_revisar"
+    if not hasattr(request, clave):
+        setattr(request, clave, _sin_revisar_sin_asignar(usuario))
+    return getattr(request, clave)
 
 
 def _url_sin_asignar():
@@ -220,7 +241,7 @@ def _contador_sin_asignar(request):
     if match is not None and match.url_name == "sin_asignar":
         return {}
     try:
-        total = _sin_revisar_sin_asignar(usuario)
+        total = _sin_asignar_en_request(request, usuario)
     except Exception:
         return {"sin_asignar_total": 0}
     return {"sin_asignar_total": max(total, 0)}

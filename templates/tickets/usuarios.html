@@ -711,6 +711,11 @@ html[data-theme="dark"] .usuarios-page .users-advanced-grid :is(select,input[typ
 @media(max-width:620px) { .usuarios-page .users-date-group,.usuarios-page .users-quick-group { grid-column:1 / -1; } .usuarios-page .users-active-filters { flex-basis:100%; } .usuarios-page .users-search-shortcut { display:none; } }
 @media(prefers-reduced-motion:reduce) { .usuarios-page .users-advanced { animation:none; } }
 @media(max-width:900px) { .usuarios-page .users-command-top { flex-wrap:wrap; } .usuarios-page .users-command-top .users-tabs-bar { flex-basis:100%; } .usuarios-page .users-command-actions { margin-left:auto; } }
+/* Al escribir, los accesos se compactan sin dejar de ser botones accesibles. */
+.usuarios-page .users-command-panel :is(.users-new-button,.users-search-row [data-users-advanced-toggle]) .users-action-label { display:inline-block; max-width:150px; overflow:hidden; white-space:nowrap; vertical-align:middle; transition:max-width .2s ease, opacity .2s ease; }
+.usuarios-page .users-command-panel:has(.users-search-row input[type="search"]:focus) :is(.users-new-button,.users-search-row [data-users-advanced-toggle]) .users-action-label { max-width:0; opacity:0; }
+.usuarios-page .users-command-panel:has(.users-search-row input[type="search"]:focus) :is(.users-new-button,.users-search-row [data-users-advanced-toggle]) { flex:0 0 auto; gap:0; padding-left:12px; padding-right:12px; }
+@media(prefers-reduced-motion:reduce) { .usuarios-page .users-action-label { transition:none !important; } }
 </style>
 {% endblock %}
 
@@ -734,7 +739,7 @@ html[data-theme="dark"] .usuarios-page .users-advanced-grid :is(select,input[typ
     </div>
     <div class="users-command-actions">
         {% if tab == 'tecnico' %}<a href="{% url 'tickets:usuarios_importar_glpi' %}" class="link-clear" title="Volver a consultar GLPI"><svg class="icon icon-sm"><use href="#i-refresh"/></svg> GLPI</a>{% endif %}
-        <button type="button" class="btn btn-primary users-new-button" data-open-modal="#modal-usuario" data-new-user data-default-rol="{{ tab }}"><svg class="icon"><use href="#i-plus"/></svg> Nueva cuenta</button>
+        <button type="button" class="btn btn-primary users-new-button" data-open-modal="#modal-usuario" data-new-user data-default-rol="{{ tab }}" aria-label="Nueva cuenta" title="Nueva cuenta"><svg class="icon"><use href="#i-plus"/></svg><span class="users-action-label">Nueva cuenta</span></button>
     </div>
     </div>
 
@@ -745,7 +750,7 @@ html[data-theme="dark"] .usuarios-page .users-advanced-grid :is(select,input[typ
             <input type="search" name="q" value="{{ q }}" placeholder="Nombre, correo, contacto o ID de GLPI" aria-label="Buscar usuarios" />
             <button type="button" data-users-search-clear aria-label="Borrar búsqueda">×</button>
         </label>
-        <button type="button" class="users-filter-button" data-users-advanced-toggle aria-expanded="false" aria-controls="usuariosAvanzados"><svg class="icon"><use href="#i-filter"/></svg> Filtros avanzados <svg class="icon users-filter-chevron"><use href="#i-chevron-down"/></svg></button><div class="users-active-filters" data-users-active-filters></div></div>
+        <button type="button" class="users-filter-button" data-users-advanced-toggle aria-expanded="false" aria-controls="usuariosAvanzados" aria-label="Filtros avanzados" title="Filtros avanzados"><svg class="icon"><use href="#i-filter"/></svg><span class="users-action-label">Filtros avanzados</span><svg class="icon users-filter-chevron"><use href="#i-chevron-down"/></svg></button><div class="users-active-filters" data-users-active-filters></div></div>
         <div id="usuariosAvanzados" class="users-advanced" hidden>
         <div class="users-advanced-grid">
         <label data-filter-label="Rol"><span><svg class="icon"><use href="#i-user"/></svg> Rol</span><select name="rol_filtro"><option value="">Todos los roles</option>{% for valor, texto in roles_filtro %}<option value="{{ valor }}" {% if rol_filtro == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select></label>

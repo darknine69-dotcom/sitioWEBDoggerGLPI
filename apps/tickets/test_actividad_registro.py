@@ -1,16 +1,18 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TransactionTestCase
 from django.urls import reverse
 
-from apps.tickets.models import Ticket, TicketComentario
+from apps.tickets.models import SecuenciaConsecutivo, TicketComentario
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 
-class RegistroSeguimientosTest(TestCase):
+class RegistroSeguimientosTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         usuarios = get_user_model()
         self.admin = usuarios.objects.create_user("admin-registro@example.com", "Admin", "clave", rol="admin", is_staff=True)
         self.tecnico = usuarios.objects.create_user("tecnico-registro@example.com", "Técnico", "clave", rol="tecnico")
-        self.ticket = Ticket.objects.create(titulo="Caso", solicitante_nombre="Persona", solicitante_email="persona@example.com")
+        self.ticket = crear_ticket_prueba(titulo="Caso", solicitante_nombre="Persona", solicitante_email="persona@example.com")
         TicketComentario.objects.create(ticket=self.ticket, usuario=self.tecnico, autor_nombre="Técnico", comentario="Información privada", es_interno=True)
         self.url = reverse("tickets:registro_seguimientos_api")
 

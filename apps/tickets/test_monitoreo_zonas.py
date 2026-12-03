@@ -1,6 +1,7 @@
 """Monitoreo por zonas: el admin ve y administra lo que creó cada supervisor."""
 
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
@@ -53,6 +54,15 @@ class MonitoreoZonasAdminTest(TestCase):
             tecnico_asignado=self.tec,
         )
         self.client.force_login(self.admin)
+
+    def test_elementos_del_supervisor_se_cargan_una_sola_vez(self):
+        from apps.tickets.views_monitoreo import _elementos_de
+
+        with patch("apps.tickets.views_monitoreo._elementos_de", wraps=_elementos_de) as consulta:
+            respuesta = self.client.get(reverse("tickets:monitoreo_admin"))
+        self.assertEqual(respuesta.status_code, 200)
+        consulta.assert_called_once()
+        self.assertIn("ana@x.com", respuesta.content.decode())
 
     def test_ve_zonas_agrupadas_por_supervisor(self):
         respuesta = self.client.get(reverse("tickets:monitoreo_admin"))

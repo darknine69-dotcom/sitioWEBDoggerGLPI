@@ -187,8 +187,8 @@ class Command(BaseCommand):
                 tecnico_asignado=tecnico,
                 asignacion_automatica=cat is not None and cat.tecnico_default is not None,
             )
-            with transaction.atomic():
-                ticket.save()
+            from apps.tickets.services.consecutivos import crear_ticket_con_reserva
+            with crear_ticket_con_reserva(ticket):
                 # Solo para datos ficticios: ajustar origen y límite en conjunto.
                 updates = {"fecha_creacion": fecha_creacion, "ans_inicio_original": fecha_creacion,
                            "ans_limite_original": fecha_creacion + timedelta(hours=ticket.ans_duracion_original)}

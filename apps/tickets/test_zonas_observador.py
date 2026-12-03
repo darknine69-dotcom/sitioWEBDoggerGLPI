@@ -1,7 +1,7 @@
 """Zonas propias del observador: crearlas, agrupar gente y seguirla."""
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 
 from apps.accounts.models import Usuario
@@ -9,18 +9,21 @@ from apps.tickets.models import (
     ElementoMiLista,
     ObservadorPunto,
     Punto,
+    SecuenciaConsecutivo,
     Ticket,
     TicketComentario,
     ZonaObservador,
 )
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 
 @override_settings(STORAGES={
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class ZonasObservadorTest(TestCase):
+class ZonasObservadorTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.obs = Usuario.objects.create_user(
             email="obs@x.com", password="x", nombre="Obs", rol=Usuario.Rol.OBSERVADOR
         )
@@ -36,7 +39,7 @@ class ZonasObservadorTest(TestCase):
 
     def _ticket(self, nombre, email, punto="Zona Uno",
                 estado=Ticket.Estado.ABIERTO):
-        return Ticket.objects.create(
+        return crear_ticket_prueba(
             titulo="T",
             descripcion="d",
             solicitante_nombre=nombre,

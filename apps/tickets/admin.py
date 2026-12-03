@@ -1,5 +1,7 @@
 from django.contrib import admin
 from django import forms
+from django.db import router, transaction
+from django.utils.decorators import method_decorator
 from .models import (
     Categoria,
     CategoriaGrupo,
@@ -152,12 +154,28 @@ class TicketAdmin(admin.ModelAdmin):
     inlines = [AdjuntoInline, ComentarioInline]
     date_hierarchy = "fecha_creacion"
 
+    @method_decorator(transaction.non_atomic_requests)
+    def add_view(self, request, form_url="", extra_context=None):
+        return super().add_view(request, form_url, extra_context)
+
+    @method_decorator(transaction.non_atomic_requests)
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        return super().change_view(request, object_id, form_url, extra_context)
+
+    @method_decorator(transaction.non_atomic_requests)
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        if request.method == "POST" and (object_id is None or "_saveasnew" in request.POST) and self.has_add_permission(request):
+            from apps.tickets.services.consecutivos import _AltaAdmin
+            request._alta_ticket_admin = _AltaAdmin(using=router.db_for_write(self.model))
+        return super().changeform_view(request, object_id, form_url, extra_context)
+
     def save_model(self, request, obj, form, change):
         from apps.tickets.services.autoasignacion_transaccional import coordinacion_asignacion
 
-        with coordinacion_asignacion(using=obj._state.db or "default"):
+        using = obj._state.db or router.db_for_write(self.model)
+        with coordinacion_asignacion(using=using):
             if change:
-                actual = Ticket.objects.select_for_update().get(pk=obj.pk)
+                actual = Ticket.objects.using(using).select_for_update().get(pk=obj.pk)
                 if "tecnico_asignado" not in form.changed_data:
                     obj.tecnico_asignado_id = actual.tecnico_asignado_id
                     obj.asignacion_automatica = actual.asignacion_automatica
@@ -168,7 +186,10 @@ class TicketAdmin(admin.ModelAdmin):
             elif obj.tecnico_asignado_id:
                 obj.asignacion_automatica = False
                 obj.asignacion_manual_protegida = True
-            super().save_model(request, obj, form, change)
+            if change:
+                super().save_model(request, obj, form, change)
+            else:
+                request._alta_ticket_admin.insertar(obj)
 
 
 @admin.register(TicketAdjunto)

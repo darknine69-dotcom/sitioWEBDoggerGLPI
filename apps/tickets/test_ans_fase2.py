@@ -1,7 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
-from django.test import TestCase, Client
+from django.test import TestCase, TransactionTestCase, Client
 from django.test import override_settings
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -134,12 +134,6 @@ class PersistenciaANSFase2Test(TestCase):
             with self.subTest(campo=campo), self.assertRaises(ValueError):
                 Ticket.objects.filter(pk=self.ticket.pk).update(**{campo: valor})
 
-    def test_creacion_lote_segura_aplica_instantaneas(self):
-        tickets = [Ticket(titulo="Lote", descripcion="Prueba", solicitante_nombre="Ana", prioridad="urgente")]
-        creado = crear_tickets_ans(tickets)[0]
-        self.assertEqual(creado.ans_duracion_original, 2)
-        self.assertEqual(creado.ans_verificacion, "verificado")
-
     def test_error_creando_evento_revierte_estado(self):
         with patch("apps.tickets.services.transiciones_ans.TicketTransicionANS.objects.create", side_effect=RuntimeError("fallo")):
             with self.assertRaises(RuntimeError):
@@ -158,16 +152,6 @@ class PersistenciaANSFase2Test(TestCase):
         with self.assertRaises(CommandError):
             call_command("seed_prueba", stdout=StringIO())
 
-    @override_settings(DEBUG=True)
-    def test_seed_crea_instantaneas_coherentes(self):
-        get_user_model().objects.create_user(email="tecnico@example.com", nombre="Técnico", password="x", rol="tecnico")
-        call_command("seed_prueba", permitir_demo=True, stdout=StringIO())
-        tickets = Ticket.objects.filter(solicitante_email__endswith="@dogger.com.co")
-        self.assertEqual(tickets.count(), 6)
-        for t in tickets:
-            self.assertEqual(t.ans_inicio_original, t.fecha_creacion)
-            self.assertEqual(t.ans_limite_original, t.fecha_creacion + timedelta(hours=t.ans_duracion_original))
-
     def test_historico_sin_instantanea_permanece_desconocido(self):
         from django.db.models import QuerySet
         QuerySet.update(Ticket.objects.filter(pk=self.ticket.pk), ans_limite_original=None, ans_duracion_original=None, ans_verificacion="desconocido")
@@ -175,3 +159,27 @@ class PersistenciaANSFase2Test(TestCase):
         self.assertEqual(self.ticket.ans_verificacion, "desconocido")
         self.assertIsNone(self.ticket.ans_limite_original)
         self.assertIsNotNone(self.ticket.fecha_limite_ans)
+
+
+class SeedANSTransaccionalTest(TransactionTestCase):
+    def setUp(self):
+        from apps.tickets.models import SecuenciaConsecutivo
+        SecuenciaConsecutivo.objects.update_or_create(pk=1, defaults={"ultimo": 0})
+
+    def test_creacion_lote_segura_aplica_instantaneas(self):
+        tickets = [Ticket(titulo="Lote", descripcion="Prueba", solicitante_nombre="Ana", prioridad="urgente")]
+        creado = crear_tickets_ans(tickets)[0]
+        self.assertEqual(creado.ans_duracion_original, 2)
+        self.assertEqual(creado.ans_verificacion, "verificado")
+        self.assertEqual(creado.consecutivo_global, 1)
+
+    @override_settings(DEBUG=True)
+    def test_seed_crea_instantaneas_coherentes(self):
+        get_user_model().objects.create_user(email="tecnico@example.com", nombre="Técnico", password="x", rol="tecnico")
+        call_command("seed_prueba", permitir_demo=True, stdout=StringIO())
+        tickets = Ticket.objects.filter(solicitante_email__endswith="@dogger.com.co")
+        self.assertEqual(tickets.count(), 6)
+        self.assertEqual(tickets.exclude(consecutivo_global__isnull=False).count(), 0)
+        for t in tickets:
+            self.assertEqual(t.ans_inicio_original, t.fecha_creacion)
+            self.assertEqual(t.ans_limite_original, t.fecha_creacion + timedelta(hours=t.ans_duracion_original))

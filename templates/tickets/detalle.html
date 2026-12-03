@@ -446,7 +446,7 @@
         var boton = formComentario.querySelector("button[type='submit']"), aviso = document.getElementById("td-image-status");
         boton.disabled = true;
         try {
-            var respuesta = await fetch(formComentario.action || window.location.href, {method:"POST", body:new FormData(formComentario), headers:{"X-Requested-With":"XMLHttpRequest"}});
+            var respuesta = await fetch(formComentario.getAttribute("action") || window.location.href, {method:"POST", body:new FormData(formComentario), headers:{"X-Requested-With":"XMLHttpRequest"}});
             if (!respuesta.ok || !respuesta.redirected) throw new Error("No se pudo guardar el seguimiento. Revisa el texto e inténtalo de nuevo.");
             var pagina = new DOMParser().parseFromString(await respuesta.text(), "text/html");
             var nuevaLinea = pagina.querySelector("#corp-timeline"), linea = document.getElementById("corp-timeline");

@@ -217,9 +217,10 @@ def monitoreo_admin(request):
         observador = Usuario.objects.filter(pk=observadores[0][0]).first()
 
     observers_ids = {pk for pk, _ in observadores}
+    elementos_supervisor = list(_elementos_de(observador).select_related("zona", "punto")) if observador else []
     elementos_por_correo = {
         (e.usuario_email or "").strip().lower(): e.pk
-        for e in _elementos_de(observador) if (e.usuario_email or "").strip()
+        for e in elementos_supervisor if (e.usuario_email or "").strip()
     } if observador else {}
     zona_por_correo = {}
     if observador:
@@ -229,7 +230,7 @@ def monitoreo_admin(request):
             clave = _norm_zona(n)
             if clave and clave not in carpetas_sup:
                 carpetas_sup[clave] = n.strip()
-        for e in ElementoMiLista.objects.filter(observador=observador).select_related("zona", "punto"):
+        for e in elementos_supervisor:
             c = (e.usuario_email or "").strip().lower()
             if not c or c in zona_por_correo:
                 continue
@@ -260,12 +261,11 @@ def monitoreo_admin(request):
     ya_mis_lista = set(elementos_por_correo)
     zonas_ya = {
         (getattr(e.punto, "nombre", "") or "").strip()
-        for e in _elementos_de(observador).select_related("punto")
+        for e in elementos_supervisor
     } if observador else set()
     carpetas_ya = {
         (getattr(e.zona, "nombre", "") or "").strip()
-        for e in ElementoMiLista.objects.filter(
-            observador=observador).select_related("zona")
+        for e in elementos_supervisor
         if e.zona_id
     } if observador else set()
 

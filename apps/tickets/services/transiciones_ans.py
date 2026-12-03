@@ -39,12 +39,20 @@ def ajustar_plazo_ans(ticket_id, limite_nuevo, *, actor, motivo, clave, version_
 def crear_tickets_ans(tickets):
     """Alternativa atómica a bulk_create: conserva save e instantáneas ANS."""
     from .autoasignacion_transaccional import coordinacion_asignacion
+    from .consecutivos import _preparar_ticket_con_reserva_identificada
+
+    tickets = list(tickets)
+    if any(not ticket._state.adding for ticket in tickets):
+        raise ValueError("Todos los tickets deben ser nuevos")
+    if len({id(ticket) for ticket in tickets}) != len(tickets):
+        raise ValueError("El lote no puede contener el mismo ticket más de una vez")
+    if any(ticket.codigo or ticket.consecutivo_global is not None for ticket in tickets):
+        raise ValueError("Los tickets del lote no deben tener código ni consecutivo")
+    capacidades = [_preparar_ticket_con_reserva_identificada(ticket) for ticket in tickets]
     creados = []
     with coordinacion_asignacion():
-        for ticket in tickets:
-            if not ticket._state.adding:
-                raise ValueError("Todos los tickets deben ser nuevos")
-            ticket.save(force_insert=True)
+        for ticket, capacidad in zip(tickets, capacidades):
+            ticket._insertar_desde_servicio(capacidad, using="default")
             creados.append(ticket)
     return creados
 

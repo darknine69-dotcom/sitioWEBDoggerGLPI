@@ -97,6 +97,18 @@ class MisSolicitudesPanelTest(TestCase):
         self.assertContains(resp, "Mio")
         self.assertNotContains(resp, "De otro")
 
+    def test_busqueda_y_mostrar_todo_comparten_tarjetas_y_tabla(self):
+        self._ticket(Ticket.Estado.ABIERTO, 1, "Impresora norte")
+        self._ticket(Ticket.Estado.ABIERTO, 1, "Impresora sur")
+        self._ticket(Ticket.Estado.ABIERTO, 1, "Red")
+        for filtros in ({"q": "Impresora"}, {"per_page": "0"}):
+            with self.subTest(filtros=filtros):
+                respuesta = self.client.get(self.url, {"vista": "mis", **filtros})
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertEqual([t.pk for t in respuesta.context["tarjetas"]],
+                                 [t.pk for t in respuesta.context["abiertas"]])
+                self.assertEqual(len(respuesta.context["tarjetas"]), 2 if "q" in filtros else 3)
+
     def test_estado_vacio_ofrece_salida(self):
         self._ticket(Ticket.Estado.RESUELTO, 5, "Resuelto viejo")
         resp = self.client.get(self.url, {"vista": "mis", "sv": "abiertas"})

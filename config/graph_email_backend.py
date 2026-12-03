@@ -21,6 +21,9 @@ class GraphEmailBackend(BaseEmailBackend):
                 + os.environ["MS_GRAPH_TENANT_ID"]
             ),
             client_credential=os.environ["MS_GRAPH_CLIENT_SECRET"],
+            # MSAL también consulta metadatos de autoridad y el endpoint OAuth.
+            # Sin este límite esos pasos pueden esperar indefinidamente.
+            timeout=10,
         )
 
         result = app.acquire_token_for_client(

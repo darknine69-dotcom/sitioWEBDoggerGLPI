@@ -447,13 +447,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                     <span class="user-avatar">{{ request.user.iniciales }}</span>
                     {% endif %}
                     <span class="user-chip-text">
-                        {{ request.user.nombre }} <small>· {{ request.user.get_rol_display }}</small>
-                        {% if request.user.cambio_rol_habilitado and request.user.rol_base %}
-                        <span class="rol-badges" aria-label="Roles de la cuenta">
-                            <span class="rol-badge rol-badge-base" title="Rol que se conserva">Base: {{ request.user.get_rol_base_display }}</span>
-                            <span class="rol-badge rol-badge-activo" title="Vista seleccionada">Activo: {{ request.user.get_rol_display }}</span>
-                        </span>
-                        {% endif %}
+                        {{ request.user.nombre }}{% if not request.user.cambio_rol_habilitado or not request.user.rol_base %} <small>· {{ request.user.get_rol_display }}</small>{% endif %}
                     </span>
                     <svg class="user-chip-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
@@ -461,18 +455,20 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                     <div class="user-dropdown-header">
                         <span class="user-dropdown-avatar-wrap">
                         {% if request.user.avatar %}
-                        <img src="{{ request.user.avatar.url }}" alt="" class="user-dropdown-avatar">
+                        <button type="button" class="profile-avatar-preview" aria-label="Ampliar foto de perfil"><img src="{{ request.user.avatar.url }}" alt="" class="user-dropdown-avatar"></button>
                         {% else %}
                         <div class="user-dropdown-avatar-placeholder">{{ request.user.iniciales }}</div>
                         {% endif %}
+                        <span class="profile-online-dot" title="Sesión activa" aria-label="Sesión activa"></span>
                         </span>
                         <div class="user-dropdown-identity">
                             <strong>{{ request.user.nombre }}</strong>
                             <small>{{ request.user.email }}</small>
-                            <span class="profile-menu-role">Rol activo: {{ request.user.get_rol_display }}</span>
+                            <span class="profile-role-status"><span class="profile-current-role">{{ request.user.get_rol_display }}</span><span class="profile-session-status">✓ Activo</span></span>
                         </div>
-                        {% if request.user.cambio_rol_habilitado %}<button type="button" class="profile-menu-switch">Cambiar rol</button>{% endif %}
+                        {% if request.user.cambio_rol_habilitado %}<div class="profile-role-actions"><button type="button" class="profile-menu-switch"><svg class="profile-role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="6" r="2.4"/><path d="M2.5 12v-.4a4 4 0 0 1 8 0v.4z"/><circle cx="17.5" cy="16" r="2.4"/><path d="M13.5 22v-.4a4 4 0 0 1 8 0v.4zM12 2.5a7 7 0 0 1 7 4.1m.6-2.1L19 6.6l-2.1-.7M12 21a7 7 0 0 1-7-4m-.6 2.1L5 17l2.1.7"/></svg>Cambiar rol</button>{% if request.user.rol_base and request.user.rol != request.user.rol_base %}<form method="post" action="{% url 'accounts:cambiar_rol' %}">{% csrf_token %}<input type="hidden" name="rol" value="{{ request.user.rol_base }}"><button type="submit" class="profile-role-return">Volver a {{ request.user.get_rol_base_display }}</button></form>{% endif %}</div>{% endif %}
                     </div>
+                    {% if request.user.avatar %}<dialog class="profile-photo-preview" aria-label="Foto de perfil"><button type="button" class="profile-photo-close" aria-label="Cerrar foto">×</button><img src="{{ request.user.avatar.url }}" alt="Foto de perfil de {{ request.user.nombre }}"></dialog>{% endif %}
                     <div class="profile-menu-body">
                     <section class="profile-menu-section"><h3>Cuenta personal</h3><div class="profile-menu-cards">
                         <a href="{% url 'accounts:ajustes' %}"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Mi perfil</a>
@@ -493,9 +489,9 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                     </section>
                     <form method="post" action="{% url 'accounts:logout' %}">
                         {% csrf_token %}
-                        <button type="submit" class="user-dropdown-item danger" role="menuitem">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                            Cerrar sesión
+                        <button type="submit" class="user-dropdown-item danger profile-logout" role="menuitem">
+                            <span class="profile-logout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+                            <span class="profile-logout-label">Cerrar sesión</span>
                         </button>
                     </form>
                     </div>
@@ -778,6 +774,12 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
             });
             dd.addEventListener('click', function(e){ e.stopPropagation(); });
             var roleSwitch = dd.querySelector('.profile-menu-switch');
+            var photoButton = dd.querySelector('.profile-avatar-preview'), photoDialog = dd.querySelector('.profile-photo-preview');
+            if (photoButton && photoDialog) {
+                photoButton.addEventListener('click', function () { photoDialog.showModal(); });
+                photoDialog.querySelector('.profile-photo-close').addEventListener('click', function () { photoDialog.close(); photoButton.focus(); });
+                photoDialog.addEventListener('click', function (event) { if (event.target === photoDialog) photoDialog.close(); });
+            }
             if (roleSwitch) roleSwitch.addEventListener('click', function () {
                 var original = document.querySelector('.rol-cambio-btn[data-open-modal]');
                 dd.classList.remove('open'); chip.setAttribute('aria-expanded', 'false');

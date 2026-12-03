@@ -17,11 +17,15 @@ for rol in ("admin", "tecnico", "observador", "usuario"):
         cuenta.set_unusable_password()
         cuenta.save(update_fields=["password"])
     cuentas[rol] = cuenta
-Ticket.objects.get_or_create(titulo="Ejemplo: impresora de mostrador", defaults={
-    "descripcion": "Información ficticia para capturas del manual.",
-    "solicitante_nombre": cuentas["usuario"].nombre,
-    "solicitante_email": cuentas["usuario"].email,
-    "solicitante_punto": "Punto de prueba", "tecnico_asignado": cuentas["tecnico"]})
+if not Ticket.objects.filter(titulo="Ejemplo: impresora de mostrador").exists():
+    from apps.tickets.services.consecutivos import crear_ticket_con_reserva
+    ticket = Ticket(titulo="Ejemplo: impresora de mostrador",
+        descripcion="Información ficticia para capturas del manual.",
+        solicitante_nombre=cuentas["usuario"].nombre,
+        solicitante_email=cuentas["usuario"].email,
+        solicitante_punto="Punto de prueba", tecnico_asignado=cuentas["tecnico"])
+    with crear_ticket_con_reserva(ticket):
+        pass
 zona, _ = ZonaObservador.objects.get_or_create(observador=cuentas["observador"], nombre="Zona de prueba")
 ElementoMiLista.objects.get_or_create(observador=cuentas["observador"], usuario=cuentas["usuario"], defaults={
     "usuario_email": cuentas["usuario"].email, "zona": zona})

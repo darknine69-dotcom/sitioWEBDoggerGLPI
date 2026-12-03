@@ -229,7 +229,12 @@ class TicketForm(forms.ModelForm):
         if cat and hasattr(cat, "prioridad_default"):
             ticket.prioridad = cat.prioridad_default
         if commit:
-            ticket.save()
+            if ticket._state.adding:
+                from .services.consecutivos import crear_ticket_con_reserva
+                with crear_ticket_con_reserva(ticket):
+                    pass
+            else:
+                ticket.save()
         return ticket
 
 

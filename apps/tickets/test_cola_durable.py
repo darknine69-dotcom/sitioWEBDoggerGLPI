@@ -18,6 +18,48 @@ from apps.tickets.services.glpi_client import sync_followup_to_glpi
 
 
 class ColaDurableTest(TestCase):
+    def test_lote_real_procesa_dos_correos_una_sola_vez(self):
+        primera, segunda = self._correo(), self._correo()
+        with patch("apps.tickets.services.cola_durable.send_mail", return_value=1) as enviar:
+            call_command("procesar_tareas", max_tareas=5, stdout=StringIO())
+            call_command("procesar_tareas", max_tareas=5, stdout=StringIO())
+        primera.refresh_from_db()
+        segunda.refresh_from_db()
+        self.assertEqual(enviar.call_count, 2)
+        self.assertEqual(primera.estado, TareaDiferida.Estado.COMPLETADA)
+        self.assertEqual(segunda.estado, TareaDiferida.Estado.COMPLETADA)
+        self.assertEqual((primera.intentos, segunda.intentos), (1, 1))
+        self.assertEqual((primera.datos, segunda.datos), ("", ""))
+
+    def test_lote_no_reenvia_resultado_incierto_y_continua(self):
+        primera, segunda = self._correo(), self._correo()
+        with patch("apps.tickets.services.cola_durable.send_mail", side_effect=[TimeoutError(), 1]) as enviar:
+            with self.assertLogs("apps.tickets.services.cola_durable", level="ERROR"):
+                call_command("procesar_tareas", max_tareas=5, stdout=StringIO())
+            call_command("procesar_tareas", max_tareas=5, stdout=StringIO())
+        primera.refresh_from_db()
+        segunda.refresh_from_db()
+        self.assertEqual(enviar.call_count, 2)
+        self.assertEqual(primera.estado, TareaDiferida.Estado.REVISAR)
+        self.assertEqual(segunda.estado, TareaDiferida.Estado.COMPLETADA)
+        self.assertEqual((primera.intentos, segunda.intentos), (1, 1))
+
+    def test_estado_agrupa_conteos_sin_revelar_datos(self):
+        tarea = self._correo()
+        TareaDiferida.objects.filter(pk=tarea.pk).update(estado=TareaDiferida.Estado.REVISAR)
+        from apps.tickets.services.cola_durable import tareas_estancadas
+        with self.assertNumQueries(6):
+            anterior = {estado: TareaDiferida.objects.filter(estado=estado).count()
+                        for estado, _ in TareaDiferida.Estado.choices}
+            estancadas = tareas_estancadas().count()
+        salida = StringIO()
+        with self.assertNumQueries(2):
+            call_command("procesar_tareas", estado=True, stdout=salida)
+        for estado, etiqueta in TareaDiferida.Estado.choices:
+            self.assertIn(f"{etiqueta}: {anterior[estado]}", salida.getvalue())
+        self.assertIn(f"Reservadas hace más de 10 min: {estancadas}", salida.getvalue())
+        self.assertNotIn("codigo-secreto-123", salida.getvalue())
+
     @override_settings(DOGGER_FONDO_ASINCRONO=True, DOGGER_FONDO_DURABLE=True, DEFAULT_FROM_EMAIL="origen@example.invalid")
     def test_ticket_creado_registra_dos_correos_sin_enviar(self):
         from apps.tickets.notifications import notificar_ticket_creado

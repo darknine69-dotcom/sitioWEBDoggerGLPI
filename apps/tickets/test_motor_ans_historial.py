@@ -1,14 +1,16 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.db import connection
 from django.db.models import QuerySet
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 
 from apps.tickets.models import Categoria, Ticket, TicketAjusteANS, TicketTransicionANS
 from apps.tickets.services.motor_ans import calcular_ans, evaluar_lote, historial_ans
-from apps.tickets.views import _build_tecnico_dashboard, _dashboard_metricas, _dashboard_sparks, _reportes_metricas_kpis
+from apps.tickets.views import _agrupar_vencidos, _build_tecnico_dashboard, _dashboard_atencion, _dashboard_evaluacion_ans, _dashboard_metricas, _dashboard_sparks, _reportes_metricas_kpis, _tecnicos_resumen
 from apps.tickets.views_observador import _contar_por_estado
 
 
@@ -22,6 +24,65 @@ class HistorialANSPersistidoTest(TestCase):
     def evento(self, tipo, horas, ciclo):
         return TicketTransicionANS.objects.create(ticket=self.ticket, actor=self.actor, tipo=tipo, ciclo=ciclo,
             estado_anterior="abierto", estado_nuevo="resuelto", ocurrido_en=self.inicio + timedelta(hours=horas))
+
+    def test_agrupacion_reutiliza_resultados_sin_consultas(self):
+        tickets = [self.ticket]
+        dimension = lambda ticket: (ticket.prioridad, ticket.prioridad)
+        esperado = _agrupar_vencidos(tickets, dimension)
+        resultados = evaluar_lote(tickets, permitir_provisional=True)
+        with self.assertNumQueries(0):
+            obtenido = _agrupar_vencidos(tickets, dimension, resultados=resultados)
+        self.assertEqual(obtenido, esperado)
+
+    def test_lote_ambos_modos_equivale_a_evaluaciones_separadas(self):
+        tickets = [self.ticket, Ticket.objects.create(titulo="Provisional", solicitante_nombre="Prueba")]
+        tickets[1].ans_verificacion = "desconocido"
+        instante = timezone.now()
+        estricto = evaluar_lote(tickets, ahora=instante)
+        operativo = evaluar_lote(tickets, ahora=instante, permitir_provisional=True)
+        with self.assertNumQueries(1):
+            pares = evaluar_lote(tickets, ahora=instante, ambos_modos=True)
+        self.assertEqual({pk: par[0] for pk, par in pares.items()}, estricto)
+        self.assertEqual({pk: par[1] for pk, par in pares.items()}, operativo)
+
+    def test_lote_verificado_terminal_con_historial_conserva_ambos_resultados(self):
+        self.evento("resolucion", 2, 1)
+        self.ticket.ans_verificacion = "verificado"
+        self.ticket.estado = Ticket.Estado.RESUELTO
+        self.ticket.fecha_resolucion = self.inicio + timedelta(hours=2)
+        instante = timezone.now()
+        estricto = evaluar_lote([self.ticket], ahora=instante)
+        operativo = evaluar_lote([self.ticket], ahora=instante, permitir_provisional=True)
+        pares = evaluar_lote([self.ticket], ahora=instante, ambos_modos=True)
+        self.assertEqual(pares[self.ticket.pk], (estricto[self.ticket.pk], operativo[self.ticket.pk]))
+
+    def test_panel_comparte_instantanea_entre_metricas_y_series(self):
+        tickets = [self.ticket]
+        instante = timezone.now()
+        with patch("django.utils.timezone.now", return_value=instante):
+            esperado_metricas = _dashboard_metricas(tickets)
+            esperado_series = _dashboard_sparks(tickets)
+            evaluacion = _dashboard_evaluacion_ans(tickets)
+            with self.assertNumQueries(3):
+                metricas = _dashboard_metricas(tickets, evaluacion_ans=evaluacion)
+            with self.assertNumQueries(0):
+                series = _dashboard_sparks(tickets, evaluacion_ans=evaluacion)
+        self.assertEqual(metricas, esperado_metricas)
+        self.assertEqual(series, esperado_series)
+
+    def test_resumen_y_atencion_comparten_instantanea_ans(self):
+        self.ticket.tecnico_asignado_id = self.actor.pk
+        tickets = [self.ticket]
+        with patch("django.utils.timezone.now", return_value=timezone.now()):
+            esperado_resumen = _tecnicos_resumen(tickets)
+            esperado_atencion = _dashboard_atencion(tickets)
+            evaluacion = _dashboard_evaluacion_ans(tickets)
+            with self.assertNumQueries(1):
+                resumen = _tecnicos_resumen(tickets, evaluacion_ans=evaluacion)
+            with self.assertNumQueries(0):
+                atencion = _dashboard_atencion(tickets, evaluacion_ans=evaluacion)
+        self.assertEqual(resumen, esperado_resumen)
+        self.assertEqual(atencion, esperado_atencion)
 
     def test_dos_ciclos_y_ajuste_posterior_no_cambia_primero(self):
         self.evento("resolucion", 7, 1)
@@ -117,9 +178,9 @@ class HistorialANSPersistidoTest(TestCase):
                     evaluar_lote(tickets[:cantidad], incluir_historial=True)
                 with self.assertNumQueries(1):
                     _reportes_metricas_kpis(tickets[:cantidad])
-                with self.assertNumQueries(5):
+                with self.assertNumQueries(4):
                     _dashboard_metricas(tickets[:cantidad])
-                with self.assertNumQueries(2):
+                with self.assertNumQueries(1):
                     _dashboard_sparks(tickets[:cantidad])
 
     def test_dashboard_tecnico_no_consulta_ajustes_por_ticket(self):

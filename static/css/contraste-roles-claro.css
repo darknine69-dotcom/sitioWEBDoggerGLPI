@@ -118,9 +118,11 @@ html[data-theme="light"] body[data-role="admin"] :is(.data-table,.tickets-table,
 html[data-theme="light"] body[data-role="admin"] :is(.data-table,.tickets-table,.ticket-table,.obs-tabla,.pivot-table,.rpt-tech-table,.rpt-user-table) tbody tr:is(:hover,:focus-within) > td {
     background-color: #d6e6fa;
 }
-/* Usuarios: sin cuadrícula ni bandas; la fila se distingue al interactuar. */
+/* Usuarios: divisiones horizontales discretas, sin cuadrícula vertical. */
 html[data-theme="light"] body[data-role="admin"] .usuarios-page #tablaUsuarios :is(th,td),
 html[data-theme="light"] body.usuarios-page[data-role="admin"] #tablaUsuarios :is(th,td) { border:0; }
+html[data-theme="light"] body[data-role="admin"] .usuarios-page #tablaUsuarios tbody tr.ue-row > td,
+html[data-theme="light"] body.usuarios-page[data-role="admin"] #tablaUsuarios tbody tr.ue-row > td { border-bottom:1px solid #d7e0e9; }
 html[data-theme="light"] body[data-role="admin"] .usuarios-page #tablaUsuarios tbody tr.ue-row:nth-child(even),
 html[data-theme="light"] body.usuarios-page[data-role="admin"] #tablaUsuarios tbody tr.ue-row:nth-child(even) { background-color:transparent; }
 /* No dejar marcado el menú abierto ni el foco de ratón en otra fila. */

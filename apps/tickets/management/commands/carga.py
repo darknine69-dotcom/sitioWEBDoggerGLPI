@@ -39,6 +39,7 @@ class Command(BaseCommand):
         from django.contrib.auth import get_user_model
 
         from apps.tickets.models import Ticket
+        from apps.tickets.services.consecutivos import crear_ticket_con_reserva
 
         User = get_user_model()
         hilos = max(1, options["hilos"])
@@ -55,15 +56,17 @@ class Command(BaseCommand):
         usu = User.objects.create_user(
             email="carga-usu@test.local", nombre="Carga Usu",
             password="x", rol="usuario")
-        tickets = [
-            Ticket.objects.create(
+        tickets = []
+        for i in range(5):
+            ticket = Ticket(
                 titulo=f"CARGA-{i}", descripcion="d",
                 solicitante_nombre="Carga Usu",
                 solicitante_email="carga-usu@test.local",
                 tecnico_asignado=tec,
             )
-            for i in range(5)
-        ]
+            with crear_ticket_con_reserva(ticket):
+                pass
+            tickets.append(ticket)
 
         planes = [
             (admin, [("dashboard", reverse("tickets:dashboard"), ())] * 2 + [

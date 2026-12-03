@@ -1,6 +1,7 @@
 import uuid
 import re
 import unicodedata
+from contextvars import ContextVar
 from datetime import timedelta
 from pathlib import Path
 
@@ -11,6 +12,21 @@ from django.utils import timezone
 
 from .sla import horas_por_prioridad, formatear_duracion
 from .cifrado import CampoCifrado
+
+_insercion_ticket = ContextVar("insercion_ticket", default=None)
+
+
+class SecuenciaConsecutivo(models.Model):
+    """Marca persistente; una reserva confirmada no debe retroceder."""
+    ultimo = models.PositiveIntegerField(default=0)
+
+
+class ReservaConsecutivo(models.Model):
+    """Identidad durable de una reserva, conservada tras eliminar el ticket."""
+    identidad = models.UUIDField(unique=True, editable=False)
+    operacion = models.UUIDField(unique=True, editable=False)
+    consecutivo = models.PositiveIntegerField(unique=True)
+    consumida = models.BooleanField(default=False)
 
 
 class TareaDiferida(models.Model):
@@ -134,6 +150,8 @@ class CategoriaGrupo(models.Model):
 
 class TicketQuerySet(models.QuerySet):
     def update(self, **kwargs):
+        if {"codigo", "consecutivo_global"}.intersection(kwargs):
+            raise ValueError("El código y el consecutivo de un ticket son inmutables.")
         protegidos = {"estado", "fecha_resolucion", "fecha_cierre", "ans_inicio_original",
                       "ans_limite_original", "ans_duracion_original", "ans_prioridad_original",
                       "ans_categoria_original", "ans_categoria_original_id", "ans_fuente_original",
@@ -197,6 +215,7 @@ class Ticket(models.Model):
         IMPORTADO = "importado", "Importado GLPI"
 
     codigo = models.CharField("Codigo", max_length=12, unique=True, editable=False)
+    consecutivo_global = models.PositiveIntegerField(null=True, blank=True, editable=False)
     titulo = models.CharField("Titulo", max_length=150)
     descripcion = models.TextField("Descripcion")
     prioridad = models.CharField(
@@ -298,6 +317,7 @@ class Ticket(models.Model):
         verbose_name = "Ticket"
         verbose_name_plural = "Tickets"
         ordering = ["-fecha_creacion"]
+        constraints = [models.UniqueConstraint(fields=["consecutivo_global"], condition=Q(consecutivo_global__isnull=False), name="ticket_consecutivo_global_unico")]
         indexes = [
             models.Index(fields=["estado"], name="IX_Tickets_Estado"),
             models.Index(fields=["prioridad"], name="IX_Tickets_Prioridad"),
@@ -355,7 +375,23 @@ class Ticket(models.Model):
     def save(self, *args, **kwargs):
         nuevo = self._state.adding
         if not nuevo:
+            # No permitir que Django convierta una actualización sin fila en
+            # una inserción: podría resucitar un consecutivo ya utilizado.
+            if kwargs.get("force_insert"):
+                raise ValueError("Un ticket existente no puede insertarse nuevamente.")
+            kwargs["force_update"] = True
             campos = kwargs.get("update_fields")
+            identidad = {"codigo", "consecutivo_global"}
+            a_comprobar = identidad if campos is None else identidad.intersection(campos)
+            a_comprobar -= self.get_deferred_fields()
+            if self.pk and a_comprobar:
+                anterior_identidad = type(self).con_eliminados.using(
+                    kwargs.get("using") or self._state.db
+                ).filter(pk=self.pk).values(*a_comprobar).first()
+                if anterior_identidad and any(
+                    getattr(self, nombre) != anterior_identidad[nombre] for nombre in a_comprobar
+                ):
+                    raise ValueError("El código y el consecutivo de un ticket son inmutables.")
             protegidos = {"estado", "fecha_resolucion", "fecha_cierre", "ans_inicio_original",
                           "ans_limite_original", "ans_duracion_original", "ans_prioridad_original",
                           "ans_categoria_original", "ans_categoria_original_id", "ans_fuente_original",
@@ -372,8 +408,30 @@ class Ticket(models.Model):
                     if cambios and not getattr(self, "_ans_transicion_autorizada", False):
                         raise ValueError("Los cambios de estado o fechas de cierre requieren el servicio ANS.")
             return self._guardar_compatibilidad(*args, **kwargs)
-        with transaction.atomic(using=kwargs.get("using")):
-            self._guardar_compatibilidad(*args, **kwargs)
+        raise ValueError("Los tickets nuevos deben crearse mediante el servicio de consecutivos.")
+
+    def save_base(self, *args, **kwargs):
+        if self._state.adding:
+            if _insercion_ticket.get() is not self:
+                raise ValueError("Inserción directa no autorizada")
+            _insercion_ticket.set(None)
+        return super().save_base(*args, **kwargs)
+
+    def _insertar_desde_servicio(self, capacidad, *, using):
+        """Inserción interna; no es una barrera contra código Python arbitrario."""
+        if not self._state.adding or self.pk is not None:
+            raise ValueError("Se requiere un ticket nuevo sin clave primaria explícita.")
+        from .services.consecutivos import _CapacidadInsercion
+        if type(capacidad) is not _CapacidadInsercion:
+            raise ValueError("Capacidad inválida")
+        capacidad.consumir(self, using)
+        kwargs = {"using": using, "force_insert": True}
+        with transaction.atomic(using=using):
+            token = _insercion_ticket.set(self)
+            try:
+                self._guardar_compatibilidad(**kwargs)
+            finally:
+                _insercion_ticket.reset(token)
             if self.fecha_creacion and self.ans_limite_original is None:
                 categoria = self.categoria if self.categoria_id else None
                 horas = (categoria.ans_horas if categoria and categoria.ans_horas
@@ -402,9 +460,6 @@ class Ticket(models.Model):
                 self.fecha_asignacion_tecnico = timezone.now() if self.tecnico_asignado_id else None
                 if campos is not None:
                     kwargs["update_fields"] = set(campos) | {"fecha_asignacion_tecnico"}
-        codigo_generado = not self.codigo
-        if codigo_generado:
-            self.codigo = self._generar_codigo()
         if self._state.adding or getattr(self, "_ans_transicion_autorizada", False):
             if self.estado in (self.Estado.RESUELTO, self.Estado.CERRADO) and not self.fecha_cierre:
                 self.fecha_cierre = timezone.now()
@@ -413,45 +468,7 @@ class Ticket(models.Model):
                 self.fecha_resolucion = None
             if self.estado == self.Estado.RESUELTO and not self.fecha_resolucion:
                 self.fecha_resolucion = timezone.now()
-        try:
-            with transaction.atomic(using=kwargs.get("using")):
-                super().save(*args, **kwargs)
-        except IntegrityError:
-            es_insert = not self.pk or kwargs.get("force_insert")
-            if es_insert and codigo_generado and type(self).con_eliminados.filter(codigo=self.codigo).exists():
-                # Colisión de código (p. ej. por concurrencia o porque otro
-                # ticket usa el código): se avanza hasta encontrar uno libre.
-                for _ in range(20):
-                    self.codigo = self._generar_codigo()
-                    kwargs["force_insert"] = True
-                    try:
-                        with transaction.atomic(using=kwargs.get("using")):
-                            super().save(*args, **kwargs)
-                        break
-                    except IntegrityError:
-                        if not type(self).con_eliminados.filter(codigo=self.codigo).exists():
-                            raise
-                        continue
-                else:
-                    raise
-            else:
-                raise
-
-    def _generar_codigo(self):
-        """Código DG con iniciales del punto y consecutivo del historial completo."""
-        punto = unicodedata.normalize("NFKD", self.solicitante_punto or "")
-        letras = "".join(c for c in punto.upper() if "A" <= c <= "Z")
-        iniciales = letras[:2] if len(letras) >= 2 else "XX"
-        historico = type(self).con_eliminados.all()
-        mayor = 0
-        for codigo in historico.values_list("codigo", flat=True).iterator():
-            match = re.fullmatch(r"(?:HD|DG-[A-Z]{2})-(\d+)", codigo or "", re.IGNORECASE)
-            if match:
-                mayor = max(mayor, int(match.group(1)))
-        numero = max(mayor + 1, historico.count() + 1)
-        if numero > 999999:
-            raise ValueError("El consecutivo de tickets superó la capacidad del código.")
-        return f"DG-{iniciales}-{numero:04d}"
+        super().save(*args, **kwargs)
 
     @property
     def adjuntos_pendientes_glpi(self) -> bool:

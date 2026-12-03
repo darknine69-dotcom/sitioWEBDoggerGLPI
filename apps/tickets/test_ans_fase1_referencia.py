@@ -1,4 +1,4 @@
-"""Caracterización ANS actual sin base de datos ni migraciones.
+"""Caracterización ANS y prueba aislada de reapertura persistida.
 
 Estas pruebas documentan comportamientos existentes, incluso inconsistencias;
 no representan necesariamente la política deseada para la siguiente fase.
@@ -7,8 +7,7 @@ from datetime import datetime, timedelta, timezone as dt_timezone
 from unittest.mock import patch
 from types import SimpleNamespace
 
-from django.db import models
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 from django.core.exceptions import PermissionDenied
 
 from apps.tickets.models import Categoria, Ticket
@@ -19,6 +18,22 @@ from apps.tickets.views_observador import _visible_a_observador
 
 
 AHORA = datetime(2026, 11, 6, 15, tzinfo=dt_timezone.utc)
+
+
+class ReaperturaPersistidaTest(TestCase):
+    def test_reapertura_limpia_fechas_y_registra_historial(self):
+        from apps.tickets.services.transiciones_ans import cambiar_estado_ans
+
+        creado = Ticket.objects.create(titulo="Reapertura", solicitante_nombre="Prueba")
+        cerrado = cambiar_estado_ans(creado.pk, Ticket.Estado.RESUELTO, resolver_y_cerrar=True)
+        self.assertIsNotNone(cerrado.fecha_resolucion)
+        self.assertIsNotNone(cerrado.fecha_cierre)
+        cambiar_estado_ans(creado.pk, Ticket.Estado.ABIERTO)
+        creado.refresh_from_db()
+        self.assertEqual(creado.estado, Ticket.Estado.ABIERTO)
+        self.assertIsNone(creado.fecha_resolucion)
+        self.assertIsNone(creado.fecha_cierre)
+        self.assertTrue(creado.transiciones_ans.filter(tipo="reapertura").exists())
 
 
 def ticket(horas=12, creado_hace=1, estado=Ticket.Estado.ABIERTO):
@@ -95,18 +110,6 @@ class AnsReferenciaSinBaseTest(SimpleTestCase):
         t.categoria = None
         t.prioridad = "baja"
         self.assertEqual(t.fecha_limite_ans, t.fecha_creacion + timedelta(hours=48))
-
-    @patch.object(models.Model, "save", autospec=True)
-    def test_reapertura_limpia_fechas_de_resolucion_y_cierre(self, _save):
-        t = ticket()
-        t.pk = None
-        t._state.adding = False
-        t._ans_transicion_autorizada = True
-        t.fecha_resolucion = AHORA - timedelta(hours=2)
-        t.fecha_cierre = AHORA - timedelta(hours=1)
-        t.save()
-        self.assertIsNone(t.fecha_resolucion)
-        self.assertIsNone(t.fecha_cierre)
 
     @patch("django.utils.timezone.now", return_value=AHORA)
     def test_finalizado_tarde_y_divergencia_con_cierre(self, _now):
