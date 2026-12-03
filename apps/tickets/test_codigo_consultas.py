@@ -1,71 +1,72 @@
-from django.db import IntegrityError, connection, transaction
-from django.test import TestCase
+from django.db import connection
+import re
+from django.test import TransactionTestCase
 from django.test.utils import CaptureQueriesContext
-from django.utils import timezone
 
-from apps.tickets.models import Ticket
+from apps.tickets.models import SecuenciaConsecutivo, Ticket
+from apps.tickets.services.consecutivos import (
+    ReservaConsecutivoNoDisponible, crear_ticket_con_reserva, reservar_consecutivo,
+)
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 
-class CodigoConsultasTest(TestCase):
+class CodigoConsultasTest(TransactionTestCase):
+    def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
+
     def test_sin_historial_y_punto_sin_dos_letras(self):
-        self.assertEqual(Ticket(solicitante_punto="7")._generar_codigo(), "DG-XX-0001")
+        ticket = crear_ticket_prueba(titulo="Uno", solicitante_punto="7")
+        self.assertEqual(ticket.codigo, "DG-XX-0001")
 
-    def test_historial_y_conteo_se_leen_una_vez(self):
-        Ticket.objects.create(codigo="HD-0120", titulo="Anterior", solicitante_nombre="Prueba")
-        eliminado = Ticket.objects.create(codigo="externo", titulo="Otro", solicitante_nombre="Prueba")
-        Ticket.con_eliminados.filter(pk=eliminado.pk).update(eliminado_en=timezone.now())
-        nuevo = Ticket(titulo="Nuevo", solicitante_nombre="Prueba", solicitante_punto="Bogotá")
+    def test_reserva_no_consulta_historial(self):
         with CaptureQueriesContext(connection) as consultas:
-            codigo = nuevo._generar_codigo()
-        self.assertEqual(codigo, "DG-BO-0121")
-        self.assertEqual(len(consultas), 1)
+            self.assertEqual(reservar_consecutivo(), 1)
+        tabla = Ticket._meta.db_table.lower()
+        patron = re.compile(r'\b(?:from|join|update)\s+["`\[]?' + re.escape(tabla) + r'["`\]]?(?:\s|$)', re.I)
+        self.assertFalse(any(patron.search(q["sql"]) for q in consultas))
 
-    def test_el_total_incluye_codigos_no_reconocidos(self):
-        for numero in range(3):
-            Ticket.objects.create(codigo=f"EXT-{numero}", titulo="Otro", solicitante_nombre="Prueba")
-        nuevo = Ticket(titulo="Nuevo", solicitante_nombre="Prueba")
-        self.assertEqual(nuevo._generar_codigo(), "DG-XX-0004")
+    def test_prefijos_comparten_secuencia_global(self):
+        uno = crear_ticket_prueba(titulo="Uno", solicitante_punto="Bogotá")
+        dos = crear_ticket_prueba(titulo="Dos", solicitante_punto="Medellín")
+        self.assertEqual((uno.codigo, dos.codigo), ("DG-BO-0001", "DG-ME-0002"))
 
     def test_sufijo_maximo_no_puede_desbordarse(self):
-        Ticket.objects.create(codigo="HD-999999", titulo="Límite", solicitante_nombre="Prueba")
-        with self.assertRaisesRegex(ValueError, "capacidad"):
-            Ticket()._generar_codigo()
+        SecuenciaConsecutivo.objects.filter(pk=1).update(ultimo=999999)
+        with self.assertRaises(ReservaConsecutivoNoDisponible):
+            reservar_consecutivo()
 
-    def test_formato_historico_mayor_incluye_eliminados(self):
-        Ticket.objects.create(codigo="hd-0099", titulo="Uno", solicitante_nombre="Prueba")
-        antiguo = Ticket.objects.create(codigo="DG-ME-0250", titulo="Dos", solicitante_nombre="Prueba")
-        Ticket.con_eliminados.filter(pk=antiguo.pk).update(eliminado_en=timezone.now())
-        Ticket.objects.create(codigo="DG-X-8000", titulo="Inválido", solicitante_nombre="Prueba")
-        self.assertEqual(Ticket(solicitante_punto="Medellín")._generar_codigo(), "DG-ME-0251")
+    def test_eliminacion_y_restauracion_conservan_identidad(self):
+        ticket = crear_ticket_prueba(titulo="Uno")
+        identidad = ticket.codigo, ticket.consecutivo_global
+        ticket.mandar_a_la_papelera()
+        ticket.restaurar()
+        ticket.refresh_from_db()
+        self.assertEqual((ticket.codigo, ticket.consecutivo_global), identidad)
 
-    def test_codigo_explicito_duplicado_se_rechaza_sin_corromper_transaccion(self):
-        Ticket.objects.create(codigo="HD-0042", titulo="Uno", solicitante_nombre="Prueba")
-        with self.assertRaises(IntegrityError), transaction.atomic():
-            Ticket.objects.create(codigo="HD-0042", titulo="Duplicado", solicitante_nombre="Prueba")
-        self.assertEqual(Ticket.con_eliminados.filter(codigo="HD-0042").count(), 1)
+    def test_codigo_explicito_se_rechaza(self):
+        with self.assertRaises(ValueError):
+            Ticket.objects.create(codigo="HD-0042", titulo="Uno")
 
-    def test_generacion_en_transaccion_revertida_no_guarda_ticket(self):
-        with self.assertRaisesRegex(RuntimeError, "revertir"), transaction.atomic():
-            Ticket.objects.create(titulo="Temporal", solicitante_nombre="Prueba")
-            raise RuntimeError("revertir")
+    def test_fallo_de_creacion_revierte_ticket(self):
+        ticket = Ticket(titulo="Temporal")
+        with self.assertRaisesRegex(RuntimeError, "revertir"):
+            with crear_ticket_con_reserva(ticket):
+                raise RuntimeError("revertir")
         self.assertFalse(Ticket.con_eliminados.filter(titulo="Temporal").exists())
 
-    def test_borrado_fisico_del_ultimo_codigo_permita_reutilizacion_actual(self):
-        ticket = Ticket.objects.create(codigo="DG-BO-0005", titulo="Uno", solicitante_nombre="Prueba")
-        self.assertEqual(Ticket(solicitante_punto="Bogotá")._generar_codigo(), "DG-BO-0006")
+    def test_borrado_fisico_no_reutiliza(self):
+        ticket = crear_ticket_prueba(titulo="Uno")
+        numero = ticket.consecutivo_global
         ticket.delete()
-        self.assertEqual(Ticket(solicitante_punto="Bogotá")._generar_codigo(), "DG-BO-0001")
+        self.assertGreater(crear_ticket_prueba(titulo="Dos").consecutivo_global, numero)
 
-    def test_dos_reservas_sin_guardar_pueden_repetir_el_consecutivo(self):
-        # Caracteriza el algoritmo actual: no es una garantía de concurrencia.
-        primera = Ticket(solicitante_punto="Bogotá")._generar_codigo()
-        segunda = Ticket(solicitante_punto="Medellín")._generar_codigo()
-        self.assertEqual((primera, segunda), ("DG-BO-0001", "DG-ME-0001"))
+    def test_reservas_sin_guardar_son_distintas(self):
+        self.assertEqual((reservar_consecutivo(), reservar_consecutivo()), (1, 2))
 
-    def test_reversion_actual_permita_reutilizar_codigo_emitido(self):
-        codigo = None
-        with self.assertRaisesRegex(RuntimeError, "revertir"), transaction.atomic():
-            ticket = Ticket.objects.create(titulo="Temporal", solicitante_nombre="Prueba", solicitante_punto="Bogotá")
-            codigo = ticket.codigo
-            raise RuntimeError("revertir")
-        self.assertEqual(Ticket(solicitante_punto="Bogotá")._generar_codigo(), codigo)
+    def test_reversion_no_reutiliza_codigo_emitido(self):
+        ticket = Ticket(titulo="Temporal", solicitante_punto="Bogotá")
+        with self.assertRaisesRegex(RuntimeError, "revertir"):
+            with crear_ticket_con_reserva(ticket):
+                raise RuntimeError("revertir")
+        otro = crear_ticket_prueba(titulo="Otro", solicitante_punto="Bogotá")
+        self.assertGreater(otro.consecutivo_global, ticket.consecutivo_global)
