@@ -3,15 +3,17 @@
 import json
 from datetime import timedelta
 
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Usuario
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.models import (
     ElementoMiLista,
     ObservadorPunto,
     Punto,
+    SecuenciaConsecutivo,
     Ticket,
     TicketComentario,
     ZonaObservador,
@@ -22,8 +24,9 @@ from apps.tickets.models import (
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class MiZonaSupervisorTest(TestCase):
+class MiZonaSupervisorTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.usuario = Usuario.objects.create_user(
             email="ana@x.com", password="x", nombre="Ana", rol=Usuario.Rol.USUARIO
         )
@@ -40,7 +43,7 @@ class MiZonaSupervisorTest(TestCase):
             observador=self.sup, tipo=ElementoMiLista.TIPO_USUARIO,
             usuario_email="ana@x.com", zona=self.carpeta_inicial,
         )
-        self.ticket = Ticket.objects.create(
+        self.ticket = crear_ticket_prueba(
             titulo="Impresora", descripcion="d", solicitante_nombre="Ana",
             solicitante_email="ana@x.com", solicitante_punto="Zona Uno",
             tecnico_asignado=self.tec,
@@ -81,9 +84,9 @@ class MiZonaSupervisorTest(TestCase):
 
     def test_grafico_incluye_mas_de_seis_puntos_propios(self):
         for numero in range(7):
-            Ticket.objects.create(titulo="Solicitud", descripcion="d", solicitante_nombre="Ana",
+            crear_ticket_prueba(titulo="Solicitud", descripcion="d", solicitante_nombre="Ana",
                                   solicitante_email=self.usuario.email, solicitante_punto=f"Punto {numero}")
-        Ticket.objects.create(titulo="Ajeno", descripcion="d", solicitante_nombre="Otro",
+        crear_ticket_prueba(titulo="Ajeno", descripcion="d", solicitante_nombre="Otro",
                               solicitante_email="otro@example.com", solicitante_punto="Punto ajeno")
         datos = self.client.get(reverse("tickets:mi_panel")).context["punto_dashboard"]
         nombres = {punto["nombre"] for punto in datos["puntos"]}
@@ -91,7 +94,7 @@ class MiZonaSupervisorTest(TestCase):
         self.assertNotIn("Punto ajeno", nombres)
 
     def test_presionar_ajeno_da_404(self):
-        ajeno = Ticket.objects.create(
+        ajeno = crear_ticket_prueba(
             titulo="Otro", descripcion="d", solicitante_nombre="Luis",
             solicitante_email="luis@x.com", tecnico_asignado=self.tec,
         )
@@ -165,7 +168,7 @@ class MiZonaSupervisorTest(TestCase):
         )
         elemento.zona = zona
         elemento.save(update_fields=["zona"])
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="Ticket de otra persona en Balcones2",
             descripcion="d",
             solicitante_nombre="Luis",
@@ -181,7 +184,7 @@ class MiZonaSupervisorTest(TestCase):
         )
         punto_extra = Punto.objects.create(nombre="Punto supervisor no asociado")
         ObservadorPunto.objects.create(observador=self.sup, punto=punto_extra)
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="Ticket de usuario fuera de Balcones2",
             descripcion="d",
             solicitante_nombre="Marta",
@@ -257,7 +260,7 @@ class MiZonaSupervisorTest(TestCase):
         ElementoMiLista.objects.filter(
             observador=self.sup, usuario_email="ana@x.com"
         ).update(zona=zona)
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="Solicitud Medellin",
             descripcion="d",
             solicitante_nombre="Ana",
@@ -302,7 +305,7 @@ class MiZonaSupervisorTest(TestCase):
             usuario_email="luis@x.com",
             zona=zona,
         )
-        vencido = Ticket.objects.create(
+        vencido = crear_ticket_prueba(
             titulo="Caso vencido de otro punto", descripcion="d",
             solicitante_nombre="Luis", solicitante_email="luis@x.com",
             solicitante_punto="Otro punto", tecnico_asignado=self.tec,
@@ -315,7 +318,7 @@ class MiZonaSupervisorTest(TestCase):
         self.assertEqual(respuesta.context["zona_indicadores"]["vencidos"], 1)
 
     def test_graficas_usan_datos_globales_de_sus_zonas_sin_selector_de_zona(self):
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="Otro ticket de Ana",
             descripcion="d",
             solicitante_nombre="Ana",
@@ -323,7 +326,7 @@ class MiZonaSupervisorTest(TestCase):
             solicitante_punto="Zona Dos",
             tecnico_asignado=self.tec,
         )
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="Ticket ajeno",
             descripcion="d",
             solicitante_nombre="Luis",
@@ -368,7 +371,7 @@ class MiZonaSupervisorTest(TestCase):
         ElementoMiLista.objects.filter(observador=self.sup, usuario_email=self.usuario.email).update(zona=carpeta)
         for punto in (self.punto, punto_dos):
             ElementoMiLista.objects.create(observador=self.sup, tipo=ElementoMiLista.TIPO_PUNTO, punto=punto, zona=carpeta)
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="Solicitud de otra persona",
             descripcion="d",
             solicitante_nombre="Luis",
@@ -376,7 +379,7 @@ class MiZonaSupervisorTest(TestCase):
             solicitante_punto="Zona Uno",
             tecnico_asignado=self.tec,
         )
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="Solicitud en otro punto",
             descripcion="d",
             solicitante_nombre="Luis",
@@ -385,7 +388,7 @@ class MiZonaSupervisorTest(TestCase):
             tecnico_asignado=self.tec,
             estado=Ticket.Estado.CERRADO,
         )
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="Punto fuera de la zona",
             descripcion="d",
             solicitante_nombre="Luis",

@@ -1,20 +1,22 @@
 """Reproduce el caso del usuario: 7 asignados, casi todos resueltos/antiguos."""
 from datetime import timedelta
 
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Usuario
-from apps.tickets.models import Ticket
+from apps.tickets.models import SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 
 @override_settings(STORAGES={
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class MisSolicitudesPanelTest(TestCase):
+class MisSolicitudesPanelTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.tecnico = Usuario.objects.create_user(
             email="tec@x.com", password="x", nombre="Tec", rol=Usuario.Rol.TECNICO
         )
@@ -22,7 +24,7 @@ class MisSolicitudesPanelTest(TestCase):
         self.url = reverse("tickets:panel_tecnico")
 
     def _ticket(self, estado, dias, titulo="Ticket"):
-        t = Ticket.objects.create(
+        t = crear_ticket_prueba(
             titulo=titulo,
             descripcion="d",
             prioridad=Ticket.Prioridad.MEDIA,
@@ -83,7 +85,7 @@ class MisSolicitudesPanelTest(TestCase):
         otro = Usuario.objects.create_user(
             email="otro@x.com", password="x", nombre="Otro", rol=Usuario.Rol.TECNICO
         )
-        t = Ticket.objects.create(
+        t = crear_ticket_prueba(
             titulo="De otro",
             descripcion="d",
             prioridad=Ticket.Prioridad.MEDIA,

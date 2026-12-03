@@ -4,20 +4,22 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.db import connection
 from django.db.models import QuerySet
-from django.test import TestCase
+from django.test import TransactionTestCase
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
-from apps.tickets.models import Categoria, Ticket, TicketAjusteANS, TicketTransicionANS
+from apps.tickets.models import Categoria, SecuenciaConsecutivo, Ticket, TicketAjusteANS, TicketTransicionANS
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.services.motor_ans import calcular_ans, evaluar_lote, historial_ans
 from apps.tickets.views import _agrupar_vencidos, _build_tecnico_dashboard, _dashboard_atencion, _dashboard_evaluacion_ans, _dashboard_metricas, _dashboard_sparks, _reportes_metricas_kpis, _tecnicos_resumen
 from apps.tickets.views_observador import _contar_por_estado
 
 
-class HistorialANSPersistidoTest(TestCase):
+class HistorialANSPersistidoTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.actor = get_user_model().objects.create_user(email="historial@example.invalid", nombre="Admin", password="x", rol="admin")
-        self.ticket = Ticket.objects.create(titulo="Historial", descripcion="Prueba", solicitante_nombre="Prueba", prioridad="alta")
+        self.ticket = crear_ticket_prueba(titulo="Historial", descripcion="Prueba", solicitante_nombre="Prueba", prioridad="alta")
         self.inicio = self.ticket.ans_inicio_original
         self.original = self.ticket.ans_limite_original
 
@@ -35,7 +37,7 @@ class HistorialANSPersistidoTest(TestCase):
         self.assertEqual(obtenido, esperado)
 
     def test_lote_ambos_modos_equivale_a_evaluaciones_separadas(self):
-        tickets = [self.ticket, Ticket.objects.create(titulo="Provisional", solicitante_nombre="Prueba")]
+        tickets = [self.ticket, crear_ticket_prueba(titulo="Provisional", solicitante_nombre="Prueba")]
         tickets[1].ans_verificacion = "desconocido"
         instante = timezone.now()
         estricto = evaluar_lote(tickets, ahora=instante)
@@ -118,7 +120,7 @@ class HistorialANSPersistidoTest(TestCase):
     def test_lotes_ajustados_consultan_numero_constante_y_no_guardan_cache(self):
         tickets = [self.ticket]
         for numero in range(8):
-            tickets.append(Ticket.objects.create(titulo=f"Lote {numero}", descripcion="Prueba", solicitante_nombre="Prueba", prioridad="alta"))
+            tickets.append(crear_ticket_prueba(titulo=f"Lote {numero}", descripcion="Prueba", solicitante_nombre="Prueba", prioridad="alta"))
         for indice, ticket in enumerate(tickets):
             TicketAjusteANS.objects.create(ticket=ticket, actor=self.actor, version=1, clave=f"lote-{indice}",
                 motivo="Prueba", limite_anterior=ticket.ans_limite_original,
@@ -142,7 +144,7 @@ class HistorialANSPersistidoTest(TestCase):
 
     def test_historicos_provisionales_cargan_categorias_por_lote(self):
         categoria = Categoria.objects.create(grupo="Prueba", nombre="Lote", ans_horas=8)
-        tickets = [Ticket.objects.create(titulo=f"Legado {i}", descripcion="Prueba", solicitante_nombre="Prueba", categoria=categoria) for i in range(5)]
+        tickets = [crear_ticket_prueba(titulo=f"Legado {i}", descripcion="Prueba", solicitante_nombre="Prueba", categoria=categoria) for i in range(5)]
         for ticket in tickets:
             QuerySet.update(Ticket.objects.filter(pk=ticket.pk), ans_duracion_original=None,
                             ans_inicio_original=None, ans_limite_original=None, ans_verificacion="desconocido")
@@ -171,7 +173,7 @@ class HistorialANSPersistidoTest(TestCase):
     def test_consultas_constantes_en_lotes_y_reporte(self):
         tickets = [self.ticket]
         for indice in range(199):
-            tickets.append(Ticket.objects.create(titulo=f"Carga {indice}", descripcion="Prueba", solicitante_nombre="Prueba", prioridad="alta"))
+            tickets.append(crear_ticket_prueba(titulo=f"Carga {indice}", descripcion="Prueba", solicitante_nombre="Prueba", prioridad="alta"))
         for cantidad in (1, 10, 50, 200):
             with self.subTest(cantidad=cantidad):
                 with self.assertNumQueries(2):
@@ -186,7 +188,7 @@ class HistorialANSPersistidoTest(TestCase):
     def test_dashboard_tecnico_no_consulta_ajustes_por_ticket(self):
         tickets = [self.ticket]
         for numero in range(9):
-            tickets.append(Ticket.objects.create(titulo=f"Panel {numero}", descripcion="Prueba", solicitante_nombre="Prueba", prioridad="alta"))
+            tickets.append(crear_ticket_prueba(titulo=f"Panel {numero}", descripcion="Prueba", solicitante_nombre="Prueba", prioridad="alta"))
         for numero, ticket in enumerate(tickets):
             TicketAjusteANS.objects.create(ticket=ticket, actor=self.actor, version=1, clave=f"panel-{numero}",
                 motivo="Prueba", limite_anterior=ticket.ans_limite_original,

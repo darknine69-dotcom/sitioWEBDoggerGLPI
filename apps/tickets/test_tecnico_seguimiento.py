@@ -15,6 +15,7 @@ from datetime import timedelta
 
 from django.core import mail
 from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -50,7 +51,8 @@ class BaseTecnicoTest(TestCase):
     def _ticket(self, tecnico=None, horas=None, prioridad=Ticket.Prioridad.MEDIA,
                 estado=Ticket.Estado.ABIERTO, codigo="HD-0001",
                 titulo="Impresora del mostrador sin papel"):
-        ticket = Ticket.objects.create(
+        historico = MigrationExecutor(connection).loader.project_state().apps.get_model("tickets", "Ticket")
+        creado = historico.objects.create(
             titulo=titulo,
             descripcion="No saca nada.",
             prioridad=prioridad,
@@ -58,9 +60,13 @@ class BaseTecnicoTest(TestCase):
             solicitante_nombre="Ana",
             solicitante_email="ana@x.com",
             solicitante_punto="Punto 1",
-            tecnico_asignado=tecnico if tecnico is not None else self.tecnico,
+            tecnico_asignado_id=(tecnico if tecnico is not None else self.tecnico).pk,
             codigo=codigo,
+            fecha_asignacion_tecnico=timezone.now(),
+            fecha_resolucion=timezone.now() if estado == Ticket.Estado.RESUELTO else None,
+            fecha_cierre=timezone.now() if estado in (Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO) else None,
         )
+        ticket = Ticket.con_eliminados.get(pk=creado.pk)
         if horas is not None:
             from apps.tickets.tests_ans_fixtures import envejecer_ticket
             envejecer_ticket(ticket, timezone.now() - timedelta(hours=horas))

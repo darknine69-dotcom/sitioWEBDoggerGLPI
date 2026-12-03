@@ -9,6 +9,8 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -39,15 +41,17 @@ class PestanasPanelTest(TestCase):
         estado=Ticket.Estado.ABIERTO,
         prioridad=Ticket.Prioridad.MEDIA,
     ):
-        return Ticket.objects.create(
+        historico = MigrationExecutor(connection).loader.project_state().apps.get_model("tickets", "Ticket")
+        creado = historico.objects.create(
             codigo=codigo,
             titulo=f"T {codigo}",
             solicitante_nombre="Persona",
             solicitante_email="p@x.com",
-            tecnico_asignado=tecnico,
+            tecnico_asignado_id=tecnico.pk if tecnico else None,
             estado=estado,
             prioridad=prioridad,
         )
+        return Ticket.con_eliminados.get(pk=creado.pk)
 
     def test_pestanas_sin_corporativo(self):
         html = self.client.get(reverse("tickets:panel_tecnico")).content.decode()

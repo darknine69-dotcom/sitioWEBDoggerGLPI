@@ -8,12 +8,15 @@ import json
 import re
 from datetime import timedelta
 
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Usuario
-from apps.tickets.models import Categoria, Ticket, TicketComentario
+from apps.tickets.models import Categoria, SecuenciaConsecutivo, Ticket, TicketComentario
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.views import _build_tecnico_dashboard
 
 
@@ -21,13 +24,25 @@ from apps.tickets.views import _build_tecnico_dashboard
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class SmokeTestCase(TestCase):
+class SmokeTestCase(TransactionTestCase):
     """Base de las pruebas del panel.
 
     El proyecto sirve los estáticos con el manifest de WhiteNoise, que exige
     `collectstatic`; sin este override, renderizar base.html revienta con
     "Missing staticfiles manifest entry".
     """
+    @classmethod
+    def _pre_setup(cls):
+        super()._pre_setup()
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
+
+
+def ticket_fixture(**datos):
+    if "codigo" not in datos:
+        return crear_ticket_prueba(**datos)
+    historico = MigrationExecutor(connection).loader.project_state().apps.get_model("tickets", "Ticket")
+    creado = historico.objects.create(**datos)
+    return Ticket.con_eliminados.get(pk=creado.pk)
 
 
 class DashPiesTest(SmokeTestCase):
@@ -40,7 +55,7 @@ class DashPiesTest(SmokeTestCase):
         self.cat_b = Categoria.objects.create(grupo="POS", nombre="Impresora")
 
     def _ticket(self, estado, prioridad, categoria, titulo="T"):
-        t = Ticket.objects.create(
+        t = ticket_fixture(
             titulo=titulo,
             descripcion="d",
             prioridad=prioridad,
@@ -211,7 +226,7 @@ class DashSancionesAnsTest(SmokeTestCase):
         cat = Categoria.objects.create(
             grupo="SIESA", nombre=f"Cat {titulo}", ans_horas=ans_horas
         )
-        t = Ticket.objects.create(
+        t = ticket_fixture(
             titulo=titulo,
             descripcion="d",
             prioridad=Ticket.Prioridad.MEDIA,
@@ -274,7 +289,7 @@ class PapeleraTest(SmokeTestCase):
             email="tec@x.com", password="x", nombre="Tec", rol=Usuario.Rol.TECNICO
         )
         self.cat = Categoria.objects.create(grupo="SIESA", nombre="Impresora")
-        self.ticket = Ticket.objects.create(
+        self.ticket = ticket_fixture(
             titulo="Se va a la papelera",
             descripcion="d",
             prioridad=Ticket.Prioridad.MEDIA,
@@ -366,7 +381,7 @@ class CodigoTicketTest(SmokeTestCase):
         )
 
     def _crear(self, titulo="T"):
-        return Ticket.objects.create(
+        return ticket_fixture(
             titulo=titulo, descripcion="d",
             solicitante_nombre="User", solicitante_email="u@x.com",
         )
@@ -395,20 +410,22 @@ class CodigoTicketTest(SmokeTestCase):
         self.assertEqual(nuevo.codigo, "DG-XX-0004")
 
     def test_codigo_con_iniciales_de_punto_y_acentos(self):
-        ticket = Ticket.objects.create(
+        ticket = ticket_fixture(
             titulo="T", descripcion="d", solicitante_nombre="User",
             solicitante_punto="Éxito Colombia",
         )
         self.assertEqual(ticket.codigo, "DG-EX-0001")
 
     def test_consecutivo_respeta_codigos_anteriores(self):
-        Ticket.objects.create(codigo="HD-0051", titulo="Anterior", descripcion="d", solicitante_nombre="User")
-        ticket = Ticket.objects.create(titulo="Nuevo", descripcion="d", solicitante_nombre="User", solicitante_punto="Norte")
+        ticket_fixture(codigo="HD-0051", titulo="Anterior", descripcion="d", solicitante_nombre="User")
+        # Refleja el contador inicializado por la migración de datos históricos.
+        SecuenciaConsecutivo.objects.filter(pk=1).update(ultimo=51)
+        ticket = ticket_fixture(titulo="Nuevo", descripcion="d", solicitante_nombre="User", solicitante_punto="Norte")
         self.assertEqual(ticket.codigo, "DG-NO-0052")
 
     def test_consulta_publica_acepta_codigos_nuevos_y_anteriores(self):
-        anterior = Ticket.objects.create(codigo="HD-0051", titulo="Anterior", descripcion="d", solicitante_nombre="User")
-        nuevo = Ticket.objects.create(titulo="Nuevo", descripcion="d", solicitante_nombre="User", solicitante_punto="Norte")
+        anterior = ticket_fixture(codigo="HD-0051", titulo="Anterior", descripcion="d", solicitante_nombre="User")
+        nuevo = ticket_fixture(titulo="Nuevo", descripcion="d", solicitante_nombre="User", solicitante_punto="Norte")
         for ticket in (anterior, nuevo):
             with self.subTest(codigo=ticket.codigo):
                 respuesta = self.client.get(reverse("tickets:consultar"), {"codigo": ticket.codigo.lower()})
@@ -432,7 +449,7 @@ class FiltroResueltasTest(SmokeTestCase):
         self.cat = Categoria.objects.create(grupo="SIESA", nombre="General")
 
     def _ticket(self, estado, titulo="T", resuelta=False):
-        t = Ticket.objects.create(
+        t = ticket_fixture(
             titulo=titulo,
             descripcion="d",
             prioridad=Ticket.Prioridad.MEDIA,

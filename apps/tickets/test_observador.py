@@ -9,17 +9,19 @@ import json
 from datetime import timedelta
 from io import BytesIO
 
-from django.test import TestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
 
 from apps.accounts.models import Usuario
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.models import (
     ElementoMiLista,
     MonitoreoAuditoria,
     ObservadorPunto,
     Punto,
+    SecuenciaConsecutivo,
     Ticket,
     ZonaObservador,
 )
@@ -29,8 +31,9 @@ from apps.tickets.models import (
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class ObservadorListaTest(TestCase):
+class ObservadorListaTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.observador = Usuario.objects.create_user(
             email="obs@x.com", password="x", nombre="Obs", rol=Usuario.Rol.OBSERVADOR
         )
@@ -44,7 +47,7 @@ class ObservadorListaTest(TestCase):
 
     def _ticket(self, nombre, punto, email="", estado=Ticket.Estado.ABIERTO,
                 prioridad=Ticket.Prioridad.MEDIA):
-        return Ticket.objects.create(
+        return crear_ticket_prueba(
             titulo="T",
             descripcion="d",
             prioridad=prioridad,
@@ -447,7 +450,7 @@ class ObservadorListaTest(TestCase):
             email="tec@x.com", password="x", nombre="Tec",
             rol=Usuario.Rol.TECNICO,
         )
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="T", descripcion="d", solicitante_nombre="Ana",
             solicitante_email="ana@x.com", solicitante_punto="Zona Uno",
             tecnico_asignado=tec,
@@ -596,8 +599,9 @@ class ObservadorPermisosTest(TestCase):
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class ObservadorBuscadorTest(TestCase):
+class ObservadorBuscadorTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.observador = Usuario.objects.create_user(
             email="obs@x.com", password="x", nombre="Obs", rol=Usuario.Rol.OBSERVADOR
         )
@@ -607,7 +611,7 @@ class ObservadorBuscadorTest(TestCase):
         self.client.force_login(self.observador)
 
     def _ticket(self, nombre, punto, email=""):
-        return Ticket.objects.create(
+        return crear_ticket_prueba(
             titulo="T", descripcion="d",
             prioridad=Ticket.Prioridad.MEDIA,
             estado=Ticket.Estado.ABIERTO,
@@ -840,11 +844,12 @@ class ObservadorCrearZonaTest(TestCase):
         self.assertIn("Sede norte", html)
 
 
-class ObservadorTablaUnicaDatosTest(TestCase):
+class ObservadorTablaUnicaDatosTest(TransactionTestCase):
     """La tabla única de Usuarios tiene que pintar los datos que ya están
     en la base: ubicación, técnico, abiertos, tickets y avance."""
 
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.observador = Usuario.objects.create_user(
             email="obs@x.com", password="x", nombre="Obs",
             rol=Usuario.Rol.OBSERVADOR,
@@ -855,7 +860,7 @@ class ObservadorTablaUnicaDatosTest(TestCase):
         self.client.force_login(self.observador)
 
     def _ticket(self, nombre, punto, email, estado=Ticket.Estado.ABIERTO):
-        return Ticket.objects.create(
+        return crear_ticket_prueba(
             titulo="T", descripcion="d", prioridad=Ticket.Prioridad.MEDIA,
             estado=estado, solicitante_nombre=nombre, solicitante_email=email,
             solicitante_punto=punto,

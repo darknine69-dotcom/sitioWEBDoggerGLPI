@@ -6,14 +6,19 @@ ese ticket y cada fila trae la barra de aprobación contada sobre tickets
 resueltos.
 """
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 
-from apps.tickets.models import CalificacionTecnico, Ticket
+from apps.tickets.models import CalificacionTecnico, SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 
 @override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
-class CalificarDesdeElDetalle(TestCase):
+class CalificarDesdeElDetalle(TransactionTestCase):
+    def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
+        self.setUpTestData()
+
     @classmethod
     def setUpTestData(cls):
         cls.usuario = get_user_model().objects.create_user(
@@ -42,7 +47,7 @@ class CalificarDesdeElDetalle(TestCase):
             "tecnico_asignado": self.tecnico,
         }
         datos.update(extra)
-        return Ticket.objects.create(**datos)
+        return crear_ticket_prueba(**datos)
 
     def resuelto(self, **extra):
         return self.ticket(**extra)
@@ -281,7 +286,7 @@ class CalificarDesdeElDetalle(TestCase):
         self.assertIn("Todavía sin votos en tickets resueltos.", html)
 
 
-class BackfillDeVotosViejos(TestCase):
+class BackfillDeVotosViejos(TransactionTestCase):
     """Los votos que ya existían se atan a su ticket cuando no hay duda.
 
     Antes el voto era solo "al técnico"; ahora puede ser de un ticket. Si la
@@ -289,6 +294,10 @@ class BackfillDeVotosViejos(TestCase):
     que estaba calificando. Con varios, no se puede saber cuál y se deja como
     voto general: inventar uno sería peor que dejarlo.
     """
+
+    def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
+        self.setUpTestData()
 
     @classmethod
     def setUpTestData(cls):
@@ -300,7 +309,7 @@ class BackfillDeVotosViejos(TestCase):
         )
 
     def ticket(self):
-        t = Ticket.objects.create(
+        t = crear_ticket_prueba(
             titulo="Algo",
             solicitante_email=self.persona.email,
             estado=Ticket.Estado.RESUELTO,
