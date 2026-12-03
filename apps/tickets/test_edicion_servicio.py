@@ -26,3 +26,15 @@ class EdicionConConsecutivoTest(TransactionTestCase):
         self.ticket.refresh_from_db()
         self.assertEqual((self.ticket.titulo, self.ticket.descripcion), ("Actualizado", "Detalle actualizado"))
         self.assertEqual((self.ticket.codigo, self.ticket.consecutivo_global, self.ticket.ans_limite_original), identidad)
+
+    def test_save_base_no_permite_eludir_identidad_ni_ans(self):
+        original = (self.ticket.codigo, self.ticket.consecutivo_global, self.ticket.ans_limite_original)
+        self.ticket.codigo = "DG-XX-9999"
+        with self.assertRaisesRegex(ValueError, "save_base"):
+            self.ticket.save_base()
+        self.ticket.refresh_from_db()
+        self.assertEqual((self.ticket.codigo, self.ticket.consecutivo_global, self.ticket.ans_limite_original), original)
+        self.ticket.titulo = "Edición legítima"
+        self.ticket.save(update_fields=["titulo"])
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.titulo, "Edición legítima")

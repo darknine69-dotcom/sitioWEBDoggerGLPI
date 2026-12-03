@@ -14,6 +14,7 @@ from .sla import horas_por_prioridad, formatear_duracion
 from .cifrado import CampoCifrado
 
 _insercion_ticket = ContextVar("insercion_ticket", default=None)
+_actualizacion_ticket = ContextVar("actualizacion_ticket", default=None)
 
 
 class SecuenciaConsecutivo(models.Model):
@@ -415,6 +416,8 @@ class Ticket(models.Model):
             if _insercion_ticket.get() is not self:
                 raise ValueError("Inserción directa no autorizada")
             _insercion_ticket.set(None)
+        elif _actualizacion_ticket.get() is not self:
+            raise ValueError("La actualización directa mediante save_base no está permitida")
         return super().save_base(*args, **kwargs)
 
     def _insertar_desde_servicio(self, capacidad, *, using):
@@ -455,7 +458,7 @@ class Ticket(models.Model):
         if campos is None or "tecnico_asignado" in campos or "tecnico_asignado_id" in campos:
             anterior = None
             if self.pk:
-                anterior = type(self).con_eliminados.filter(pk=self.pk).values_list("tecnico_asignado_id", flat=True).first()
+                anterior = type(self).con_eliminados.using(kwargs.get("using") or self._state.db).filter(pk=self.pk).values_list("tecnico_asignado_id", flat=True).first()
             if anterior != self.tecnico_asignado_id:
                 self.fecha_asignacion_tecnico = timezone.now() if self.tecnico_asignado_id else None
                 if campos is not None:
@@ -468,7 +471,11 @@ class Ticket(models.Model):
                 self.fecha_resolucion = None
             if self.estado == self.Estado.RESUELTO and not self.fecha_resolucion:
                 self.fecha_resolucion = timezone.now()
-        super().save(*args, **kwargs)
+        token = _actualizacion_ticket.set(self)
+        try:
+            super().save(*args, **kwargs)
+        finally:
+            _actualizacion_ticket.reset(token)
 
     @property
     def adjuntos_pendientes_glpi(self) -> bool:
@@ -1044,23 +1051,32 @@ class CalificacionTecnico(models.Model):
         Con `ticket` se vota ese trabajo; sin él, al técnico en general. Los
         dos alcances no se pisan: votar el ticket no borra el voto general.
         """
+        from django.contrib.auth import get_user_model
+        from django.db import router
+        using = router.db_for_write(cls, instance=usuario)
+        with transaction.atomic(using=using):
+            get_user_model()._base_manager.using(using).select_for_update().get(pk=usuario.pk)
+            return cls._registrar_bajo_bloqueo(tecnico, usuario, valor, ticket, using=using)
+
+    @classmethod
+    def _registrar_bajo_bloqueo(cls, tecnico, usuario, valor, ticket, *, using):
         filtro = {"tecnico": tecnico, "usuario": usuario}
         if ticket is None:
             filtro["ticket__isnull"] = True
         else:
             filtro["ticket"] = ticket
-        existente = cls.objects.filter(**filtro).first()
+        existente = cls.objects.using(using).filter(**filtro).first()
         if existente is None:
             if valor == 0:
                 return 0
-            return cls.objects.create(
+            return cls.objects.using(using).create(
                 tecnico=tecnico, usuario=usuario, ticket=ticket, valor=valor
             ).valor
         if existente.valor == valor or valor == 0:
             existente.delete()
             return 0
         existente.valor = valor
-        existente.save(update_fields=["valor", "fecha"])
+        existente.save(using=using, update_fields=["valor", "fecha"])
         return valor
 
     @classmethod
@@ -1071,18 +1087,22 @@ class CalificacionTecnico(models.Model):
         alterna ni se reemplaza: el usuario deja su opinión una sola vez y el
         botón no vuelve a ofrecerse al recargar el detalle.
         """
+        from django.contrib.auth import get_user_model
+        from django.db import router
+        using = router.db_for_write(cls, instance=usuario)
         filtro = {"tecnico": tecnico, "usuario": usuario, "ticket": ticket}
         try:
             # La restricción única del modelo es el respaldo ante dos clics
             # concurrentes; get_or_create deja el segundo como una lectura.
-            with transaction.atomic():
-                voto, creado = cls.objects.get_or_create(
+            with transaction.atomic(using=using):
+                get_user_model()._base_manager.using(using).select_for_update().get(pk=usuario.pk)
+                voto, creado = cls.objects.using(using).get_or_create(
                     **filtro, defaults={"valor": valor}
                 )
         except IntegrityError:
             # Otro POST ganó la carrera justo antes del INSERT. Su opinión es
             # la que queda y se responde de forma idempotente, no con un 500.
-            voto = cls.objects.get(**filtro)
+            voto = cls.objects.using(using).get(**filtro)
             creado = False
         return voto.valor, creado
 
