@@ -1,13 +1,14 @@
 """Pruebas de la campana de notificaciones, la ventana emergente y los correos."""
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from apps.notificaciones import services
 from apps.notificaciones.models import Notificacion
 from apps.programador.models import CalendarioEvento
-from apps.tickets.models import Categoria, Ticket
+from apps.tickets.models import Categoria, SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 STATIC_SIN_MANIFEST = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
@@ -21,8 +22,9 @@ STATIC_SIN_MANIFEST = {
     EMAIL_HOST_USER="soporte@dogger.com.co",
     DEFAULT_FROM_EMAIL="soporte@dogger.com.co",
 )
-class BaseNotificaciones(TestCase):
+class BaseNotificaciones(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         User = get_user_model()
         self.tecnico = User.objects.create_user(
             email="tec@dogger.com.co", password="x", nombre="Tecnico Uno", rol=User.Rol.TECNICO
@@ -52,7 +54,7 @@ class BaseNotificaciones(TestCase):
             "tecnico_asignado": self.tecnico,
         }
         datos.update(kwargs)
-        return Ticket.objects.create(**datos)
+        return crear_ticket_prueba(**datos)
 
 
 class BienvenidaTest(BaseNotificaciones):
@@ -859,7 +861,7 @@ class ActorResponsableTest(BaseNotificaciones):
     def _ticket(self):
         from apps.tickets.models import Ticket
 
-        return Ticket.objects.create(
+        return crear_ticket_prueba(
             titulo="T", descripcion="d", solicitante_nombre="Ana",
             solicitante_email=self.usuario.email, solicitante_punto="X",
             tecnico_asignado=self.tecnico,

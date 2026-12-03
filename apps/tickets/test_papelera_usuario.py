@@ -12,6 +12,8 @@ Lo que se fija acá:
 3. Lo que está en la papelera no cuenta como abierta.
 """
 from django.contrib.auth import get_user_model
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -33,13 +35,16 @@ class PapeleraDelUsuario(TestCase):
         )
 
     def ticket(self, codigo, estado=Ticket.Estado.ABIERTO, dueno=None):
-        return Ticket.objects.create(
+        # Los códigos HD explícitos representan datos anteriores al consecutivo global.
+        historico = MigrationExecutor(connection).loader.project_state().apps.get_model("tickets", "Ticket")
+        creado = historico.objects.create(
             codigo=codigo,
             titulo=f"Prueba {codigo}",
             solicitante_nombre="Persona",
             solicitante_email=(dueno or self.user).email,
             estado=estado,
         )
+        return Ticket.con_eliminados.get(pk=creado.pk)
 
     def test_mi_panel_busca_codigo_hd_sin_ceros_ni_guion(self):
         propio = self.ticket("HD-0030")
