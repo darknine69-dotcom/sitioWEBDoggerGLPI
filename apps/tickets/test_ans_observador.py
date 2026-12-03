@@ -18,14 +18,15 @@ from io import StringIO
 from django.core import mail
 from django.core.cache import cache
 from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Usuario
 from apps.notificaciones.models import Notificacion
 from apps.tickets import ans_avisos
-from apps.tickets.models import ElementoMiLista, Ticket, ZonaObservador
+from apps.tickets.models import ElementoMiLista, SecuenciaConsecutivo, Ticket, ZonaObservador
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 # La prioridad media tiene 12 h de ANS: así se llega justo al aviso o al
 # vencimiento sin tener que tocar la categoría.
@@ -36,11 +37,12 @@ HORAS_MEDIA = 12
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class BaseAnsTest(TestCase):
+class BaseAnsTest(TransactionTestCase):
     """Arma el caso mínimo: un observador, una persona de su lista en una
     zona con alertas, un técnico y un ticket abierto."""
 
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.observador = Usuario.objects.create_user(
             email="obs@x.com", password="x", nombre="Obs",
             rol=Usuario.Rol.OBSERVADOR,
@@ -87,7 +89,7 @@ class BaseAnsTest(TestCase):
 
     def _ticket(self, tecnico=None, horas=None, prioridad=Ticket.Prioridad.MEDIA,
                 estado=Ticket.Estado.ABIERTO):
-        ticket = Ticket.objects.create(
+        ticket = crear_ticket_prueba(
             titulo="Impresora del mostrador sin papel",
             descripcion="No saca nada.",
             prioridad=prioridad,

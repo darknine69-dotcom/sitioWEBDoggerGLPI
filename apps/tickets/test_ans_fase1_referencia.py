@@ -7,10 +7,11 @@ from datetime import datetime, timedelta, timezone as dt_timezone
 from unittest.mock import patch
 from types import SimpleNamespace
 
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, TransactionTestCase
 from django.core.exceptions import PermissionDenied
 
-from apps.tickets.models import Categoria, Ticket
+from apps.tickets.models import Categoria, SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.sla import horas_por_prioridad
 from apps.tickets.views import _agrupar_vencidos, _dashboard_metricas, _reportes_metricas_kpis
 from apps.tickets.decorators import admin_required, staff_required, user_required
@@ -20,11 +21,12 @@ from apps.tickets.views_observador import _visible_a_observador
 AHORA = datetime(2026, 11, 6, 15, tzinfo=dt_timezone.utc)
 
 
-class ReaperturaPersistidaTest(TestCase):
+class ReaperturaPersistidaTest(TransactionTestCase):
     def test_reapertura_limpia_fechas_y_registra_historial(self):
         from apps.tickets.services.transiciones_ans import cambiar_estado_ans
 
-        creado = Ticket.objects.create(titulo="Reapertura", solicitante_nombre="Prueba")
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
+        creado = crear_ticket_prueba(titulo="Reapertura", solicitante_nombre="Prueba")
         cerrado = cambiar_estado_ans(creado.pk, Ticket.Estado.RESUELTO, resolver_y_cerrar=True)
         self.assertIsNotNone(cerrado.fecha_resolucion)
         self.assertIsNotNone(cerrado.fecha_cierre)

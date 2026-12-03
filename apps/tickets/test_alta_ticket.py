@@ -14,6 +14,7 @@ from apps.tickets.management.commands.seed_categorias import CATEGORIAS
 from apps.tickets.models import Categoria, ConfiguracionAutoasignacion, PerfilAutoasignacion, SecuenciaConsecutivo, Ticket
 from apps.tickets.sla import horas_por_prioridad
 from apps.tickets.views import _auto_asignar_tecnico
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 
 class AltaDeTicket(TransactionTestCase):
@@ -160,7 +161,7 @@ class AltaDeTicket(TransactionTestCase):
         categoria.tecnico_default = tecnico_cargado
         categoria.prioridad_default = Ticket.Prioridad.URGENTE
         categoria.save(update_fields=["tecnico_default", "prioridad_default"])
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="Incidencia previa", categoria=categoria,
             prioridad=Ticket.Prioridad.URGENTE, estado=Ticket.Estado.ABIERTO,
             tecnico_asignado=tecnico_cargado,
@@ -168,7 +169,7 @@ class AltaDeTicket(TransactionTestCase):
         ConfiguracionAutoasignacion.objects.create(pk=1, activa=True)
         for tecnico in (tecnico_cargado, tecnico_disponible):
             PerfilAutoasignacion.objects.create(tecnico=tecnico, habilitado=True, cobertura_general=True, capacidad=20)
-        ticket = Ticket.objects.create(
+        ticket = crear_ticket_prueba(
             titulo="El internet no funciona", categoria=categoria,
             prioridad=Ticket.Prioridad.URGENTE, estado=Ticket.Estado.ABIERTO,
         )
