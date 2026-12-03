@@ -1,16 +1,18 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TransactionTestCase
 from django.urls import reverse
 from django.test import Client
 from django.utils import timezone
 from unittest.mock import patch
 from datetime import timedelta
 
-from apps.tickets.models import Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
+from apps.tickets.models import SecuenciaConsecutivo
 
 
-class EncabezadoGlobalTest(TestCase):
+class EncabezadoGlobalTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         User = get_user_model()
         self.admin = User.objects.create_user(email="cabecera-admin@example.com", nombre="Admin", password="x", rol="admin")
         self.tecnico = User.objects.create_user(email="cabecera-tecnico@example.com", nombre="Técnico", password="x", rol="tecnico")
@@ -31,7 +33,7 @@ class EncabezadoGlobalTest(TestCase):
 
     def test_detalle_usa_codigo_real_y_enlace_autorizado(self):
         self.client.force_login(self.admin)
-        ticket = Ticket.objects.create(titulo="Prueba", descripcion="Prueba", solicitante_nombre="Usuario", solicitante_email=self.usuario.email)
+        ticket = crear_ticket_prueba(titulo="Prueba", descripcion="Prueba", solicitante_nombre="Usuario", solicitante_email=self.usuario.email)
         response = self.client.get(reverse("tickets:detalle", args=[ticket.pk]))
         self.assertContains(response, f"Detalle {ticket.codigo}")
         self.assertContains(response, f'<a href="{reverse("tickets:lista")}">Tickets</a>')

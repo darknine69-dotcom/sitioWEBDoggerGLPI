@@ -8,6 +8,8 @@ from pathlib import Path
 from django.conf import settings
 from django.db import IntegrityError, models, transaction
 from django.db.models import Count, Q
+from django.db.models.signals import pre_save
+from django.dispatch import receiver
 from django.utils import timezone
 
 from .sla import horas_por_prioridad, formatear_duracion
@@ -618,6 +620,32 @@ def adjunto_upload_to(instance, filename):
     ext = Path(filename).suffix.lower() or ".bin"
     codigo = instance.ticket.codigo if instance.ticket_id else "tmp"
     return f"adjuntos/{codigo}/{uuid.uuid4().hex}{ext}"
+
+
+@receiver(pre_save, sender=Ticket, dispatch_uid="tickets_proteger_carga_raw")
+def _proteger_carga_raw_ticket(sender, instance, raw, using, **kwargs):
+    """Django loaddata invoca Model.save_base directamente, saltando el override."""
+    if not raw:
+        return
+    campos = (
+        "codigo", "consecutivo_global", "estado", "fecha_resolucion", "fecha_cierre",
+        "ans_inicio_original", "ans_limite_original", "ans_duracion_original",
+        "ans_prioridad_original", "ans_categoria_original", "ans_categoria_original_id",
+        "ans_fuente_original", "ans_verificacion", "ans_version_ajuste",
+    )
+    anterior = sender.con_eliminados.using(using).filter(pk=instance.pk).values(*campos).first()
+    if anterior is None:
+        raise ValueError("No se pueden crear tickets mediante una carga raw; utilice el servicio de creación.")
+    for campo in campos:
+        valor, previo = getattr(instance, campo), anterior[campo]
+        # El serializador JSON de Django reduce los microsegundos a milisegundos.
+        # Restauramos el valor exacto de la base cuando solo difiere esa precisión.
+        if hasattr(valor, "microsecond") and hasattr(previo, "microsecond"):
+            if valor.replace(microsecond=valor.microsecond // 1000 * 1000) == previo.replace(microsecond=previo.microsecond // 1000 * 1000):
+                setattr(instance, campo, previo)
+                continue
+        if valor != previo:
+            raise ValueError("Una carga raw no puede modificar la identidad, el estado ni la instantánea ANS del ticket.")
 
 
 class TicketAjusteANS(models.Model):

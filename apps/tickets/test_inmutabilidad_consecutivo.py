@@ -1,5 +1,7 @@
 from django.test import TestCase
 from django.utils import timezone
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 
 from apps.tickets.models import Ticket
 
@@ -7,7 +9,10 @@ from apps.tickets.models import Ticket
 class IdentidadTicketInmutableTest(TestCase):
     def setUp(self):
         # Representa un ticket histórico sin consecutivo numérico.
-        self.ticket = Ticket.objects.create(codigo="HD-9876", titulo="Histórico")
+        estado = MigrationExecutor(connection).loader.project_state()
+        ticket_historico = estado.apps.get_model("tickets", "Ticket")
+        historico = ticket_historico.objects.create(codigo="HD-9876", titulo="Histórico")
+        self.ticket = Ticket.con_eliminados.get(pk=historico.pk)
 
     def test_save_rechaza_cambio_de_identidad(self):
         for campo, valor in (("codigo", "DG-BO-0001"), ("consecutivo_global", 1)):
@@ -41,10 +46,10 @@ class IdentidadTicketInmutableTest(TestCase):
                          ("Actualizado", "HD-9876", None))
 
     def test_guardar_instancia_tras_eliminacion_fisica_no_la_reinserta(self):
-        from django.db import DatabaseError
+        from django.db import DatabaseError, transaction
 
         pk = self.ticket.pk
         Ticket.con_eliminados.filter(pk=pk).delete()
-        with self.assertRaises(DatabaseError):
+        with self.assertRaises(DatabaseError), transaction.atomic():
             self.ticket.save()
         self.assertFalse(Ticket.con_eliminados.filter(pk=pk).exists())
