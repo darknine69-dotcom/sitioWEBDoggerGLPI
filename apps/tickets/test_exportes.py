@@ -3,32 +3,34 @@
 from io import BytesIO
 from types import SimpleNamespace
 
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
 
 from apps.accounts.models import Usuario
-from apps.tickets.models import Ticket
+from apps.tickets.models import SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 
 @override_settings(STORAGES={
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class ExportesCorporativosTest(TestCase):
+class ExportesCorporativosTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.admin = Usuario.objects.create_user(
             email="adm@x.com", password="x", nombre="Adm", rol=Usuario.Rol.ADMIN
         )
         self.tec = Usuario.objects.create_user(
             email="tec@x.com", password="x", nombre="Tec", rol=Usuario.Rol.TECNICO
         )
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="Impresora", descripcion="d", solicitante_nombre="Ana",
             solicitante_email="ana@x.com", tecnico_asignado=self.tec,
         )
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="Red", descripcion="d", solicitante_nombre="Luis",
             solicitante_email="luis@x.com", estado=Ticket.Estado.RESUELTO,
         )
@@ -64,7 +66,7 @@ class ExportesCorporativosTest(TestCase):
         self.assertTrue(getattr(ws, "_charts", []))
 
     def test_datos_no_se_interpretan_como_formulas(self):
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="=1+1", descripcion="d", solicitante_nombre="Ana",
             solicitante_email="ana@x.com",
         )

@@ -2,17 +2,19 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.db.models import QuerySet
-from django.test import TestCase
+from django.test import TransactionTestCase
 from django.utils import timezone
 
 from apps.notificaciones.models import AlertaOperativa, Notificacion
 from apps.tickets.ans_avisos import avisar, avisos_en_campana, por_vencer
-from apps.tickets.models import Ticket
+from apps.tickets.models import SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 
-class AlertasANSVerificadasTests(TestCase):
+class AlertasANSVerificadasTests(TransactionTestCase):
     def setUp(self):
-        self.ticket = Ticket.objects.create(
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
+        self.ticket = crear_ticket_prueba(
             titulo="Caso ANS", descripcion="Prueba", solicitante_nombre="Prueba",
             solicitante_email="prueba@example.invalid", prioridad=Ticket.Prioridad.MEDIA,
         )

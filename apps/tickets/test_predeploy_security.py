@@ -3,7 +3,7 @@ from tempfile import TemporaryDirectory
 
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import Client, RequestFactory, SimpleTestCase, TestCase, override_settings
+from django.test import Client, RequestFactory, SimpleTestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
@@ -11,7 +11,8 @@ from apps.tickets.forms import validar_contenido_adjunto
 from apps.tickets.views_observador import _retorno_seguro
 from apps.tickets.views_monitoreo import _retorno_monitoreo
 from apps.tickets.views import _destino_seguro
-from apps.tickets.models import Ticket, TicketAdjunto
+from apps.tickets.models import SecuenciaConsecutivo, Ticket, TicketAdjunto
+from apps.tickets.test_helpers import crear_ticket_prueba
 from django.contrib.auth import get_user_model
 from apps.accounts.views import _ruta_retorno_segura
 
@@ -57,12 +58,13 @@ class PrivateMediaAndUploadTest(SimpleTestCase):
         self.assertEqual(archivo.tell(), 0)
 
 
-class AttachmentAuthorizationTest(TestCase):
+class AttachmentAuthorizationTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         user_model = get_user_model()
         self.owner = user_model.objects.create_user('owner@example.com', 'Dueño', 'clave', rol='usuario')
         self.other = user_model.objects.create_user('other@example.com', 'Otro', 'clave', rol='usuario')
-        self.ticket = Ticket.objects.create(titulo='Original', descripcion='Detalle', solicitante_nombre='Dueño', solicitante_email=self.owner.email)
+        self.ticket = crear_ticket_prueba(titulo='Original', descripcion='Detalle', solicitante_nombre='Dueño', solicitante_email=self.owner.email)
 
     def test_ajax_rejects_forged_image_without_changing_ticket(self):
         self.client.force_login(self.owner)
