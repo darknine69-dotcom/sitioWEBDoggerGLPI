@@ -13,4 +13,6 @@ Se corrigieron el título superior de 20 px/700 a 22 px/500, una referencia SVG 
 
 ## Pendiente
 
-La revisión no cubre aún todos los modales, menús, estados, rutas, componentes ni la comprobación sistemática de alineación, textos recortados, contraste y errores JavaScript. Tampoco hay capturas comparativas fiables antes/después: las capturas iniciales estaban recortadas y se descartaron. No se considera cerrada la normalización global. La regresión completa se registra separadamente en `regresion_modulos_sqlite/suite_final.log` y `suite_final.json`; consultar esos archivos para confirmar si finalizó.
+La revisión no cubre aún todos los modales, menús, estados, rutas, componentes ni la comprobación sistemática de alineación, textos recortados, contraste y errores JavaScript. Tampoco hay capturas comparativas fiables antes/después: las capturas iniciales estaban recortadas y se descartaron. No se considera cerrada la normalización global.
+
+La regresión general comunicó salida 0; el registro indica 1.044 pruebas, 0 fallos y 20 omitidas. La duración registrada por el ejecutor (1.303,54 s) es inferior a la indicada dentro del log (1.309,202 s); esta discrepancia impide asociar con certeza ambos archivos a una única ejecución y requiere revisión de posibles escrituras concurrentes. Se conservaron las salidas en `regresion_modulos_sqlite/suite_final.log` y `suite_final.json`.
