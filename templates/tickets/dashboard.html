@@ -542,19 +542,19 @@ html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent
     <section class="dash-hero dash-hero--plano dashboard-primary" aria-label="Indicadores principales">
         <div class="dash-stat-row dash-stat-row--mesas">
             <a class="dash-stat dash-hov-abiertos" href="{% url 'tickets:lista' %}?sv=pendientes&amp;rango={{ filtros.periodo }}">
-                <span class="dash-stat-icon st-ic-abiertos"><span class="dash-stat-value" data-kpi-key="pendientes">{{ stats.pendientes|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-inbox"/></svg></span></span>
+                <span class="dash-stat-icon st-ic-abiertos"><span class="dash-stat-value" data-kpi-key="pendientes">{{ stats.pendientes|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-layers"/></svg></span></span>
                 <span class="dash-stat-body"><span class="dash-stat-label">Tickets pendientes</span><span class="dash-stat-hint">Abiertos y en progreso · creados en el período</span></span>
             </a>
             <a class="dash-stat dash-hov-vencidos" href="{% url 'tickets:lista' %}?sv=vencidas&amp;rango={{ filtros.periodo }}">
-                <span class="dash-stat-icon st-ic-vencidos"><span class="dash-stat-value" data-kpi-key="vencidos_pendientes">{{ stats.vencidos_pendientes|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-clock-alert"/></svg></span></span>
+                <span class="dash-stat-icon st-ic-vencidos"><span class="dash-stat-value" data-kpi-key="vencidos_pendientes">{{ stats.vencidos_pendientes|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-timer-off"/></svg></span></span>
                 <span class="dash-stat-body"><span class="dash-stat-label">ANS vencidos</span><span class="dash-stat-hint">Pendientes vencidos · creados en el período</span></span>
             </a>
             <a class="dash-stat dash-hov-total" href="{% url 'tickets:lista' %}?sv=no-asignadas&amp;rango={{ filtros.periodo }}">
-                <span class="dash-stat-icon"><span class="dash-stat-value" data-kpi-key="sin_asignar">{{ stats.sin_asignar|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-user-plus"/></svg></span></span>
+                <span class="dash-stat-icon"><span class="dash-stat-value" data-kpi-key="sin_asignar">{{ stats.sin_asignar|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-user-round-search"/></svg></span></span>
                 <span class="dash-stat-body"><span class="dash-stat-label">Sin asignar</span><span class="dash-stat-hint">Pendientes de responsable</span></span>
             </a>
             <a class="dash-stat dash-hov-resueltos" href="{% url 'tickets:lista' %}?estado=resuelto&amp;fecha_resolucion_periodo=1&amp;rango={{ filtros.periodo }}">
-                <span class="dash-stat-icon st-ic-resueltos"><span class="dash-stat-value" data-kpi-key="resueltos_periodo">{{ stats.resueltos_periodo|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-shield-check"/></svg></span></span>
+                <span class="dash-stat-icon st-ic-resueltos"><span class="dash-stat-value" data-kpi-key="resueltos_periodo">{{ stats.resueltos_periodo|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-clipboard-check"/></svg></span></span>
                 <span class="dash-stat-body"><span class="dash-stat-label">Resueltos en el período</span><span class="dash-stat-hint">Con fecha de resolución registrada</span></span>
                 <span class="dash-stat-trend" data-resolved-comparison{% if stats.variacion_resueltos == None %} hidden{% endif %}><b>{{ stats.variacion_resueltos }}%</b><small>vs. período anterior</small></span>
             </a>
@@ -565,7 +565,7 @@ html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent
             <a class="dash-stat dash-hov-abiertos" href="{% url 'tickets:lista' %}?prioridad=urgente">
                 <span class="dash-stat-icon st-ic-abiertos">
                     <span class="dash-stat-value st-abiertos" data-kpi-key="urgentes">{{ stats.urgentes|default:0 }}</span>
-                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-alert"/></svg></span>
+                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-siren"/></svg></span>
                 </span>
                 <span class="dash-stat-body">
                     <span class="dash-stat-label">Urgentes activas</span>
@@ -575,7 +575,7 @@ html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent
             <a class="dash-stat dash-hov-progreso" href="{% url 'tickets:lista' %}?prioridad=alta">
                 <span class="dash-stat-icon st-ic-progreso">
                     <span class="dash-stat-value st-progreso" data-kpi-key="altas">{{ stats.altas|default:0 }}</span>
-                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-wrench"/></svg></span>
+                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-flag"/></svg></span>
                 </span>
                 <span class="dash-stat-body">
                     <span class="dash-stat-label">Alta prioridad</span>
@@ -585,7 +585,7 @@ html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent
             <a class="dash-stat dash-hov-resueltos" href="{% url 'tickets:lista' %}?sv=con-ans">
                 <span class="dash-stat-icon st-ic-resueltos">
                     <span class="dash-stat-value st-resueltos" data-kpi-key="sla_total">{{ stats.sla_total|default:0 }}</span>
-                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-check-circle"/></svg></span>
+                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-timer"/></svg></span>
                 </span>
                 <span class="dash-stat-body">
                     <span class="dash-stat-label">Con ANS</span>
@@ -595,7 +595,7 @@ html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent
             <a class="dash-stat dash-hov-tecnicos" href="{% url 'tickets:usuarios' %}">
                 <span class="dash-stat-icon">
                     <span class="dash-stat-value" data-kpi-key="tecnicos">{{ n_tecnicos|default:0 }}</span>
-                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-users"/></svg></span>
+                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-headset"/></svg></span>
                 </span>
                 <span class="dash-stat-body">
                     <span class="dash-stat-label">Técnicos</span>
@@ -605,7 +605,7 @@ html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent
             <a class="dash-stat dash-hov-usuarios" href="{% url 'tickets:usuarios' %}?rol=usuario">
                 <span class="dash-stat-icon">
                     <span class="dash-stat-value" data-kpi-key="puntos">{{ n_puntos|default:0 }}</span>
-                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-map-pin"/></svg></span>
+                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-store"/></svg></span>
                 </span>
                 <span class="dash-stat-body">
                     <span class="dash-stat-label">Puntos de atención</span>
@@ -615,7 +615,7 @@ html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent
             <a class="dash-stat dash-hov-vencidos" href="{% url 'tickets:lista' %}?sv=vencidas">
                 <span class="dash-stat-icon st-ic-vencidos">
                     <span class="dash-stat-value st-vencidos" data-kpi-key="vencidos">{{ stats.vencidos|default:0 }}</span>
-                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-alert"/></svg></span>
+                    <span class="dash-stat-glyph"><svg class="icon"><use href="#i-calendar-clock"/></svg></span>
                 </span>
                 <span class="dash-stat-body">
                     <span class="dash-stat-label">Vencidos (SLA)</span>

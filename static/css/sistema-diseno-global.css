@@ -1,0 +1,330 @@
+/* Dogger HelpDesk - tokens y componentes visuales globales. */
+:root {
+    --font-sans: "Inter", "Segoe UI", sans-serif;
+    --font-body: var(--font-sans);
+    --font-display: var(--font-sans);
+    --font-corp: var(--font-sans);
+    --font-mono: var(--font-sans);
+
+    --text-page-title: 1.375rem;
+    --text-section-title: 1.125rem;
+    --text-card-title: 1rem;
+    --text-subtitle: 0.875rem;
+    --text-app-name: 1rem;
+    --text-menu: 0.8125rem;
+    --text-control: 0.8125rem;
+    --text-table: 0.8125rem;
+    --text-kpi-title: 0.8125rem;
+    --text-kpi-value: 2rem;
+    --text-secondary-size: 0.75rem;
+    --text-meta: 0.6875rem;
+    --text-badge: 0.6875rem;
+    --text-counter: 0.6875rem;
+    --text-modal-title: 1.125rem;
+    --text-modal-content: 0.8125rem;
+
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --line-height-global: 1.5;
+
+    --icon-xs: 12px;
+    --icon-table: 14px;
+    --icon-control: 16px;
+    --icon-primary: 18px;
+    --icon-topbar: 20px;
+    --icon-sidebar: 24px;
+    --icon-kpi: 24px;
+    --icon-stroke: 1.75;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+
+    --control-height: 36px;
+    --control-height-normal: 34px;
+    --control-height-compact: 28px;
+    --topbar-height: 58px;
+    --kpi-height: 144px;
+    --kpi-icon-size: 44px;
+
+    --radius-control: 6px;
+    --radius-card: 8px;
+    --radius-modal: 10px;
+    --border-color-soft: #e2e8f0;
+    --shadow-card-soft: 0 2px 6px rgba(15, 23, 42, 0.05);
+    --shadow-modal: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+html, body {
+    font-family: var(--font-sans);
+    line-height: var(--line-height-global);
+}
+
+:is(h1, .page-title, .corp-page-title) {
+    font-size: var(--text-page-title);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+}
+:is(h2, h3, .section-title, .corp-section-title) {
+    font-size: var(--text-section-title);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.01em;
+}
+h4, h5, h6 { font-weight: var(--weight-medium); }
+
+body :is(.brand-name, .app-name) {
+    font-size: var(--text-app-name);
+    font-weight: var(--weight-semibold);
+}
+body :is(.main-menu, .menu-item, .nav-link) {
+    font-size: var(--text-menu);
+    font-weight: var(--weight-medium);
+}
+body :is(.dropdown-menu, .dropdown-item) {
+    font-size: var(--text-menu);
+    font-weight: var(--weight-regular);
+}
+
+body :is(.icon, .lucide, svg[data-lucide]) {
+    stroke-width: var(--icon-stroke);
+}
+body .sidebar-link .sidebar-ico {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: currentColor;
+}
+body :is(.dash-stat-icon, .corp-kpi-ico, .ticket-kpi-icon, .pv-kpi-icon) .icon,
+body :is(.dash-stat-icon, .corp-kpi-ico, .ticket-kpi-icon, .pv-kpi-icon) svg {
+    width: var(--icon-kpi);
+    height: var(--icon-kpi);
+}
+body table :is(.icon, button svg) {
+    width: var(--icon-table);
+    height: var(--icon-table);
+}
+
+body :is(.dash-stat-label, .corp-kpi-label, .ticket-kpi-label, .pv-kpi-main b) {
+    font-size: var(--text-kpi-title);
+    font-weight: var(--weight-medium);
+}
+body :is(.dash-stat-value, .corp-kpi-num, .ticket-kpi-value, .pv-kpi-main strong) {
+    font-size: var(--text-kpi-value);
+    font-weight: var(--weight-medium);
+    line-height: 1.1;
+}
+body :is(.dash-stat-hint, .corp-kpi-hint, .ticket-kpi-hint, .pv-kpi-bottom) {
+    font-size: var(--text-secondary-size);
+    font-weight: var(--weight-regular);
+}
+
+body[data-role] .page :is(.dash-stat-row,.corp-kpis,.tickets-kpis,.mon-admin-kpis,.pan-indicadores,.pv-kpi-grid) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+body[data-role] .page :is(.dash-stat,.corp-kpi,.ticket-kpi,.pv-kpi) {
+    min-height: var(--kpi-height);
+    height: auto;
+    padding: var(--space-4);
+    border: 1px solid var(--border-color-soft);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card-soft);
+}
+
+body :is(.dash-stat-icon, .corp-kpi-ico, .ticket-kpi-icon, .pv-kpi-icon) {
+    width: var(--kpi-icon-size);
+    height: var(--kpi-icon-size);
+    min-width: var(--kpi-icon-size);
+}
+
+body table {
+    font-size: var(--text-table);
+}
+body table :is(thead, thead th) {
+    min-height: 36px;
+    font-size: var(--text-table);
+    font-weight: var(--weight-medium);
+}
+body table th,
+body table td {
+    padding: 8px 12px;
+    border-color: var(--border-color-soft);
+}
+body table tbody tr {
+    min-height: 40px;
+}
+body table tbody td {
+    font-weight: var(--weight-regular);
+}
+
+body :is(input, select, textarea, .form-control, .form-select) {
+    min-height: var(--control-height);
+    border-radius: var(--radius-control);
+    font-size: var(--text-control);
+    font-weight: var(--weight-regular);
+}
+body :is(label, .form-label) {
+    font-size: var(--text-control);
+    font-weight: var(--weight-medium);
+}
+body .btn,
+body button:not(.icon-only) {
+    min-height: var(--control-height-normal);
+    border-radius: var(--radius-control);
+    font-size: var(--text-control);
+    font-weight: var(--weight-medium);
+}
+body :is(.btn-sm, .btn-xs, .btn-compact) {
+    min-height: var(--control-height-compact);
+}
+body :is(.btn-primary, .btn-main) {
+    min-height: var(--control-height);
+}
+body :is(.help-text, .form-text, .description, .subtitle) {
+    font-size: var(--text-secondary-size);
+    font-weight: var(--weight-regular);
+}
+body :is(.badge, .status, .pill, .state) {
+    font-size: var(--text-badge);
+    font-weight: var(--weight-medium);
+}
+body :is(.notification-counter, .counter, .badge-count) {
+    font-size: var(--text-counter);
+    font-weight: var(--weight-semibold);
+}
+body :is(.modal, .dialog, .dropdown, .popover) {
+    border-radius: var(--radius-modal);
+}
+body :is(.modal-title, .dialog-title, .popup-title) {
+    font-size: var(--text-modal-title);
+    font-weight: var(--weight-medium);
+}
+body :is(.modal-content, .dialog-content, .popup-content) {
+    font-size: var(--text-modal-content);
+    font-weight: var(--weight-regular);
+}
+
+/* Las cifras conservan su alineación al cambiar contadores y fechas. */
+body :is(.dash-stat-value, .corp-kpi-num, .ticket-kpi-value, .pv-kpi-main strong,
+         time, .date, .fecha, .stats-number, .metric-value) {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Paleta neutra de indicadores; los estados conservan sus etiquetas semánticas. */
+body[data-role] .page :is(.dash-stat, .corp-kpi, .ticket-kpi, .pv-kpi) {
+    background: #fff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .05) !important;
+    color: #0f172a;
+}
+body[data-role] .page :is(.dash-stat, .corp-kpi, .ticket-kpi, .pv-kpi)::before {
+    background: none !important;
+    box-shadow: none !important;
+}
+body[data-role] .page :is(.dash-stat, .corp-kpi, .ticket-kpi, .pv-kpi)::after {
+    color: #64748b !important;
+    box-shadow: none !important;
+}
+body[data-role] .page :is(.dash-stat-label, .corp-kpi-label, .ticket-kpi-label,
+                         .dash-stat-hint, .corp-kpi-hint, .ticket-kpi-hint, .pv-kpi-bottom) {
+    color: #64748b !important;
+}
+body[data-role] .page :is(.dash-stat-label, .corp-kpi-label, .ticket-kpi-label) {
+    font-size: .8125rem !important;
+    font-weight: 500 !important;
+}
+body[data-role] .page :is(.dash-stat, .corp-kpi, .ticket-kpi, .pv-kpi) :is(.dash-stat-value, .corp-kpi-num, .ticket-kpi-value, .pv-kpi-main strong) {
+    color: #0f172a !important;
+    font-size: 2rem !important;
+    font-weight: 500 !important;
+}
+body[data-role] .page :is(.dash-stat-glyph, .corp-kpi-ico, .ticket-kpi-icon, .pv-kpi-icon) {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    border-radius: 8px;
+}
+body[data-role] .page .dash-stat-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    flex: 0 0 2.75rem;
+}
+body[data-role] .page :is(.dash-stat-glyph, .corp-kpi-ico, .ticket-kpi-icon, .pv-kpi-icon) svg {
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+}
+html[data-theme="dark"] body[data-role] .page :is(.dash-stat, .corp-kpi, .ticket-kpi, .pv-kpi) {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9;
+}
+html[data-theme="dark"] body[data-role] .page :is(.dash-stat-glyph, .corp-kpi-ico, .ticket-kpi-icon, .pv-kpi-icon) {
+    background: #334155 !important;
+    color: #cbd5e1 !important;
+}
+html[data-theme="dark"] body[data-role] .page :is(.dash-stat-value, .corp-kpi-num, .ticket-kpi-value, .pv-kpi-main strong) {
+    color: #f1f5f9 !important;
+}
+html[data-theme="dark"] body[data-role] .page :is(.dash-stat-label, .corp-kpi-label, .ticket-kpi-label,
+                                                .dash-stat-hint, .corp-kpi-hint, .ticket-kpi-hint, .pv-kpi-bottom) {
+    color: #94a3b8 !important;
+}
+
+/* El tablero del observador usa componentes propios, no .dash-stat. */
+body[data-role] .obs-monitor-kpi {
+    --kpi: #64748b;
+    --kpi-rgb: 100,116,139;
+    min-height: 9rem !important;
+    background: #fff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: .5rem !important;
+    box-shadow: 0 2px 6px rgba(15,23,42,.05) !important;
+    color: #0f172a !important;
+}
+body[data-role] .obs-monitor-kpi-icon {
+    flex-basis: 2.75rem !important;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    border-radius: .5rem !important;
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    box-shadow: none !important;
+}
+body[data-role] .obs-monitor-kpi-icon .icon { width: 1.5rem !important; height: 1.5rem !important; }
+body[data-role] .obs-monitor-kpi-label { font-size: .8125rem !important; font-weight: 500 !important; }
+body[data-role] .obs-monitor-kpi-value { color: #0f172a !important; font-size: 2rem !important; font-weight: 500 !important; font-variant-numeric: tabular-nums; }
+body[data-role] .obs-monitor-kpi-hint, body[data-role] .obs-monitor-kpi-arrow { color: #64748b !important; }
+body[data-role] .obs-monitor-kpi-arrow { background: transparent !important; box-shadow: none !important; }
+html[data-theme="dark"] body[data-role] .obs-monitor-kpi { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+html[data-theme="dark"] body[data-role] .obs-monitor-kpi-icon { background: #334155 !important; color: #cbd5e1 !important; }
+html[data-theme="dark"] body[data-role] .obs-monitor-kpi :is(.obs-monitor-kpi-label, .obs-monitor-kpi-value) { color: #f1f5f9 !important; }
+html[data-theme="dark"] body[data-role] .obs-monitor-kpi :is(.obs-monitor-kpi-hint, .obs-monitor-kpi-arrow) { color: #94a3b8 !important; }
+
+:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+@media (max-width: 1199px) {
+    body[data-role] .page :is(.dash-stat-row,.corp-kpis,.tickets-kpis,.mon-admin-kpis,.pan-indicadores,.pv-kpi-grid) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 620px) {
+    body[data-role] .page :is(.dash-stat-row,.corp-kpis,.tickets-kpis,.mon-admin-kpis,.pan-indicadores,.pv-kpi-grid) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
