@@ -6,6 +6,7 @@
 - Se eliminó el borde decorativo del pseudoelemento de las tarjetas KPI mediante el sistema global existente.
 - Se corrigió la apertura de la confirmación compartida y se comprobó en navegador que recibe el foco y se cierra con Escape.
 - Las ventanas y sus botones de cierre recibieron ajustes de marcado accesible; Programador conserva su flujo de confirmación propio.
+- Programador: se corrigió la superposición de su confirmación y un ciclo del observador al cerrar un modal. En Chromium, un evento ficticio sin guardar conservó su contenido al elegir «Continuar editando» y se cerró al elegir «Descartar cambios», sin guardar el evento.
 
 ## Evidencia
 
@@ -13,6 +14,7 @@
 - [Capturas comparativas previas de menús por rol](capturas_componentes/componentes_4576ce1f43/resultados.json) y [modal de usuario](capturas_componentes/modal_8dcb06f648/resultados.json). No constituyen una comparación completa de todos los componentes.
 - Las capturas del navegador integrado en `monitoreo_tecnico_20261207` y `monitoreo_tecnico_20261209` son inválidas: su ancho no corresponde al viewport. Se conservaron sin sobrescribir.
 - [Regresión general aislada](regresiones_aisladas/20261207T175510Z-59a18a10/resultado.json): 1055 pruebas, cero fallos o errores, 20 omisiones, código 0; 5682,85 s medidos por el ejecutor y 5676,446 s por Django. Se ejecutó sobre `c469098` y el diff indicado en el resultado; las dos correcciones CSS posteriores de contraste y separación, y la eliminación posterior del borde decorativo, no están incluidas en esa ejecución.
+- La ejecución `20261209T125737Z-3b25bfd9` empezó sobre `3843b76`, pero el árbol de trabajo cambió durante su ejecución para corregir el cierre de modales. Su resultado no debe atribuirse a un único commit sin repetirla sobre una copia aislada e inmutable.
 - [Regresión específica](validacion_visual_monitoreo_final.log): 28 pruebas aprobadas, código 0, 45,5 s de reloj. Es posterior a las correcciones locales de contraste y separación, pero anterior a la eliminación del borde global.
 - `manage.py check` y `makemigrations --check --dry-run`: correctos después de la última modificación CSS. `node --check` pasó para los dos scripts modificados.
 

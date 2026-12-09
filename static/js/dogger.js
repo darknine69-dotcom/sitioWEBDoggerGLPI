@@ -296,7 +296,7 @@
     }
     function cerrarModalEl(m) {
         if (!m) return;
-        m.classList.remove("open");
+        if (m.classList.contains("open")) m.classList.remove("open");
         var indice = pilaModales.indexOf(m);
         if (indice !== -1) pilaModales.splice(indice, 1);
         if (!pilaModales.length) document.body.style.overflow = "";
