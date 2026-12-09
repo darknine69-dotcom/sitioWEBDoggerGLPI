@@ -228,4 +228,57 @@ html[data-theme="dark"] .pap-page .pap-hero-text span { color: #bbc8da; }
     .pap-search { flex-wrap: wrap; }
     .pap-search input[type="search"] { flex: 1 1 100%; }
 }
+
+/* Una sola superficie y filas compactas, sin cambiar los formularios. */
+.pap-page .pap-hero {
+    gap: 12px; padding: 14px 16px; margin-bottom: 12px;
+    border-color: #e2e8f0; border-radius: 8px; background: #fff;
+    box-shadow: 0 2px 6px rgba(15,23,42,.05);
+}
+.pap-page .pap-hero-icon {
+    width: 44px; height: 44px; border-radius: 8px;
+    background: #f1f5f9; color: #475569; box-shadow: none;
+}
+.pap-page .pap-hero-text strong { font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pap-page .pap-hero-text span { font-size: 13px; }
+.pap-page .pap-note { margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+.pap-page .pap-search { margin-bottom: 12px; }
+.pap-page .pap-cards {
+    display: block; overflow: hidden; margin: 0 0 22px;
+    border: 1px solid #e2e8f0; border-radius: 8px; background: #fff;
+    box-shadow: 0 2px 6px rgba(15,23,42,.05);
+}
+.pap-page .pap-card {
+    display: grid; grid-template-columns: minmax(155px,1.1fr) minmax(150px,1.3fr) minmax(250px,2fr) auto;
+    align-items: center; gap: 12px; min-width: 0; padding: 12px 16px;
+    border: 0; border-radius: 0; border-bottom: 1px solid #e2e8f0;
+    background: transparent; box-shadow: none; transform: none;
+}
+.pap-page .pap-card:last-child { border-bottom: 0; }
+.pap-page .pap-card:hover { background: #f8fafc; box-shadow: none; transform: none; }
+.pap-page .pap-card-top { min-width: 0; }
+.pap-page .pap-when { flex-basis: 100%; margin-left: 0; }
+.pap-page .pap-card-title { min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.pap-page .pap-card-meta { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px 12px; padding: 0; border: 0; min-width: 0; }
+.pap-page .pap-meta-item dt { font-size: 10px; font-weight: 500; letter-spacing: .03em; }
+.pap-page .pap-meta-item dd { margin-top: 2px; font-size: 12px; overflow-wrap: anywhere; }
+.pap-page .pap-meta-item dd small { font-size: 11px; }
+.pap-page .pap-meta-avatar { display: none; }
+.pap-page .pap-card-actions { margin: 0; padding: 0; justify-content: flex-end; }
+.pap-page .pap-card-actions .btn { min-height: 34px; white-space: nowrap; }
+html[data-theme="dark"] .pap-page .pap-hero,
+html[data-theme="dark"] .pap-page .pap-cards { background: #1e293b; border-color: #334155; box-shadow: none; }
+html[data-theme="dark"] .pap-page .pap-hero-icon { background: #334155; color: #cbd5e1; }
+html[data-theme="dark"] .pap-page .pap-card { background: transparent; border-bottom-color: #334155; }
+html[data-theme="dark"] .pap-page .pap-card:hover { background: #27364a; }
+@media (max-width: 1100px) {
+    .pap-page .pap-card { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+    .pap-page .pap-card-actions { justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+    .pap-page .pap-hero-text { flex-direction: row; align-items: baseline; gap: 8px; }
+    .pap-page .pap-card { grid-template-columns: minmax(0,1fr); gap: 8px; }
+    .pap-page .pap-card-meta { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .pap-page .pap-card-actions { flex-wrap: wrap; }
+}
 </style>

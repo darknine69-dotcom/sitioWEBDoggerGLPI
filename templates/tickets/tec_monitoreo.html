@@ -81,6 +81,34 @@ html[data-theme="dark"] .tec-monitor-overview-count { background: rgba(255,255,2
 .tecnico-monitoreo-page .tec-monitor-page { max-width:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start; }
 .tec-monitor-page > .tec-monitor-kpis,.tec-monitor-page > .tec-monitor-overview,.tec-monitor-page > #tickets { grid-column:1 / -1; }
 .tec-monitor-page .tec-monitor-kpis { margin:0!important; gap:12px!important; }
+/* Esta segunda fila es un resumen compacto, no tarjetas KPI principales. */
+body[data-role="tecnico"] .page .tec-monitor-kpis { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat {
+    --mini-color:#2563eb; height:108px !important; min-height:108px !important;
+    padding:12px !important; border-radius:8px !important; overflow:hidden;
+}
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat.mini-neutral { --mini-color:#64748b; }
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat.mini-alerta { --mini-color:#d97706; }
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat.mini-vencido { --mini-color:#dc2626; }
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat.mini-resuelto { --mini-color:#059669; }
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat .dash-stat-icon {
+    position:static !important; flex:0 0 34px !important; width:34px !important; min-width:34px !important; height:34px !important; border-radius:7px !important;
+}
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat .dash-stat-glyph { width:34px !important; height:34px !important; color:var(--mini-color) !important; }
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat .dash-stat-glyph svg { width:18px !important; height:18px !important; }
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat .dash-stat-label { top:12px !important; left:56px !important; max-width:calc(100% - 66px) !important; font-size:12px !important; }
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat .dash-stat-value { top:35px !important; left:56px !important; font-size:24px !important; color:var(--mini-color) !important; }
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat .dash-stat-hint { position:absolute !important; top:auto !important; bottom:11px !important; left:12px !important; max-width:calc(100% - 42px) !important; margin:0 !important; color:var(--mini-color) !important; font-size:11px !important; }
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat .dash-stat-hint::before { background:var(--mini-color) !important; }
+body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat::after { right:10px !important; bottom:8px !important; width:22px !important; height:22px !important; color:var(--mini-color) !important; }
+html[data-theme="dark"] body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat { --mini-color:#93c5fd; }
+html[data-theme="dark"] body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat.mini-neutral { --mini-color:#cbd5e1; }
+html[data-theme="dark"] body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat.mini-alerta { --mini-color:#fbbf24; }
+html[data-theme="dark"] body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat.mini-vencido { --mini-color:#fca5a5; }
+html[data-theme="dark"] body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat.mini-resuelto { --mini-color:#6ee7b7; }
+html[data-theme="dark"] body[data-role="tecnico"] .page .tec-monitor-kpis .dash-stat :is(.dash-stat-value,.dash-stat-hint,.dash-stat-glyph) { color:var(--mini-color) !important; }
+@media(max-width:1200px) { body[data-role="tecnico"] .page .tec-monitor-kpis { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } }
+@media(max-width:600px) { body[data-role="tecnico"] .page .tec-monitor-kpis { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } }
 .tec-monitor-page .tec-monitor-overview { margin:0; padding:14px 18px; border-radius:14px; box-shadow:0 4px 16px rgba(15,23,42,.06); }
 .tec-monitor-page .tec-monitor-section { min-width:0; margin:0; padding:16px; border:1px solid #e2e8f0; border-radius:16px; background:#fff; box-shadow:0 4px 16px rgba(15,23,42,.06); }
 .tec-monitor-page .tec-monitor-section .obs-bloque-titulo { font-size:16px; }.tec-monitor-page .tec-monitor-section .obs-leyenda { margin-bottom:12px; font-size:12px; line-height:1.4; }
@@ -122,6 +150,7 @@ html[data-theme="dark"] .tec-monitor-overview-count { background: rgba(255,255,2
 /* Indicadores y tablas respetan la jerarquía y la paleta del sistema global. */
 .tec-monitor-page .tec-monitor-primary,
 .tec-monitor-page .tec-monitor-primary:nth-child(3) { background:#fff; border-color:#e2e8f0; border-radius:.5rem; box-shadow:0 2px 6px rgba(15,23,42,.05); color:#0f172a; }
+html[data-theme="light"] body[data-role="tecnico"] .tec-monitor-page .tec-monitor-primary { border-color:#d2dce6; }
 .tec-monitor-page .tec-monitor-primary-icon,
 .tec-monitor-page .tec-monitor-primary:nth-child(n) .tec-monitor-primary-icon { width:2.75rem; height:2.75rem; border-radius:.5rem; background:#f1f5f9; color:#475569; box-shadow:none; }
 .tec-monitor-page .tec-monitor-primary-icon .icon { width:1.5rem; height:1.5rem; }
@@ -184,7 +213,7 @@ html[data-theme="dark"] body .tec-monitor-page [aria-labelledby="tec-puntos-titl
                 <span class="dash-stat-hint">clic para filtrarlos</span>
             </span>
         </a>
-        <a class="dash-stat dash-hov-ans" href="#por-vencer" title="Ir a los tickets por vencer">
+        <a class="dash-stat dash-hov-ans {% if total_vencidos %}mini-vencido{% elif total_por_vencer %}mini-alerta{% else %}mini-neutral{% endif %}" href="#por-vencer" title="Ir a los tickets por vencer">
             <span class="dash-stat-icon st-ic-ans">
                 <span class="dash-stat-value st-ans">{{ total_por_vencer|add:total_vencidos }}</span>
                 <span class="dash-stat-glyph"><svg class="icon"><use href="#i-stopwatch"/></svg></span>
@@ -194,7 +223,7 @@ html[data-theme="dark"] body .tec-monitor-page [aria-labelledby="tec-puntos-titl
                 <span class="dash-stat-hint">{% if total_vencidos %}{{ total_vencidos }} vencido{{ total_vencidos|pluralize }}{% endif %}{% if total_vencidos and total_por_vencer %} · {% endif %}{% if total_por_vencer %}{{ total_por_vencer }} por vencer{% endif %}{% if not total_vencidos and not total_por_vencer %}sin alertas{% endif %}</span>
             </span>
         </a>
-        <a class="dash-stat dash-hov-vencidos" href="#por-vencer" title="Ir a los tickets cuyo plazo ya pasó">
+        <a class="dash-stat dash-hov-vencidos {% if total_vencidos %}mini-vencido{% else %}mini-neutral{% endif %}" href="#por-vencer" title="Ir a los tickets cuyo plazo ya pasó">
             <span class="dash-stat-icon st-ic-vencidos">
                 <span class="dash-stat-value st-vencidos">{{ total_vencidos }}</span>
                 <span class="dash-stat-glyph"><svg class="icon"><use href="#i-x-circle"/></svg></span>
@@ -214,7 +243,7 @@ html[data-theme="dark"] body .tec-monitor-page [aria-labelledby="tec-puntos-titl
                 <span class="dash-stat-hint">de tus supervisores</span>
             </span>
         </a>
-        <a class="dash-stat dash-hov-resueltos" href="#f-resueltos-hoy" title="Ir a la lista dejándola filtrada en los de hoy">
+        <a class="dash-stat dash-hov-resueltos mini-resuelto" href="#f-resueltos-hoy" title="Ir a la lista dejándola filtrada en los de hoy">
             <span class="dash-stat-icon st-ic-resueltos">
                 <span class="dash-stat-value st-resueltos">{{ resueltos_hoy }}</span>
                 <span class="dash-stat-glyph"><svg class="icon"><use href="#i-check-circle"/></svg></span>
@@ -260,7 +289,7 @@ html[data-theme="dark"] body .tec-monitor-page [aria-labelledby="tec-puntos-titl
             {% for f in zonas_mirada %}
             <article class="tec-zone-person">
                 <span class="tec-zone-avatar">{% if f.zona.observador.avatar %}<img src="{{ f.zona.observador.avatar.url }}" alt="">{% else %}{{ f.zona.observador.nombre|default:"?"|slice:":1"|upper }}{% endif %}</span>
-                <div class="tec-zone-info"><div class="tec-zone-identity"><strong>{{ f.zona.observador.nombre|default:f.zona.observador.email|default:"Sin responsable" }}</strong>{% if f.zona.observador %}<span class="tec-zone-role">{{ f.zona.observador.get_rol_display }}</span>{% endif %}</div>
+                <div class="tec-zone-info"><div class="tec-zone-identity"><strong>{% if f.zona.observador %}{{ f.zona.observador.nombre|default:f.zona.observador.email|default:"Sin responsable" }}{% else %}Sin responsable{% endif %}</strong>{% if f.zona.observador %}<span class="tec-zone-role">{{ f.zona.observador.get_rol_display }}</span>{% endif %}</div>
                     <div class="tec-zone-meta"><span class="tec-zone-label"><i class="tec-meta-icon"><svg class="icon"><use href="#i-users"/></svg></i><span class="tec-meta-copy">Zona que supervisa <span class="tec-zone-chip">{{ f.zona.nombre }}</span></span></span><span><i class="tec-meta-icon"><svg class="icon"><use href="#i-mail"/></svg></i><span class="tec-meta-copy">Presiones enviadas <b title="Presiones enviadas por el responsable de esta zona sobre tus tickets">{{ f.presiones_enviadas }}</b></span></span><span class="tec-zone-label"><i class="tec-meta-icon"><svg class="icon"><use href="#i-layers"/></svg></i><span class="tec-meta-copy">Tus tickets en esta zona <b>{{ f.tickets }}</b></span></span></div>
                 </div>
             </article>
@@ -293,7 +322,7 @@ html[data-theme="dark"] body .tec-monitor-page [aria-labelledby="tec-puntos-titl
                 <span class="obs-pill obs-pill-{% if m.ticket.ans_estado == 'vencido' %}rojo{% elif m.ticket.ans_estado == 'por-vencer' %}amarillo{% else %}verde{% endif %}">{{ m.ticket.get_estado_display }}</span>
                 {% for z in m.zonas %}<span class="zona-badge"><svg class="icon icon-xs"><use href="#i-map-pin"/></svg>{{ z.nombre }}</span>{% endfor %}
                 <span class="pres-ficha-quien">
-                    {{ m.autor_nombre|default:m.usuario.nombre|default:"Sin nombre" }}
+                    {% if m.autor_nombre %}{{ m.autor_nombre }}{% elif m.usuario %}{{ m.usuario.nombre|default:"Sin nombre" }}{% else %}Sin nombre{% endif %}
                     {% if m.usuario %}· {{ m.usuario.get_rol_display }}{% endif %}
                 </span>
             </div>

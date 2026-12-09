@@ -31,7 +31,7 @@
         var botones = document.querySelectorAll("#corpActions [data-lote]");
         botones.forEach(function (b) {
             if (b.dataset.lote === "editar") return;
-            b.disabled = n === 0;
+            b.disabled = (b.dataset.lote === "combinar" || b.dataset.lote === "vincular") ? n < 2 : n === 0;
         });
         var asignar = document.querySelector('#corpActions [data-open-modal="#modalAsignar"]');
         if (asignar) asignar.disabled = n === 0;
@@ -175,7 +175,8 @@
     document.querySelector('#corpActions [data-lote="cerrar"]').addEventListener("click", function () {
         correr("cerrar", null, "¿Cerrar las solicitudes seleccionadas?");
     });
-    document.querySelector('#corpActions [data-lote="eliminar"]').addEventListener("click", function () {
+    var eliminar = document.querySelector('#corpActions [data-lote="eliminar"]');
+    if (eliminar) eliminar.addEventListener("click", function () {
         correr("eliminar", null, "¿Mover las solicitudes seleccionadas a la papelera? Podrás restaurarlas desde la papelera.");
     });
     document.querySelector('#corpActions [data-lote="editar"]').addEventListener("click", function () {

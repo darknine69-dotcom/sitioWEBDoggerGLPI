@@ -41,7 +41,7 @@
  html[data-menu-layout="side-user"] .topbar-top .sidebar-logo { width:42px; height:42px; }
  html[data-menu-layout="side-user"] .topbar-account-slot { order:1; margin-left:auto; }
  html[data-menu-layout="side-user"] .topbar > .header-row[hidden] { display:none; }
- html[data-menu-layout="side-user"] .topbar .page-header-notch { position:absolute; z-index:2; bottom:-15px; left:50%; transform:translateX(-50%); display:grid; place-items:center; width:44px; height:16px; padding:0; border:1px solid var(--line); border-top:0; border-radius:0 0 9px 9px; background:var(--dogger-paper); color:var(--ink-muted); cursor:pointer; }
+ html[data-menu-layout="side-user"] .topbar .page-header-notch { position:absolute; z-index:2; bottom:-16px; left:50%; transform:translateX(-50%); display:grid; place-items:center; box-sizing:border-box; width:44px; height:16px; min-height:0; padding:0; border:1px solid var(--line); border-top:0; border-radius:0 0 9px 9px; background:var(--dogger-paper); color:var(--ink-muted); cursor:pointer; }
  html[data-menu-layout="side-user"] .page-header-notch .icon { width:14px; height:14px; transform:rotate(180deg); }
  html[data-menu-layout="side-user"] .page-header-notch[aria-expanded="false"] .icon { transform:none; }
  html[data-menu-layout="side-user"] .page-header-notch:focus-visible { outline:2px solid var(--dogger-red); outline-offset:2px; }

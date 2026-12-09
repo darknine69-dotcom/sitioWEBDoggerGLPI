@@ -38,6 +38,8 @@
 .rpt-kpis .dash-stat-trend { top:64px!important; right:17px!important; min-width:0!important; padding:4px 7px!important; }
 .rpt-kpis .dash-stat-trend b { display:block; font-size:11px!important; font-weight:600!important; }.rpt-kpis .dash-stat-trend small { display:block!important; margin-top:2px; color:#64748B!important; font:400 8px/1 var(--font-sans)!important; white-space:nowrap; }
 .rpt-kpi-spark { position:absolute; top:108px; right:20px; left:20px; height:36px; color:var(--kpi-color); }.rpt-kpi-spark svg { display:block; width:100%; height:100%; overflow:visible; }.rpt-kpi-spark .spark-fill { fill:currentColor; opacity:.12; }.rpt-kpi-spark .spark-line { fill:none; stroke:currentColor; stroke-width:2.25; stroke-linecap:round; stroke-linejoin:round; }.rpt-kpi-spark .spark-dot { fill:currentColor; opacity:.65; }.rpt-kpi-spark.is-empty { display:grid; place-items:center start; color:#94A3B8; font:400 11px/1 var(--font-sans); }
+body[data-role] .page .rpt-kpis .dash-stat .rpt-kpi-spark { top:90px !important; bottom:auto !important; right:60px; height:40px !important; }
+body[data-role] .page .rpt-kpis .dash-stat:has(.rpt-kpi-spark) .dash-stat-hint { margin-top:78px; }
 @media(max-width:1199px){.rpt-kpis .dash-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:620px){.rpt-kpis .dash-stat-row{grid-template-columns:1fr!important;gap:16px!important}.rpt-kpis .dash-stat{height:184px!important;min-height:184px!important}}
 .rpt-section-head { display:flex; align-items:center; gap:8px; margin:0 0 12px; color:#18243B; font:700 15px var(--font-display); }
 .rpt-section-head > span { display:grid; place-items:center; width:28px; height:28px; border-radius:8px; background:#FFF0F1; color:#E12633; }
@@ -705,9 +707,11 @@ html[data-theme="dark"] :is(.rpt-tech-select,.rpt-user-select) select { border-c
             spark.classList.add("is-empty"); spark.textContent = "Sin actividad en 7 días"; card.appendChild(spark); return;
         }
         var max = Math.max.apply(null, values.concat([1]));
-        var points = values.map(function (value, index) { return (index * (236 / Math.max(1, values.length - 1)) + 2).toFixed(1) + "," + (34 - value / max * 27).toFixed(1); });
-        var dots = values.map(function (value, index) { var point = points[index].split(","); return '<circle class="spark-dot" cx="' + point[0] + '" cy="' + point[1] + '" r="2.2"></circle>'; }).join("");
-        spark.innerHTML = '<svg viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true"><polygon class="spark-fill" points="2,36 ' + points.join(" ") + ' 238,36"/><polyline class="spark-line" points="' + points.join(" ") + '"/>' + dots + "</svg>";
+        var points = values.map(function (value, index) { return [index * (236 / Math.max(1, values.length - 1)) + 2, 33 - value / max * 26]; });
+        if (points.length === 1) points.push([238, points[0][1]]);
+        var coords = points.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+        var last = points[points.length - 1], gradient = 'rpt-spark-gradient-' + key;
+        spark.innerHTML = '<svg viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + gradient + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="0.3"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><polygon class="spark-fill" style="fill:url(#' + gradient + ');opacity:1" points="2,36 ' + coords + ' 238,36"/><polyline class="spark-line" style="stroke-width:1.75" vector-effect="non-scaling-stroke" points="' + coords + '"/><circle cx="' + last[0] + '" cy="' + last[1] + '" r="2" fill="currentColor"/></svg>';
         card.appendChild(spark);
         var tooltip = document.createElement('span');
         tooltip.className = 'rpt-spark-tooltip';

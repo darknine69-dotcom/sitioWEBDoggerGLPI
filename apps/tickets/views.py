@@ -14,7 +14,8 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
-from django.db.models import CharField, Count, F, Min, Prefetch, Q, Value
+from django.db.models import CharField, Count, Exists, F, Min, OuterRef, Prefetch, Q, Subquery, Value
+from django.db.models.functions import Coalesce
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render, reverse
 from django.template.loader import render_to_string
@@ -75,6 +76,7 @@ from .models import (
     Ticket,
     TicketAdjunto,
     TicketComentario,
+    TicketTransicionANS,
     TicketVinculo,
     ZonaObservador,
 )
@@ -4837,6 +4839,18 @@ def _ticket_kpis_historico(scope_qs):
         if ticket.estado in (Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO) and not ticket.tecnico_asignado_id:
             sumar("sin_asignar", ticket.fecha_creacion)
 
+    # Una serie de tickets distintos presionados por día, no de comentarios.
+    presion_por_dia = [set() for _ in fechas[7:]]
+    presiones = TicketComentario.objects.filter(
+        ticket_id__in=scope_qs.values("pk"), es_presion=True, es_interno=False,
+        fecha__date__gte=fechas[7], fecha__date__lte=hoy,
+    ).values_list("ticket_id", "fecha")
+    for ticket_id, momento in presiones:
+        dia = timezone.localtime(momento).date() if timezone.is_aware(momento) else momento.date()
+        indice = (dia - fechas[7]).days
+        if 0 <= indice < 7:
+            presion_por_dia[indice].add(ticket_id)
+
     tendencias = {}
     for clave, valores in series.items():
         anterior, actual = sum(valores[:7]), sum(valores[7:])
@@ -4861,7 +4875,8 @@ def _ticket_kpis_historico(scope_qs):
         }
     return {
         "labels": [dia.strftime("%d/%m") for dia in fechas[7:]],
-        "series": {clave: valores[7:] for clave, valores in series.items()},
+        "series": {**{clave: valores[7:] for clave, valores in series.items()},
+                   "con_presion": [len(tickets) for tickets in presion_por_dia]},
         "tendencias": tendencias,
     }
 
@@ -6501,7 +6516,7 @@ def _filtro_ticket(palabras, prefijo=""):
     return filtro
 
 
-def _historial_fuentes(tecnico, tipo="todo", q=""):
+def _historial_fuentes(tecnico, tipo="todo", q="", desde=None):
     """Las dos fuentes del historial, ya filtradas y ordenadas por su cuenta.
 
     Los mensajes que escribió y los tickets que resolvió salen aquí como dos
@@ -6521,9 +6536,14 @@ def _historial_fuentes(tecnico, tipo="todo", q=""):
         usuario=tecnico,
         ticket__eliminado_en__isnull=True,
     )
-    resueltos = Ticket.objects.filter(
-        tecnico_asignado=tecnico,
-        fecha_resolucion__isnull=False,
+    eventos_resolucion = TicketTransicionANS.objects.filter(ticket_id=OuterRef("pk"), tipo="resolucion")
+    eventos_propios = eventos_resolucion.filter(actor=tecnico).order_by("-ocurrido_en", "-pk")
+    resueltos = Ticket.objects.annotate(
+        tiene_evento_resolucion=Exists(eventos_resolucion.filter(actor__isnull=False)),
+        fecha_evento_propio=Subquery(eventos_propios.values("ocurrido_en")[:1]),
+    ).filter(
+        Q(fecha_evento_propio__isnull=False)
+        | Q(tiene_evento_resolucion=False, tecnico_asignado=tecnico, fecha_resolucion__isnull=False)
     )
     if palabras:
         mensajes = mensajes.filter(_filtro_ticket(palabras, "ticket__"))
@@ -6546,7 +6566,7 @@ def _historial_fuentes(tecnico, tipo="todo", q=""):
     )
     resueltos = (
         resueltos.annotate(
-            fecha=F("fecha_resolucion"),
+            fecha=Coalesce("fecha_evento_propio", "fecha_resolucion"),
             texto=Value("Marcado como resuelto", output_field=CharField()),
             tipo=Value("resuelto"),
             tid=F("pk"),
@@ -6555,6 +6575,9 @@ def _historial_fuentes(tecnico, tipo="todo", q=""):
         .order_by("-fecha")
         .values(*campos)
     )
+    if desde is not None:
+        mensajes = mensajes.filter(fecha__gte=desde)
+        resueltos = resueltos.filter(fecha__gte=desde)
     if tipo == "respuestas":
         resueltos = resueltos.none()
     elif tipo == "resueltos":
@@ -6591,6 +6614,8 @@ def _enriquecer_entradas_historial(entradas):
             "categoria", "tecnico_asignado"
         )
     }
+    correos = {ticket.solicitante_email.lower() for ticket in tickets.values() if ticket.solicitante_email}
+    solicitantes = {usuario.email.lower(): usuario for usuario in Usuario.objects.filter(email__in=correos) if usuario.email}
     primeras_acciones = dict(
         TicketComentario.objects.filter(
             ticket_id__in=ticket_ids,
@@ -6601,8 +6626,21 @@ def _enriquecer_entradas_historial(entradas):
         .values_list("ticket_id", "fecha_primera")
     )
 
+    # La asignación actual no demuestra quién resolvió la solicitud.
+    # Solo se presenta un responsable cuando existe una transición auditada.
+    resoluciones = {}
+    for transicion in (TicketTransicionANS.objects.filter(ticket_id__in=ticket_ids, tipo="resolucion")
+                       .select_related("actor").order_by("ticket_id", "-ocurrido_en", "-pk")):
+        resoluciones[(transicion.ticket_id, transicion.ocurrido_en)] = transicion
+
     for entrada in entradas:
         ticket = tickets.get(entrada["tid"])
+        transicion = resoluciones.get((entrada["tid"], entrada["fecha"])) if entrada["tipo"] == "resuelto" else None
+        if entrada["tipo"] == "respuesta":
+            entrada["responsable"] = None  # El usuario de la sesión es el autor de esta fuente.
+        else:
+            entrada["responsable"] = (transicion.actor.nombre or transicion.actor.email) if transicion and transicion.actor else "Responsable no registrado"
+            entrada["responsable_usuario"] = transicion.actor if transicion else None
         if not ticket:
             entrada.update({
                 "registro_id": f"ACC-{entrada['registro_pk']:06d}",
@@ -6620,8 +6658,13 @@ def _enriquecer_entradas_historial(entradas):
             continue
 
         fecha_primera = primeras_acciones.get(ticket.pk)
+        entrada["solicitante_usuario"] = solicitantes.get((ticket.solicitante_email or "").lower())
+        entrada["tecnico_usuario"] = ticket.tecnico_asignado
         fecha_finalizacion = ticket.fecha_cierre or ticket.fecha_resolucion
         categoria = ticket.categoria
+        entrada["categoria_nombre"] = categoria.nombre if categoria else "Sin categoría"
+        entrada["categoria_grupo"] = categoria.grupo if categoria else ""
+        entrada["prioridad_codigo"] = ticket.prioridad
         entrada.update({
             "registro_id": (
                 f"COM-{entrada['registro_pk']:06d}"
@@ -6670,7 +6713,11 @@ def tec_historial(request):
     if tipo not in ("todo", "respuestas", "resueltos"):
         tipo = "todo"
     q = (request.GET.get("q", "") or "")[:80].strip()
-    mensajes, resueltos = _historial_fuentes(request.user, tipo=tipo, q=q)
+    periodo = request.GET.get("periodo", "")
+    if periodo not in ("", "7", "30", "90", "365"):
+        periodo = ""
+    desde = timezone.now() - timedelta(days=int(periodo)) if periodo else None
+    mensajes, resueltos = _historial_fuentes(request.user, tipo=tipo, q=q, desde=desde)
 
     # El total se cuenta en dos consultas aparte y no sobre la mezcla: es lo
     # que evita el `union` y con él el error de SQL Server.
@@ -6706,14 +6753,9 @@ def tec_historial(request):
     )
     entradas = _enriquecer_entradas_historial(entradas)
 
-    resueltos_total = (
-        Ticket.objects.filter(
-            tecnico_asignado=request.user, fecha_resolucion__isnull=False
-        ).count()
-    )
-    respuestas_total = TicketComentario.objects.filter(
-        usuario=request.user
-    ).count()
+    # Los indicadores deben describir las mismas fuentes y filtros que la tabla.
+    respuestas_total = mensajes.count()
+    resueltos_total = resueltos.count()
     inicio_hist = timezone.localdate() - timedelta(days=6)
     series_hist = {key: [0] * 7 for key in ("registros", "respuestas", "resueltos")}
     def acumular_historial(query, campo, claves):
@@ -6723,9 +6765,8 @@ def tec_historial(request):
                 for clave in claves:
                     series_hist[clave][(dia - inicio_hist).days] += 1
     acumular_historial(mensajes, "fecha", ("registros",))
-    acumular_historial(resueltos, "fecha_resolucion", ("registros",))
-    acumular_historial(TicketComentario.objects.filter(usuario=request.user), "fecha", ("respuestas",))
-    acumular_historial(Ticket.objects.filter(tecnico_asignado=request.user, fecha_resolucion__isnull=False), "fecha_resolucion", ("resueltos",))
+    acumular_historial(resueltos, "fecha", ("registros", "resueltos"))
+    acumular_historial(mensajes, "fecha", ("respuestas",))
 
     return render(
         request,
@@ -6744,6 +6785,7 @@ def tec_historial(request):
             "respuestas_total": respuestas_total,
             "historial_series": {"series": series_hist, "labels": [(inicio_hist + timedelta(days=i)).strftime("%d/%m") for i in range(7)]},
             "tipo": tipo,
+            "periodo": periodo,
             "q": q,
             "nav_tec_historial": True,
         },

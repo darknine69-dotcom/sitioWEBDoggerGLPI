@@ -141,14 +141,18 @@ html[data-theme="dark"] .lista-page #perPageLista option { background: #222936; 
     transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 .lista-page .tickets-kpis .ticket-kpi:hover {
+    background: #fff !important;
     transform: translateY(-2px) !important;
-    box-shadow: 0 12px 25px var(--kpi-shadow) !important;
+    box-shadow: 0 2px 6px rgba(15,23,42,.05) !important;
+    border-color: #e2e8f0 !important;
 }
 html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi {
     border-color: rgba(255, 255, 255, .1) !important;
 }
 html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
-    border-color: rgba(255, 255, 255, .2) !important;
+    background: #1e293b !important;
+    border-color: rgba(255, 255, 255, .1) !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15) !important;
 }
 .lista-page .tickets-kpis .ticket-kpi::before,
 .lista-page .tickets-kpis .ticket-kpi::after { display: none !important; }
@@ -204,8 +208,15 @@ html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
 .ticket-kpi-spark.is-bars rect { fill: currentColor; opacity: .55; transform-origin: bottom; animation: ticket-bar-rise .4s ease-out both; }
 .ticket-kpi-spark.is-bars rect:hover { opacity: 1; }
 .ticket-kpi-spark.is-empty { display: grid; place-items: center start; color: #94A3B8; font: 400 11px/1 var(--font-sans); }
+.ticket-kpi-spark.is-zero { color:#94a3b8; }
+.ticket-kpi-zero-note { position:absolute; top:0; left:0; color:#64748b; font:400 11px/1.2 var(--font-sans); pointer-events:none; }
 .ticket-kpi-go { position: absolute; right: 17px; bottom: 13px; display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 4px 11px rgba(15,23,42,.12); color: var(--kpi-color); }
 .ticket-kpi-go .icon { width: 20px; height: 20px; }
+.ticket-kpi-go { transition: transform .2s ease, box-shadow .2s ease; }
+.ticket-kpi-go .icon { transition: transform .2s ease; }
+.ticket-kpi:is(:hover, :focus-visible) .ticket-kpi-go { transform: scale(1.08); box-shadow: 0 6px 15px rgba(15,23,42,.22); }
+.ticket-kpi:is(:hover, :focus-visible) .ticket-kpi-go .icon { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .ticket-kpi-go, .ticket-kpi-go .icon { transition: none; } .ticket-kpi:is(:hover, :focus-visible) .ticket-kpi-go, .ticket-kpi:is(:hover, :focus-visible) .ticket-kpi-go .icon { transform: none; } }
 @keyframes ticket-spark-draw { from { stroke-dashoffset: 260; opacity: .25; } to { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes ticket-bar-rise { from { transform: scaleY(.15); opacity: .15; } to { transform: scaleY(1); opacity: .55; } }
 @media (max-width: 1199px) { .lista-page .tickets-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
@@ -240,6 +251,17 @@ html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
 .ty-prio-alta { background: rgba(249,115,22,.15); color: #C2410C; }
 .ty-prio-media { background: rgba(242,169,0,.18); color: #925A06; }
 .ty-prio-baja { background: #F1EDE6; color: #6B6259; }
+{% if es_admin %}
+.lista-page .ticket-table .ty-prio { padding:0 !important; border:0 !important; background:transparent !important; }
+.lista-page .ticket-table .ty-prio-urgente { color:#dc2626 !important; }
+.lista-page .ticket-table .ty-prio-alta { color:#c2410c !important; }
+.lista-page .ticket-table .ty-prio-media { color:#b45309 !important; }
+.lista-page .ticket-table .ty-prio-baja { color:#2563eb !important; }
+html[data-theme="dark"] .lista-page .ticket-table .ty-prio-urgente { color:#f87171 !important; }
+html[data-theme="dark"] .lista-page .ticket-table .ty-prio-alta { color:#fdba74 !important; }
+html[data-theme="dark"] .lista-page .ticket-table .ty-prio-media { color:#fbbf24 !important; }
+html[data-theme="dark"] .lista-page .ticket-table .ty-prio-baja { color:#93c5fd !important; }
+{% endif %}
 .ty-body { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
 .ty-title { font-size: 14px; font-weight: 700; color: var(--ink); text-decoration: none; line-height: 1.35; }
 .ty-title:hover { color: var(--dogger-red); }
@@ -315,6 +337,16 @@ html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
 #actions-flotante .accion-btn.is-danger { color: var(--dogger-red); }
 #actions-flotante .accion-btn.is-danger .accion-icon { color: var(--dogger-red); }
 .lista-page .ticket-kpi-spark { pointer-events:auto; z-index:3; }
+/* Dejar una franja propia para la tendencia entre la cifra y el detalle. */
+body.lista-page[data-role] .page .tickets-kpis .ticket-kpi .ticket-kpi-spark {
+    top: 90px !important;
+    right: 60px;
+    bottom: auto !important;
+    height: 40px !important;
+}
+body.lista-page[data-role] .page .tickets-kpis .ticket-kpi:has(.ticket-kpi-spark) .dash-stat-hint {
+    margin-top: 78px;
+}
 .lista-page .tickets-kpis .dash-stat-value { z-index:4!important; }
 .lista-page .ticket-spark-tooltip { position:absolute; z-index:6; left:50%; bottom:100%; transform:translate(-50%,-6px); width:max-content; max-width:200px; padding:7px 10px; border:1px solid #dce5ef; border-radius:8px; background:#fff; color:#172b4d; box-shadow:0 6px 18px rgba(15,23,42,.16); font:600 11px/1.4 var(--font-body); pointer-events:none; }
 .lista-page .ticket-spark-tooltip[hidden] { display:none; }
@@ -409,6 +441,7 @@ html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-message"/></svg></span>
                 </span>
                 <span class="dash-stat-body"><span class="dash-stat-label">Con presión</span><span class="dash-stat-hint">Tickets con seguimiento solicitado</span></span>
+                <span class="ticket-kpi-spark" data-ticket-spark="con_presion" aria-label="Tickets con seguimiento solicitado por día en los últimos siete días"></span>
                 <span class="ticket-kpi-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"/></svg></span>
             </a>
         </div>
@@ -583,8 +616,6 @@ html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
             {% endfor %}
         </div>
     </div>
-    </section>
-
     {% if page_obj.paginator.count > 0 %}
     <div class="pagination-bar">
         <div class="per-page-bar">
@@ -620,6 +651,7 @@ html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
         </div>
     </div>
     {% endif %}
+    </section>
 </main>
 <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
 {{ ticket_kpi_historico|json_script:"ticketKpiHistorico" }}
@@ -630,16 +662,17 @@ html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
     var history = JSON.parse(source.textContent || '{}');
     var labels = history.labels || [];
     var series = history.series || {};
-    var bars = {abiertas: true, progreso: true, sin_asignar: true};
 
     document.querySelectorAll('[data-ticket-spark]').forEach(function (stage) {
         var key = stage.getAttribute('data-ticket-spark');
         var values = series[key];
-        if (!Array.isArray(values) || !values.length || !values.some(function (value) { return value > 0; })) {
+        if (!Array.isArray(values) || !values.length) {
             stage.classList.add('is-empty');
-            stage.textContent = 'Sin actividad en 7 días';
+            stage.textContent = 'Sin datos disponibles';
             return;
         }
+        var sinActividad = !values.some(function (value) { return value > 0; });
+        if (sinActividad) stage.classList.add('is-zero');
         var max = Math.max.apply(null, values.concat([1]));
         stage.tabIndex = 0;
         stage.title = 'Tendencia de los últimos 7 días';
@@ -656,27 +689,20 @@ html[data-theme="dark"] .lista-page .tickets-kpis .ticket-kpi:hover {
             });
             stage.addEventListener('pointerleave', function () { tooltip.hidden = true; });
         }
-        if (bars[key]) {
-            stage.classList.add('is-bars');
-            var width = 240 / values.length;
-            var rects = values.map(function (value, index) {
-                var height = value > 0 ? Math.max(2, Math.round(value / max * 32)) : 0;
-                var x = Math.round(index * width + 3);
-                return '<rect x="' + x + '" y="' + (36 - height) + '" width="' + Math.max(5, Math.round(width - 6)) + '" height="' + height + '" rx="3"><title>' + (labels[index] || '') + ': ' + value + ' tickets</title></rect>';
-            }).join('');
-            stage.innerHTML = '<svg viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true">' + rects + '</svg>';
-            activarDetalle();
-            return;
-        }
         var points = values.map(function (value, index) {
-            return (index * (236 / Math.max(1, values.length - 1)) + 2).toFixed(1) + ',' + (34 - value / max * 27).toFixed(1);
+            return [index * (236 / Math.max(1, values.length - 1)) + 2, 33 - value / max * 26];
         });
-        var last = points[points.length - 1].split(',');
-        var circles = values.map(function (value, index) {
-            var point = points[index].split(',');
-            return '<circle class="spark-dot" cx="' + point[0] + '" cy="' + point[1] + '" r="2.2"><title>' + (labels[index] || '') + ': ' + value + ' tickets</title></circle>';
-        }).join('');
-        stage.innerHTML = '<svg viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true"><polygon class="spark-fill" points="2,36 ' + points.join(' ') + ' 238,36"/><polyline class="spark-line" points="' + points.join(' ') + '"/>' + circles + '</svg>';
+        if (points.length === 1) points.push([238, points[0][1]]);
+        var coords = points.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+        var last = points[points.length - 1];
+        var gradient = 'ticket-spark-gradient-' + key;
+        stage.innerHTML = '<svg viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + gradient + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="0.3"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><polygon class="spark-fill" style="fill:url(#' + gradient + ');opacity:1" points="2,36 ' + coords + ' 238,36"/><polyline class="spark-line" style="stroke-width:1.75" vector-effect="non-scaling-stroke" points="' + coords + '"/><circle cx="' + last[0] + '" cy="' + last[1] + '" r="2" fill="currentColor"/></svg>';
+        if (sinActividad) {
+            var nota = document.createElement('span');
+            nota.className = 'ticket-kpi-zero-note';
+            nota.textContent = 'Sin actividad en 7 días';
+            stage.appendChild(nota);
+        }
         activarDetalle();
     });
 })();

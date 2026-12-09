@@ -369,6 +369,41 @@ body[data-role] .page .performance-icon svg { width: 1.5rem !important; height: 
 html[data-theme="dark"] body[data-role] .page .performance-card { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
 html[data-theme="dark"] body[data-role] .page .performance-icon { background: #334155 !important; color: #cbd5e1 !important; }
 
+/* Profundidad suave para el recuadro de los iconos de indicadores. */
+body[data-role] :is(.page .dash-stat .dash-stat-icon, .page .corp-kpi-ico, .page .ticket-kpi-icon, .page .pv-kpi-icon, .page .performance-icon, .obs-monitor-kpi-icon, .page .tec-monitor-primary-icon) {
+    background: #dce5ef !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .16) !important;
+}
+body[data-role] .page .dash-stat .dash-stat-glyph { background: #dce5ef !important; }
+html[data-theme="dark"] body[data-role] :is(.page .dash-stat .dash-stat-icon, .page .corp-kpi-ico, .page .ticket-kpi-icon, .page .pv-kpi-icon, .page .performance-icon, .obs-monitor-kpi-icon, .page .tec-monitor-primary-icon) {
+    background: #475569 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .3) !important;
+}
+html[data-theme="dark"] body[data-role] .page .dash-stat .dash-stat-glyph { background: #475569 !important; }
+/* Indicadores de los detalles de reportes, que usan sus propias clases. */
+body[data-role] .page :is(.rpt-tech-kpi .rpt-tech-kpi-icon, .rpt-user-kpi .rpt-user-kpi-icon) {
+    background: #dce5ef !important;
+    color: #475569 !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .16) !important;
+}
+html[data-theme="dark"] body[data-role] .page :is(.rpt-tech-kpi .rpt-tech-kpi-icon, .rpt-user-kpi .rpt-user-kpi-icon) {
+    background: #475569 !important;
+    color: #cbd5e1 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .3) !important;
+}
+
+/* La paginación forma parte del mismo contenedor visual que la tabla. */
+body[data-role] :is(.table-card, .ticket-listing-card) > .pagination-bar {
+    margin: 0 !important;
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    border-radius: 0 0 8px 8px;
+    background: inherit;
+}
+html[data-theme="dark"] body[data-role] :is(.table-card, .ticket-listing-card) > .pagination-bar {
+    border-top-color: #334155;
+}
+
 :focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 2px;

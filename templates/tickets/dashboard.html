@@ -39,8 +39,8 @@ html[data-theme="dark"] .dashboard-greeting-meta .dogger-header-clock { border-r
 html[data-theme="dark"] .dashboard-greeting-meta .dogger-header-clock time { color:#e4ebf5; }
 @media(max-width:540px) { .dashboard-greeting-meta { flex-wrap:wrap; row-gap:10px; } .dashboard-greeting-meta .dogger-header-clock { border-right:0; } }
 /* Mantener las mini gráficas debajo del valor del indicador. */
-.dash-hero--plano .dash-stat-spark { height:37px !important; bottom:54px !important; }
-@media(max-width:760px) { .dash-hero--plano .dash-stat-spark { height:28px !important; bottom:47px !important; } }
+.dash-hero--plano .dash-stat-spark { height:40px !important; bottom:54px !important; }
+@media(max-width:760px) { .dash-hero--plano .dash-stat-spark { height:36px !important; bottom:47px !important; } }
 </style>
 {% load static asset %}
 <link rel="stylesheet" href="{% asset 'css/mi-panel-corp.css' %}">
@@ -492,6 +492,9 @@ html[data-theme="dark"] .attention-more-menu a:hover,html[data-theme="dark"] .at
 @media (max-width:680px) { .dashboard-filter-grid,.performance-grid { grid-template-columns:1fr; }.dashboard-filters { position:fixed; top:70px; right:14px; left:14px; width:auto; max-height:calc(100vh - 88px); overflow:auto; }.dashboard-filter-actions .btn { flex:1; justify-content:center; }.attention-table { min-width:760px; }.dashboard-period-button { min-width:150px; } }
 @media (prefers-reduced-motion: reduce) { .badge-envivo .punto-vivo { animation:none; }.dash-stat,.chart-card { transition:none !important; } }
 .dash-hero--plano .dash-stat .dash-stat-spark { pointer-events:auto; z-index:3; }
+body[data-role] .page .dash-hero--plano .dash-stat .dash-stat-spark { top:108px !important; bottom:auto !important; height:40px !important; }
+body[data-role] .page .dash-hero--plano .dash-stat .dash-stat-spark { color:var(--kpi-color, #94a3b8) !important; }
+body[data-role] .page .dash-hero--plano .dash-stat .dash-stat-hint { margin-top:92px; }
 .dash-hero--plano .dash-stat .dash-stat-value { z-index:4!important; }
 .admin-dashboard .mesa-tec-card,
 html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent; border:0; border-radius:0; box-shadow:none; }
@@ -501,8 +504,17 @@ html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent
 .admin-dashboard .dash-hero--plano .dash-stat:is(:hover,:focus-visible)::after { transform:translateX(4px); box-shadow:0 6px 16px rgba(0,0,0,.22); }
 @media(max-width:760px) { .admin-dashboard .dash-hero--plano .dash-stat-label { max-width:calc(100% - 100px) !important; font-size:11px !important; } }
 @media (prefers-reduced-motion:reduce) { .admin-dashboard .dash-hero--plano .dash-stat::after { transition:none; } .admin-dashboard .dash-hero--plano .dash-stat:is(:hover,:focus-visible)::after { transform:none; } }
-.dash-hero--plano .spark-tooltip { position:absolute; z-index:5; bottom:100%; left:50%; transform:translate(-50%,-6px); width:max-content; max-width:210px; padding:7px 9px; border:1px solid #dce5ef; border-radius:8px; background:#fff; color:#172b4d; box-shadow:0 6px 18px rgba(15,23,42,.16); font:600 11px/1.4 var(--font-body); text-align:center; pointer-events:none; }
-.dash-hero--plano .spark-tooltip[hidden] { display:none; }
+.dashboard-spark-tooltip { position:fixed; z-index:10000; width:max-content; max-width:210px; padding:7px 9px; border:1px solid #dce5ef; border-radius:8px; background:#fff; color:#172b4d; box-shadow:0 6px 18px rgba(15,23,42,.16); font:500 11px/1.4 var(--font-body); text-align:center; pointer-events:none; }
+.dashboard-spark-tooltip[hidden] { display:none; }
+.admin-dashboard .dashboard-priority { padding:0 !important; border:0 !important; background:transparent !important; }
+.admin-dashboard .dashboard-priority.priority-urgente { color:#dc2626 !important; }
+.admin-dashboard .dashboard-priority.priority-alta { color:#c2410c !important; }
+.admin-dashboard .dashboard-priority.priority-media { color:#b45309 !important; }
+.admin-dashboard .dashboard-priority.priority-baja { color:#2563eb !important; }
+html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-urgente { color:#f87171 !important; }
+html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-alta { color:#fdba74 !important; }
+html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-media { color:#fbbf24 !important; }
+html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-baja { color:#93c5fd !important; }
 </style>
 {% endblock %}
 
@@ -658,7 +670,7 @@ html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent
                     <tr tabindex="0" role="button" aria-label="Acciones del ticket {{ ticket.codigo }}" data-attention-url="{% url 'tickets:detalle' ticket.pk %}" data-attention-code="{{ ticket.codigo }}" data-priority="{{ ticket.prioridad }}" aria-haspopup="dialog" aria-expanded="false">
                         <td><a class="table-code" href="{% url 'tickets:detalle' ticket.pk %}">{{ ticket.codigo }}</a></td>
                         <td>{{ ticket.titulo|truncatechars:52 }}</td>
-                        <td><span class="attention-priority is-{{ ticket.prioridad }}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if ticket.prioridad == 'urgente' or ticket.prioridad == 'alta' %}<path d="m4 14 8-7 8 7M4 19l8-7 8 7"/>{% else %}<path d="M4 9h16M4 15h16"/>{% endif %}</svg>{{ ticket.get_prioridad_display }}</span></td>
+                        <td><span class="attention-priority is-{{ ticket.prioridad }}">{% include 'tickets/_prioridad_icono.html' with prioridad=ticket.prioridad only %}{{ ticket.get_prioridad_display }}</span></td>
                         <td>{% include "tickets/_estado_pill.html" with estado=ticket.estado label=ticket.get_estado_display resuelto=ticket.fue_resuelto cerrado=ticket.esta_cerrado %}</td>
                         <td><span class="attention-technician"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>{{ ticket.tecnico_asignado.nombre|default:"Sin asignar" }}</span></td>
                         <td>{% include "tickets/_ans_time.html" with t=ticket %}</td>
@@ -1030,34 +1042,56 @@ html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent
         var values = indicador && sparks[indicador.dataset.kpiKey];
         if (!Array.isArray(values) || !values.length) return;
         var spark = card.querySelector('.dash-stat-spark') || document.createElement("span");
-        spark.className = "dash-stat-spark " + (index === 1 || index === 2 || index === 6 ? "is-bars" : "is-line");
-        spark.setAttribute("aria-hidden", "true");
+        spark.className = "dash-stat-spark is-line";
+        spark.removeAttribute("aria-hidden");
+        spark.tabIndex = 0;
+        spark.setAttribute('role', 'img');
+        spark.setAttribute('aria-label', 'Tendencia de ' + (card.querySelector('.dash-stat-label') || indicador).textContent.trim() + '. Usa las flechas para consultar los días.');
         spark.removeAttribute('title');
         var max = Math.max.apply(null, values.concat([1]));
-        if (spark.classList.contains("is-bars")) {
-            var width = 240 / values.length;
-            var bars = values.map(function (value, i) { var h = value > 0 ? Math.max(3, value / max * 54) : 0; return '<rect x="' + (i * width + 4) + '" y="' + (60 - h) + '" width="' + Math.max(5, width - 8) + '" height="' + h + '" rx="4"><title>Día ' + (i + 1) + ': ' + value + '</title></rect>'; }).join("");
-            spark.innerHTML = '<svg viewBox="0 0 240 66" preserveAspectRatio="none">' + bars + '</svg>';
-        } else {
-            var points = values.map(function (value, i) { return (i * (236 / Math.max(1, values.length - 1)) + 2).toFixed(1) + ',' + (60 - value / max * 48).toFixed(1); }).join(' ');
-            var last = points.split(' ').pop().split(',');
-            spark.innerHTML = '<svg viewBox="0 0 240 66" preserveAspectRatio="none"><polygon class="spark-fill" points="2,64 ' + points + ' 238,64"/><polyline class="spark-line" points="' + points + '"/><circle cx="' + last[0] + '" cy="' + last[1] + '" r="4"/></svg>';
-        }
+        var points = values.map(function (value, i) {
+            return [values.length === 1 ? 2 : i * 236 / (values.length - 1) + 2, 58 - value / max * 46];
+        });
+        if (points.length === 1) points.push([238, points[0][1]]);
+        var coords = points.map(function (point) { return point[0] + ',' + point[1]; }).join(' ');
+        var last = points[points.length - 1];
+        var endpoint = '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="3"/>';
+        var gradient = 'dashboard-spark-gradient-' + index;
+        spark.innerHTML = '<svg viewBox="0 0 240 66" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + gradient + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="0.3"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><polygon class="spark-fill" style="fill:url(#' + gradient + ');opacity:1" points="2,64 ' + coords + ' 238,64"/><polyline class="spark-line" vector-effect="non-scaling-stroke" style="stroke-width:1.75" points="' + coords + '"/>' + endpoint + '</svg>';
+        if (spark._dashboardTooltip) spark._dashboardTooltip.remove();
         var tooltip = document.createElement('span');
-        tooltip.className = 'spark-tooltip';
+        tooltip.className = 'dashboard-spark-tooltip';
+        tooltip.setAttribute('role', 'tooltip');
         tooltip.hidden = true;
-        spark.appendChild(tooltip);
-        spark.onpointermove = function (event) {
+        document.body.appendChild(tooltip);
+        spark._dashboardTooltip = tooltip;
+        var active = 0;
+        function mostrar(position, x) {
             var bounds = spark.getBoundingClientRect();
-            var position = Math.min(values.length - 1, Math.max(0, Math.floor((event.clientX - bounds.left) / bounds.width * values.length)));
+            active = Math.min(values.length - 1, Math.max(0, position));
+            position = active;
             var ago = values.length - 1 - position;
             var day = ago === 0 ? 'Hoy' : ago === 1 ? 'Ayer' : 'Hace ' + ago + ' días';
             tooltip.textContent = indicador.dataset.kpiKey === 'resueltos_periodo'
                 ? day + ': ' + values[position] + (values[position] === 1 ? ' ticket resuelto' : ' tickets resueltos')
                 : day + ': ' + values[position] + (values[position] === 1 ? ' ticket creado' : ' tickets creados') + ' que cumplen este indicador actualmente';
             tooltip.hidden = false;
+            var left = x == null ? bounds.left + (values.length > 1 ? position / (values.length - 1) : .5) * bounds.width : x;
+            tooltip.style.left = Math.max(8, Math.min(left - tooltip.offsetWidth / 2, window.innerWidth - tooltip.offsetWidth - 8)) + 'px';
+            var below = bounds.bottom + 8;
+            tooltip.style.top = (below + tooltip.offsetHeight <= window.innerHeight - 8 ? below : Math.max(8, bounds.top - tooltip.offsetHeight - 8)) + 'px';
+        }
+        spark.onpointermove = function (event) {
+            var bounds = spark.getBoundingClientRect();
+            if (bounds.width) mostrar(Math.round((event.clientX - bounds.left) / bounds.width * (values.length - 1)), event.clientX);
         };
         spark.onpointerleave = function () { tooltip.hidden = true; };
+        spark.onfocus = function () { mostrar(active); };
+        spark.onblur = function () { tooltip.hidden = true; };
+        spark.onkeydown = function (event) {
+            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); mostrar(active + (event.key === 'ArrowRight' ? 1 : -1)); }
+            else if (event.key === 'Escape') tooltip.hidden = true;
+        };
         card.append(spark);
     });
     }

@@ -89,10 +89,13 @@ class DashPiesTest(SmokeTestCase):
         ajeno.tecnico_asignado = otro
         ajeno.save()
         TicketComentario.objects.create(ticket=ajeno, comentario="Seguimiento", es_presion=True)
+        TicketComentario.objects.create(ticket=presionado, comentario="Interno", es_presion=True, es_interno=True)
         respuesta = self.client.get(reverse("tickets:lista"), {"presion": "1"})
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(respuesta.context["stats"]["con_presion"], 1)
         self.assertEqual([t.pk for t in respuesta.context["page_obj"].object_list], [presionado.pk])
+        self.assertEqual(respuesta.context["ticket_kpi_historico"]["series"]["con_presion"], [0, 0, 0, 0, 0, 0, 1])
+        self.assertContains(respuesta, 'data-ticket-spark="con_presion"')
 
     def test_lista_permite_quince_y_todos_con_busqueda(self):
         for i in range(17):
