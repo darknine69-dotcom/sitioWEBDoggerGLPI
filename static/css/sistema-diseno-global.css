@@ -226,6 +226,8 @@ body[data-role] .modal-overlay.open {
 body[data-role] :is(.confirm-overlay.open, .prog-confirm-overlay) {
     z-index: 20010;
 }
+body[data-role] .prog-confirm-box h2 { font-size: 1.125rem; font-weight: 500; }
+body[data-role] .prog-confirm-box p { font-size: .8125rem; font-weight: 400; }
 
 /* Las cifras conservan su alineación al cambiar contadores y fechas. */
 body :is(.dash-stat-value, .corp-kpi-num, .ticket-kpi-value, .pv-kpi-main strong,
