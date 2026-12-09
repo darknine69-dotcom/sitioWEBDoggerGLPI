@@ -48,7 +48,7 @@
 
     function cerrarConfirm() {
         if (!confirmOverlay) return;
-        confirmOverlay.classList.remove("open");
+        cerrarModalEl(confirmOverlay);
         confirmCallback = null;
     }
     var confirmTitleEl = document.getElementById("confirm-title");
@@ -82,9 +82,12 @@
             var textoBtn = textoOk || accion.boton;
             confirmOkBtn.textContent = textoBtn;
             confirmOkBtn.classList.toggle("btn-danger", peligro);
+            // Si se pide motivo, el foco va al textarea; si no, a Continuar.
+            if (op.solicitarMotivo) confirmOkBtn.removeAttribute("autofocus");
+            else confirmOkBtn.setAttribute("autofocus", "");
         }
         confirmOverlay.classList.add("open");
-        if (confirmOkBtn) confirmOkBtn.focus();
+        abrirModalEl(confirmOverlay);
     }
     if (confirmOkBtn) confirmOkBtn.addEventListener("click", function () {
         var cb = confirmCallback;
@@ -99,7 +102,10 @@
         if (e.target === confirmOverlay) cerrarConfirm();
     });
     document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && confirmOverlay && confirmOverlay.classList.contains("open")) cerrarConfirm();
+        if (e.key === "Escape" && confirmOverlay && confirmOverlay.classList.contains("open")) {
+            e.preventDefault();
+            cerrarConfirm();
+        }
     });
     window.DoggerConfirma = confirmarAction;
 
@@ -229,15 +235,102 @@
         });
     })();
 
-    /* ---- Modales ---- */
+    /* ---- Modales ----
+       Todas las ventanas `.modal-overlay` pasan por aquí, sin importar quién
+       las abra: este archivo con [data-open-modal] o los scripts de Mi panel,
+       Programador y el panel de técnicos agregando la clase "open". Así el
+       foco entra a la ventana al abrirla, no se escapa con Tab, vuelve al
+       botón que la abrió y Escape cierra solo la ventana de encima.
+
+       Los modales con `data-modal-manual` tienen su propio flujo de cierre
+       (el Programador valida cambios sin guardar antes de cerrar): aquí se
+       les maneja el foco, pero no se les quita la clase por la espalda. */
+    var modalOrigen = new WeakMap();
+    var pilaModales = [];
+    var contadorModal = 0;
+    var modalManual = function (m) { return !!(m && m.hasAttribute("data-modal-manual")); };
+
+    function esEnfocable(el) {
+        return el.tabIndex >= 0 && el.getClientRects().length > 0 &&
+            getComputedStyle(el).visibility !== "hidden" &&
+            !el.closest('[hidden], [inert], [aria-hidden="true"]');
+    }
+    function controlesModal(m) {
+        return Array.prototype.filter.call(m.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'), esEnfocable);
+    }
+    function nombrarModal(m) {
+        if (m.hasAttribute("aria-label") || m.hasAttribute("aria-labelledby")) return;
+        var titulo = m.querySelector("h1, h2, h3, h4");
+        if (!titulo) return;
+        if (!titulo.id) titulo.id = "dogger-modal-titulo-" + (++contadorModal);
+        m.setAttribute("aria-labelledby", titulo.id);
+    }
+    function focoInicial(m) {
+        var controles = controlesModal(m);
+        var auto = Array.prototype.find.call(m.querySelectorAll("[autofocus]"), esEnfocable);
+        if (auto) return auto;
+        // En formularios, el primer campo es mejor recibimiento que la X.
+        var campos = Array.prototype.filter.call(m.querySelectorAll('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])'), esEnfocable);
+        if (campos.length) return campos[0];
+        if (controles.length) return controles[0];
+        var caja = m.querySelector(".modal-box") || m;
+        if (!caja.hasAttribute("tabindex")) caja.setAttribute("tabindex", "-1");
+        return caja;
+    }
+    function enfocar(el) {
+        if (!el) return;
+        try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    }
+    function abrirModalEl(m) {
+        if (!m || pilaModales.indexOf(m) !== -1) return;
+        var activo = document.activeElement;
+        if (activo && activo !== document.body && !m.contains(activo)) {
+            modalOrigen.set(m, activo);
+        }
+        nombrarModal(m);
+        if (!m.hasAttribute("role")) m.setAttribute("role", "dialog");
+        m.setAttribute("aria-modal", "true");
+        pilaModales.push(m);
+        document.body.style.overflow = "hidden";
+        enfocar(focoInicial(m));
+    }
+    function cerrarModalEl(m) {
+        if (!m) return;
+        m.classList.remove("open");
+        var indice = pilaModales.indexOf(m);
+        if (indice !== -1) pilaModales.splice(indice, 1);
+        if (!pilaModales.length) document.body.style.overflow = "";
+        var origen = modalOrigen.get(m);
+        modalOrigen.delete(m);
+        if (origen && origen.isConnected) enfocar(origen);
+    }
+    function sincronizarModal(m) {
+        if (m.classList.contains("open")) abrirModalEl(m);
+        else cerrarModalEl(m);
+    }
+    function pedirCierre(m) {
+        if (!m || modalManual(m)) return;
+        cerrarModalEl(m);
+    }
+    /* Algunos scripts abren y cierran con classList.add/remove. Observando
+       la clase, el foco y el bloqueo del scroll funcionan igual para todos. */
+    document.querySelectorAll(".modal-overlay").forEach(function (m) {
+        sincronizarModal(m);
+        new MutationObserver(function () { sincronizarModal(m); })
+            .observe(m, { attributes: true, attributeFilter: ["class"] });
+    });
+
     function openModal(sel) {
         var m = document.querySelector(sel);
-        if (m) { m.classList.add("open"); document.body.style.overflow = "hidden"; }
+        if (m) {
+            m.classList.add("open");
+            sincronizarModal(m);
+        }
     }
-    function closeModal(m) {
-        m.classList.remove("open");
-        if (!document.querySelector(".modal-overlay.open")) document.body.style.overflow = "";
+    function closeModal(ref) {
+        cerrarModalEl(typeof ref === "string" ? document.querySelector(ref) : ref);
     }
+    window.DoggerModal = { abrir: openModal, cerrar: closeModal };
     /* Delegado en document: tambien abre los botones que llegan por AJAX
        (como "Asignar tarea" dentro de la ficha expandida de usuarios). */
     document.addEventListener("click", function (e) {
@@ -254,19 +347,44 @@
             }
             return;
         }
+        var cerrar = e.target.closest(".modal-close");
+        if (cerrar) {
+            var modalCerrado = cerrar.closest(".modal-overlay");
+            if (modalCerrado) { pedirCierre(modalCerrado); return; }
+        }
+        if (e.target.classList && e.target.classList.contains("modal-overlay")) {
+            pedirCierre(e.target);
+            return;
+        }
         var btn = e.target.closest("[data-open-modal]");
         if (!btn) return;
         e.preventDefault();
         openModal(btn.getAttribute("data-open-modal"));
     });
-    document.querySelectorAll(".modal-overlay").forEach(function (m) {
-        m.addEventListener("click", function (e) {
-            if (e.target === m || e.target.closest(".modal-close")) closeModal(m);
-        });
-    });
     document.addEventListener("keydown", function (e) {
+        if (e.defaultPrevented) return;
+        var modal = pilaModales[pilaModales.length - 1];
+        if (!modal) return;
+        // Si encima hay otra ventana (una confirmación del Programador),
+        // esa ventana manda: no le robamos el foco ni el Escape.
+        var activo = document.activeElement;
+        var dialogoActivo = activo && activo.closest
+            ? activo.closest('[role="dialog"][aria-modal="true"]') : null;
+        if (dialogoActivo && dialogoActivo !== modal) return;
+
         if (e.key === "Escape") {
-            document.querySelectorAll(".modal-overlay.open").forEach(closeModal);
+            if (modalManual(modal)) return;
+            e.preventDefault();
+            cerrarModalEl(modal);
+        } else if (e.key === "Tab") {
+            var controles = controlesModal(modal);
+            if (!controles.length) { e.preventDefault(); return; }
+            var primero = controles[0], ultimo = controles[controles.length - 1];
+            if (e.shiftKey && (activo === primero || !modal.contains(activo))) {
+                e.preventDefault(); enfocar(ultimo);
+            } else if (!e.shiftKey && (activo === ultimo || !modal.contains(activo))) {
+                e.preventDefault(); enfocar(primero);
+            }
         }
     });
 

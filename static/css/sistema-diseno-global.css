@@ -210,6 +210,18 @@ body :is(.modal-content, .dialog-content, .popup-content) {
     font-size: var(--text-modal-content);
     font-weight: var(--weight-regular);
 }
+/* La ficha de usuario define su encabezado en la propia plantilla. */
+body[data-role] #modal-usuario .usuario-modal-heading h3 {
+    font-size: 1.125rem !important;
+    font-weight: 500 !important;
+}
+body[data-role] #modal-usuario .modal-box {
+    border-radius: .625rem !important;
+}
+/* El modal debe quedar por encima de los accesos y el chat flotantes. */
+body[data-role] .modal-overlay.open {
+    z-index: 20000;
+}
 
 /* Las cifras conservan su alineación al cambiar contadores y fechas. */
 body :is(.dash-stat-value, .corp-kpi-num, .ticket-kpi-value, .pv-kpi-main strong,
@@ -227,6 +239,7 @@ body[data-role] .page :is(.dash-stat, .corp-kpi, .ticket-kpi, .pv-kpi) {
 }
 body[data-role] .page :is(.dash-stat, .corp-kpi, .ticket-kpi, .pv-kpi)::before {
     background: none !important;
+    border: 0 !important;
     box-shadow: none !important;
 }
 body[data-role] .page :is(.dash-stat, .corp-kpi, .ticket-kpi, .pv-kpi)::after {
@@ -328,6 +341,27 @@ html[data-theme="dark"] body[data-role] .obs-monitor-kpi { background: #1e293b !
 html[data-theme="dark"] body[data-role] .obs-monitor-kpi-icon { background: #334155 !important; color: #cbd5e1 !important; }
 html[data-theme="dark"] body[data-role] .obs-monitor-kpi :is(.obs-monitor-kpi-label, .obs-monitor-kpi-value) { color: #f1f5f9 !important; }
 html[data-theme="dark"] body[data-role] .obs-monitor-kpi :is(.obs-monitor-kpi-hint, .obs-monitor-kpi-arrow) { color: #94a3b8 !important; }
+
+/* Indicadores de rendimiento de la segunda fila del panel. */
+body[data-role] .page .performance-card {
+    background: #fff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: .5rem !important;
+    box-shadow: 0 2px 6px rgba(15,23,42,.05) !important;
+    color: #0f172a !important;
+}
+body[data-role] .page .performance-icon {
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    flex: 0 0 2.75rem !important;
+    border-radius: .5rem !important;
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    box-shadow: none !important;
+}
+body[data-role] .page .performance-icon svg { width: 1.5rem !important; height: 1.5rem !important; }
+html[data-theme="dark"] body[data-role] .page .performance-card { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+html[data-theme="dark"] body[data-role] .page .performance-icon { background: #334155 !important; color: #cbd5e1 !important; }
 
 :focus-visible {
     outline: 2px solid #2563eb;

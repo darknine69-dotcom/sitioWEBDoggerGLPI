@@ -802,11 +802,11 @@ html[data-theme="dark"] .admin-dashboard .mesa-tec-card { background:transparent
     </div>
 </main>
 
-<div class="modal-overlay" id="modalTecTickets">
+<div class="modal-overlay" id="modalTecTickets" role="dialog" aria-modal="true" aria-labelledby="tecModalTitle">
     <div class="modal-box modal-box-wide">
         <div class="modal-head">
             <h3 id="tecModalTitle">Técnico</h3>
-            <button type="button" class="modal-close">&times;</button>
+            <button type="button" class="modal-close" aria-label="Cerrar">&times;</button>
         </div>
         <div class="modal-body">
             <p class="modal-note" id="tecModalMeta"></p>

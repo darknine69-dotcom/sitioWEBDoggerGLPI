@@ -107,7 +107,7 @@ html[data-theme="dark"] .tec-monitor-overview-count { background: rgba(255,255,2
 .tec-monitor-page #zonas-que-vigilan .obs-bloque-titulo,.tec-monitor-page [aria-labelledby="tec-puntos-title"] .obs-bloque-titulo { gap:12px; min-height:46px; margin:0; color:#0f172a; font-size:16px; }
 .tec-monitor-page #zonas-que-vigilan .obs-bloque-titulo > .icon,.tec-monitor-page [aria-labelledby="tec-puntos-title"] .obs-bloque-titulo > .icon { box-sizing:content-box; flex:none; width:22px; height:22px; padding:12px; border-radius:12px; background:#111f3a; color:#fff; }
 .tec-monitor-page [aria-labelledby="tec-puntos-title"] .obs-bloque-titulo > .icon { background:#f32e48; color:#fff; }
-.tec-monitor-page #zonas-que-vigilan .obs-leyenda,.tec-monitor-page [aria-labelledby="tec-puntos-title"] .obs-leyenda { margin:-12px 0 14px 58px; font-size:11px; }
+.tec-monitor-page #zonas-que-vigilan .obs-leyenda,.tec-monitor-page [aria-labelledby="tec-puntos-title"] .obs-leyenda { margin:4px 0 14px 58px; font-size:11px; }
 .tec-monitor-page .tec-zone-person { grid-template-columns:62px minmax(0,1fr); gap:12px; }.tec-monitor-page .tec-zone-avatar { width:62px; height:62px; }.tec-monitor-page .tec-zone-info strong { font-size:15px; }.tec-monitor-page .tec-zone-chip { padding:5px 11px; font-size:11px; }
 .tec-monitor-page .tec-puntos-table th,.tec-monitor-page .tec-puntos-table td { height:36px; box-sizing:border-box; padding:7px 10px; }.tec-monitor-page .tec-puntos-table th { font-size:10px; }.tec-monitor-page .tec-puntos-table td { font-size:12px; }.tec-monitor-page .tec-puntos-bar { width:90px; height:8px; }
 .tec-zone-meta { display:grid; grid-template-columns:minmax(120px,1fr) repeat(2,minmax(105px,1fr)); gap:0; margin-top:14px; }.tec-zone-meta > span { display:flex; align-items:flex-start; gap:8px; padding:0 10px; border-left:1px solid #e2e8f0; }.tec-zone-meta > span:first-child { padding-left:0; border:0; }.tec-zone-meta .tec-meta-icon { display:grid; place-items:center; width:30px; height:30px; flex:none; border-radius:8px; color:#dc2626; background:#fee2e2; }.tec-zone-meta .tec-meta-icon .icon { width:15px; height:15px; }.tec-zone-meta .tec-meta-copy { display:grid; gap:4px; color:#64748b; font-size:10px; }.tec-zone-meta .tec-meta-copy b { color:#10203f; font-size:17px; }.tec-zone-meta .tec-zone-label .tec-meta-icon { color:#365b8b; background:#eaf2ff; }.tec-zone-meta .tec-zone-chip { width:max-content; }
@@ -119,6 +119,33 @@ html[data-theme="dark"] .tec-monitor-overview-count { background: rgba(255,255,2
 @media(max-width:600px){.tec-zone-meta { grid-template-columns:1fr; gap:8px; }.tec-zone-meta > span { padding:0; border:0; }}
 @media(max-width:760px){.tec-monitor-principales { grid-column:auto; grid-template-columns:1fr; }}
 @media(max-width:900px){.tecnico-monitoreo-page .tec-monitor-page { grid-template-columns:minmax(0,1fr); }.tec-monitor-page > .tec-monitor-kpis,.tec-monitor-page > .tec-monitor-overview,.tec-monitor-page > #tickets { grid-column:auto; }}
+/* Indicadores y tablas respetan la jerarquía y la paleta del sistema global. */
+.tec-monitor-page .tec-monitor-primary,
+.tec-monitor-page .tec-monitor-primary:nth-child(3) { background:#fff; border-color:#e2e8f0; border-radius:.5rem; box-shadow:0 2px 6px rgba(15,23,42,.05); color:#0f172a; }
+.tec-monitor-page .tec-monitor-primary-icon,
+.tec-monitor-page .tec-monitor-primary:nth-child(n) .tec-monitor-primary-icon { width:2.75rem; height:2.75rem; border-radius:.5rem; background:#f1f5f9; color:#475569; box-shadow:none; }
+.tec-monitor-page .tec-monitor-primary-icon .icon { width:1.5rem; height:1.5rem; }
+.tec-monitor-page .tec-monitor-primary-copy span { font-size:.8125rem; font-weight:500; }
+.tec-monitor-page .tec-monitor-primary-copy strong { font-size:2rem; font-weight:500; font-variant-numeric:tabular-nums; }
+.tec-monitor-page .tec-monitor-primary::after { background:transparent; color:#64748b; box-shadow:none; }
+.tec-monitor-page .tec-monitor-primary-copy small::before,
+.tec-monitor-page .tec-monitor-primary:nth-child(3) .tec-monitor-primary-copy small::before,
+.tec-monitor-page .tec-monitor-mini span,
+.tec-monitor-page .tec-monitor-primary:nth-child(3) .tec-monitor-mini span { background:#94a3b8; }
+.tec-monitor-page .tec-monitor-overview-count.is-vencido b,
+.tec-monitor-page .tec-monitor-overview-count.is-proximo b { color:var(--ink); }
+.tec-monitor-page .tec-monitor-section .obs-bloque-titulo,
+.tec-monitor-page #zonas-que-vigilan .obs-bloque-titulo,
+.tec-monitor-page [aria-labelledby="tec-puntos-title"] .obs-bloque-titulo { font-size:1.125rem; font-weight:500; }
+.tec-monitor-page .tec-puntos-table th { font-size:.8125rem; font-weight:500; }
+.tec-monitor-page .tec-puntos-table td { font-size:.8125rem; font-weight:400; }
+html[data-theme="dark"] .tec-monitor-page .tec-monitor-primary-icon,
+html[data-theme="dark"] .tec-monitor-page .tec-monitor-primary:nth-child(n) .tec-monitor-primary-icon { background:#334155; color:#cbd5e1; }
+html[data-theme="dark"] body .tec-monitor-page .tec-monitor-primary,
+html[data-theme="dark"] body .tec-monitor-page .tec-monitor-primary:nth-child(3) { background:#1e293b; border-color:#334155; color:#f1f5f9; }
+html[data-theme="dark"] body .tec-monitor-page .tec-monitor-section .obs-bloque-titulo,
+html[data-theme="dark"] body .tec-monitor-page #zonas-que-vigilan .obs-bloque-titulo,
+html[data-theme="dark"] body .tec-monitor-page [aria-labelledby="tec-puntos-title"] .obs-bloque-titulo { color:#f1f5f9; }
 </style>
 {% endblock %}
 

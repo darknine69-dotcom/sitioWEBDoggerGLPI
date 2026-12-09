@@ -1085,11 +1085,11 @@ html[data-theme="dark"] .usuarios-page .users-advanced-grid :is(select,input[typ
     </div>
 </div>
 
-<div class="modal-overlay" id="modal-tarea">
+<div class="modal-overlay" id="modal-tarea" role="dialog" aria-modal="true" aria-labelledby="tareaTitulo">
     <div class="modal-box">
         <div class="modal-head">
-            <h3><svg class="icon icon-sm"><use href="#i-wrench"/></svg> Asignar tarea o evento</h3>
-            <button type="button" class="modal-close">&times;</button>
+            <h3 id="tareaTitulo"><svg class="icon icon-sm"><use href="#i-wrench"/></svg> Asignar tarea o evento</h3>
+            <button type="button" class="modal-close" aria-label="Cerrar">&times;</button>
         </div>
         <div class="modal-body">
             <form class="form-grid" id="form-tarea" data-url="{% url 'programador:agregar' %}">

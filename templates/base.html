@@ -831,7 +831,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
     </script>
 
     <!-- Modal de confirmación (reemplaza el confirm del navegador) -->
-    <div class="confirm-overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="confirm-overlay" id="confirm-overlay" data-modal-manual role="dialog" aria-modal="true" aria-labelledby="confirm-title">
         <div class="confirm-box">
             {% comment %}Icono y título los define quien llama: así la papelera
             muestra el mismo recuadro que "Cancelar solicitud".{% endcomment %}
@@ -858,7 +858,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
             <h3 id="pwdOkTitle">¡Contraseña cambiada!</h3>
             <p class="confirm-msg">Tu contraseña se actualizó con éxito. Ya puedes usar el sistema.</p>
             <div class="confirm-actions">
-                <button type="button" class="btn btn-primary" id="pwd-ok-btn">Continuar</button>
+                <button type="button" class="btn btn-primary" id="pwd-ok-btn" autofocus>Continuar</button>
             </div>
         </div>
     </div>
@@ -901,7 +901,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                 </dd></div>
             </dl>
             <p class="ticket-ok-note">{% if ti.tecnico_nombre %}Tu solicitud ya tiene un técnico asignado.{% else %}Tu solicitud fue registrada y aún no tiene un técnico asignado.{% endif %}</p>
-            <button type="button" class="ticket-ok-done" id="ticket-ok-done">Entendido</button>
+            <button type="button" class="ticket-ok-done" id="ticket-ok-done" autofocus>Entendido</button>
         </div>
     </div>
     <script>
@@ -1099,11 +1099,11 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
     administrador marcó en su ficha. No se guarda aquí nada: el formulario va
     a la vista de la cuenta, que es quien valida que la casilla siga puesta
     antes de tocar el rol.{% endcomment %}
-    <div class="modal-overlay" id="rolModal">
-        <div class="modal-box rol-modal-box" role="dialog" aria-modal="true"
-             aria-labelledby="rolModalTitulo">
+    <div class="modal-overlay" id="rolModal" role="dialog" aria-modal="true"
+         aria-labelledby="rolModalTitulo">
+        <div class="modal-box rol-modal-box">
             <div class="modal-head">
-                <h3><svg class="icon icon-sm"><use href="#i-refresh"/></svg> Cambiar de rol</h3>
+                <h3 id="rolModalTitulo"><svg class="icon icon-sm"><use href="#i-refresh"/></svg> Cambiar de rol</h3>
                 <button type="button" class="modal-close" aria-label="Cerrar la ventana">&times;</button>
             </div>
             <form method="post" action="{% url 'accounts:cambiar_rol' %}" class="modal-body rol-modal-form">
