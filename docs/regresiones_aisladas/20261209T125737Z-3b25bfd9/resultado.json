@@ -1,0 +1,9 @@
+﻿{
+    "id":  "20261209T125737Z-3b25bfd9",
+    "commit_base":  "3843b762b27224afee18f6da9fc2085d92fb007d",
+    "sha256_diff":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "inicio_utc":  "2026-12-09T12:57:37.347789+00:00",
+    "estado":  "interrumpido",
+    "motivo":  "Codigo modificado durante la ejecucion; resultado no atribuible a una revision inmutable.",
+    "fin_utc":  "2026-12-09T13:13:18.6927758Z"
+}

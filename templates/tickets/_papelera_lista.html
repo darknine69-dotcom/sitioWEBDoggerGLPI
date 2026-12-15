@@ -7,10 +7,32 @@ Se espera:
 - `tickets`: la página de objetos (con `pap_solicitante` para mostrar o no
   la columna del solicitante en la vista del administrador).
 {% endcomment %}
+<style>
+.pap-bulk-toolbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 12px; }
+.pap-bulk { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.pap-bulk[hidden], [data-pap-select][hidden] { display:none !important; }
+.pap-bulk-toolbar .pap-bulk-toggle { border:1px solid var(--sb-accent, #2563eb); color:var(--sb-accent, #2563eb); background:transparent; border-radius:9px; padding:9px 14px; font-weight:600; cursor:pointer; }
+.pap-bulk-toolbar .pap-bulk-delete { border:1px solid #dc2626; background:#dc2626; color:#fff; border-radius:9px; padding:9px 14px; font-weight:600; cursor:pointer; }
+.pap-bulk-toolbar .pap-bulk-delete:disabled { opacity:.5; cursor:not-allowed; }
+.pap-bulk-delete { display:inline-flex; align-items:center; gap:8px; }
+.pap-bulk-delete svg { width:18px; height:18px; flex:none; }
+.pap-bulk-delete .pap-trash-lid { transform-origin:5px 6px; transition:transform .2s ease; }
+.pap-bulk-delete:not(:disabled):hover .pap-trash-lid, .pap-bulk-delete:not(:disabled):focus-visible .pap-trash-lid { transform:rotate(-24deg) translateY(-1px); }
+@media (prefers-reduced-motion:reduce) { .pap-bulk-delete .pap-trash-lid { transition:none; } }
+</style>
+<div class="pap-bulk-toolbar">
+    <button type="button" class="pap-bulk-toggle" data-pap-toggle aria-expanded="false">Seleccionar tickets</button>
+    <div class="pap-bulk" data-pap-bulk hidden>
+    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-pap-select-all> Seleccionar todos los tickets visibles</label>
+    <button type="button" class="pap-bulk-delete" data-pap-delete-selected disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pap-trash-lid" d="M4 6h16M9 6V4h6v2"/><path d="M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg><span data-pap-delete-label>Eliminar seleccionados</span></button>
+    <span data-pap-selection-status role="status" aria-live="polite"></span>
+    </div>
+</div>
 <ul class="pap-cards">
     {% for t in tickets %}
     <li class="pap-card">
         <div class="pap-card-top">
+            <input type="checkbox" data-pap-select aria-label="Seleccionar {{ t.codigo }}" hidden>
             <span class="pap-code">
                 <svg class="icon icon-sm"><use href="#i-ticket"/></svg>
                 {% if pap_solicitante %}<a href="{{ t.get_absolute_url }}">{{ t.codigo }}</a>{% else %}{{ t.codigo }}{% endif %}

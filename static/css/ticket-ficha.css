@@ -1,5 +1,5 @@
 .ax-ficha-abierta { overflow:hidden; }
-.ax-fab .ax-busca { box-sizing:border-box; width:min(380px,calc(100vw - 32px)); overflow:hidden; border:1px solid #e2e8f0; border-radius:16px; background:#fff; box-shadow:0 16px 40px rgba(15,23,42,.18); }
+.ax-fab .ax-busca { box-sizing:border-box; width:min(380px,calc(100vw - 32px)); overflow:hidden; border:1px solid #94a8c1; border-radius:16px; background:#fff; box-shadow:0 0 0 1px rgba(71,85,105,.1), 0 16px 40px rgba(15,23,42,.28); }
 .ax-fab .ax-busca-head { min-height:56px; box-sizing:border-box; gap:10px; padding:10px 12px; border-bottom:1px solid #e9eef5; background:#fff; }
 .ax-fab .ax-busca-head > .icon { width:18px; height:18px; color:#dc2626; }
 .ax-fab .ax-busca-head input[type="search"] { min-height:34px; padding:5px 2px; color:#17233b; font-size:14px; }

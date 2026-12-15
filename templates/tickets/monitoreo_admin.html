@@ -585,7 +585,6 @@ html[data-theme="dark"] .mon-actividad-item a { color:#ff7885; }
                     <span class="obs-zona-acciones">
                         <a class="btn btn-sm" href="{% url 'tickets:lista' %}?zona={{ z.zona.nombre|urlencode }}" title="Ver tickets con punto {{ z.zona.nombre }}">Ver tickets</a>
                         <a class="btn btn-sm" href="{% url 'tickets:usuarios' %}?rol=tecnico" title="Reasignar técnico desde Usuarios y técnicos">Reasignar técnico</a>
-                        <a class="btn btn-excel btn-sm" href="{% url 'tickets:exportar_reportes' %}" title="Exportar reporte en Excel"><svg class="icon"><use href="#i-excel"/></svg> Excel</a>
                         <form method="post" action="{% url 'tickets:monitoreo_zona_alertas' z.zona.pk %}" style="display:inline">
                             {% csrf_token %}
                             <input type="hidden" name="volver" value="{{ request.get_full_path }}">
@@ -785,7 +784,6 @@ html[data-theme="dark"] .mon-actividad-item a { color:#ff7885; }
                     <option value="error">error</option>
                     <option value="pendiente">pendiente</option>
                 </select>
-                <a class="btn btn-excel btn-sm" href="{% url 'tickets:monitoreo_auditoria_exportar' %}" title="Descargar auditoría en Excel con filtros"><svg class="icon"><use href="#i-excel"/></svg> Excel</a>
             </div>
             {% now "Y-m-d" as hoy_ymd %}
             <div class="obs-tabla-wrap tabla-scroll-seis">

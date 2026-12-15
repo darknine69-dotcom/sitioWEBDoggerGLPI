@@ -66,7 +66,7 @@
   try { headerCollapsed = localStorage.getItem('dogger:layout:header-collapsed' + suffix) === '1'; } catch (_) {}
   function syncPageHeader(inverted) {
     if (!headerToggle || !headerRow) return;
-    var collapsed = inverted && headerCollapsed;
+    var collapsed = desktop.matches && headerCollapsed;
     headerRow.hidden = collapsed;
     headerToggle.setAttribute('aria-expanded', String(!collapsed));
     headerToggle.setAttribute('aria-label', collapsed ? 'Desplegar encabezado de página' : 'Plegar encabezado de página');

@@ -1,0 +1,16 @@
+Creating test database for alias 'default'...
+................................................E.....E..EE.E.......E...E..................................................No se pudo confirmar el resumen semanal del usuario 1
+Traceback (most recent call last):
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\notificaciones\resumen_semanal.py", line 50, in enviar_resumen
+    if send_mail("HelpDesk Dogger: resumen semanal", mensaje, settings.DEFAULT_FROM_EMAIL, [usuario.email], fail_silently=False) != 1:
+       ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1175, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1179, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: SMTP
+..EEEE...........E....EEEEE.E..EEEEEEEEEEEEEEEEEEEEEEEE........EEEEEEEEEEEE....EEEEE....EEEEEEEEEEEEEEEEEEEEEEEEEE.E.EEEEEEEE.EEEEEEEEEEEEEE..EEEEEEEEE

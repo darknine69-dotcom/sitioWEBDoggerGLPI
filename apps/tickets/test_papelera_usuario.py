@@ -17,11 +17,23 @@ from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from apps.tickets.models import Ticket
+from apps.tickets.models import DecisionAutoasignacion, Ticket
 
 
 @override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
 class PapeleraDelUsuario(TestCase):
+    def test_purgar_conserva_decision_de_autoasignacion(self):
+        ticket = self.ticket('HD-9998')
+        ticket.mandar_a_la_papelera(self.user)
+        decision = DecisionAutoasignacion.objects.create(ticket=ticket, motivo='prueba', prioridad='media')
+        self.client.force_login(self.user)
+        respuesta = self.client.post(reverse('tickets:purgar', args=[ticket.pk]))
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertFalse(Ticket.con_eliminados.filter(pk=ticket.pk).exists())
+        decision.refresh_from_db()
+        self.assertIsNone(decision.ticket_id)
+        self.assertEqual(decision.ticket_codigo, 'HD-9998')
+
     @classmethod
     def setUpTestData(cls):
         cls.user = get_user_model().objects.create_user(

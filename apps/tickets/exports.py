@@ -312,13 +312,13 @@ def generar_excel_tickets(tickets, titulo="Tickets Dogger Helpdesk"):
     return _responder_xlsx(wb, "dogger_tickets")
 
 
-def generar_excel_reportes(kpis, tecnicos, usuarios, tickets, filtros_txt="Sin filtros", seccion="completo"):
+def generar_excel_reportes(kpis, tecnicos, usuarios, tickets, filtros_txt="Sin filtros", seccion="completo", contenido=None, comparativo=None):
     """
     Reporte corporativo multi-hoja: Resumen de KPIs (con barras), desempeño
     por técnico (con comparativo), producción por usuario, hoja de Gráficas
     (tortas por estado y categoría + barras por mes) y el detalle filtrado.
     """
-    seccion = seccion if seccion in {"completo", "tecnicos", "usuarios"} else "completo"
+    seccion = seccion if seccion in {"completo", "tecnicos", "usuarios", "tickets", "categorias", "ans", "comparativo"} else "completo"
     incluir_tecnicos = seccion in {"completo", "tecnicos"}
     incluir_usuarios = seccion in {"completo", "usuarios"}
     wb = Workbook()
@@ -344,6 +344,19 @@ def generar_excel_reportes(kpis, tecnicos, usuarios, tickets, filtros_txt="Sin f
         row += 1
     ws.column_dimensions["A"].width = 34
     ws.column_dimensions["B"].width = 24
+    # Tarjetas de lectura rápida inspiradas en los informes corporativos.
+    tarjeta_colores = ("FFF1F2", "FFF7E8", "EFF6FF", "ECFDF3", "F1F5F9", "FEECEE")
+    for indice, (etiqueta, valor) in enumerate(kpis[:6]):
+        columna = 4 + indice * 2
+        ws.merge_cells(start_row=3, start_column=columna, end_row=3, end_column=columna + 1)
+        tarjeta = ws.cell(row=3, column=columna, value=f"{etiqueta}\n{valor}")
+        tarjeta.fill = PatternFill(start_color=tarjeta_colores[indice], end_color=tarjeta_colores[indice], fill_type="solid")
+        tarjeta.font = Font(name="Arial", size=11, bold=True, color=DOGGER_BLACK)
+        tarjeta.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        tarjeta.border = BORDE_CELDA
+        ws.column_dimensions[get_column_letter(columna)].width = 12
+        ws.column_dimensions[get_column_letter(columna + 1)].width = 12
+    ws.row_dimensions[3].height = 42
     ws.freeze_panes = "A4"
     _ajustar_impresion(ws)
     # Barras con los estados (se salta el total, que aplastaría la escala).
@@ -421,6 +434,29 @@ def generar_excel_reportes(kpis, tecnicos, usuarios, tickets, filtros_txt="Sin f
     r5 = _escribir_titulo(ws5, "Tickets incluidos en el reporte", len(COLUMNS))
     _escribir_tickets(ws5, tickets, None, headers_row=r5)
 
+    if contenido is not None and "categorias" in contenido:
+        ws_cat = wb.create_sheet("Por categoría")
+        r_cat = _escribir_titulo(ws_cat, f"Tickets por categoría · {filtros_txt}", 2)
+        categorias = Counter(t.categoria.nombre if t.categoria else "Sin categoría" for t in tickets)
+        _escribir_tabla(ws_cat, (("Categoría", 36), ("Tickets", 14)), categorias.most_common(), r_cat, None)
+    if contenido is not None and "ans" in contenido:
+        ws_ans = wb.create_sheet("Cumplimiento ANS")
+        r_ans = _escribir_titulo(ws_ans, f"Cumplimiento ANS · {filtros_txt}", 2)
+        ans_rows = [(nombre, valor) for nombre, valor in kpis if nombre in {"Vencidos (ANS)", "SLA cumplidos", "SLA incumplidos"}]
+        _escribir_tabla(ws_ans, (("Indicador", 30), ("Tickets", 14)), ans_rows, r_ans, None)
+    if comparativo is not None:
+        ws_comp = wb.create_sheet("Comparativo")
+        r_comp = _escribir_titulo(ws_comp, f"Período seleccionado y anterior de igual duración · {filtros_txt}", 3)
+        _escribir_tabla(ws_comp, (("Indicador", 25), ("Período anterior", 20), ("Período seleccionado", 22)), comparativo, r_comp, None)
+
+    if contenido is not None:
+        nombres = {"resumen": "Resumen", "tecnicos": "Por técnico", "usuarios": "Por usuario", "graficos": "Gráficas", "detalle": "Tickets filtrados", "categorias": "Por categoría", "ans": "Cumplimiento ANS", "comparativo": "Comparativo"}
+        if "graficos" not in contenido:
+            for hoja in wb:
+                hoja._charts.clear()
+        for clave, nombre in nombres.items():
+            if clave not in contenido and nombre in wb.sheetnames:
+                del wb[nombre]
     return _responder_xlsx(wb, "dogger_reporte")
 
 

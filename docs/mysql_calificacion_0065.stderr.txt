@@ -1,0 +1,20 @@
+Creating test database for alias 'default'...
+System check identified some issues:
+
+WARNINGS:
+tickets.ElementoMiLista: (models.W036) MySQL does not support unique constraints with conditions.
+	HINT: A constraint won't be created. Silence this warning if you don't care about it.
+tickets.ElementoMiLista: (models.W036) MySQL does not support unique constraints with conditions.
+	HINT: A constraint won't be created. Silence this warning if you don't care about it.
+tickets.ElementoMiLista: (models.W036) MySQL does not support unique constraints with conditions.
+	HINT: A constraint won't be created. Silence this warning if you don't care about it.
+tickets.Ticket: (models.W036) MySQL does not support unique constraints with conditions.
+	HINT: A constraint won't be created. Silence this warning if you don't care about it.
+
+System check identified 4 issues (0 silenced).
+.
+----------------------------------------------------------------------
+Ran 1 test in 1.833s
+
+OK
+Destroying test database for alias 'default'...

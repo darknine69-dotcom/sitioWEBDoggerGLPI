@@ -3,6 +3,7 @@
 MODULOS = (
     ("tickets", "Tickets"), ("reportar", "Reportar incidencia"),
     ("calendario", "Calendario"), ("reportes", "Reportes"),
+    ("backups", "Backups"),
     ("monitoreo", "Monitoreo"), ("categorias", "Categorías"),
     ("papelera", "Papelera"), ("accesos", "Accesos"),
     ("historial", "Historial"), ("mi_lista", "Mi lista"),
@@ -10,7 +11,7 @@ MODULOS = (
 )
 CLAVES = frozenset(clave for clave, _ in MODULOS)
 POR_ROL = {
-    "admin": {"tickets", "calendario", "reportes", "monitoreo", "categorias", "papelera", "accesos", "faq", "consultar"},
+    "admin": {"tickets", "calendario", "reportes", "backups", "monitoreo", "categorias", "papelera", "accesos", "faq", "consultar"},
     "tecnico": {"tickets", "calendario", "monitoreo", "categorias", "papelera", "historial", "faq", "consultar"},
     "usuario": {"reportar", "categorias", "papelera", "faq", "consultar"},
     "observador": {"monitoreo", "accesos", "categorias", "mi_lista", "faq", "consultar"},
@@ -29,6 +30,8 @@ def modulo_ruta(match):
     if match.namespace != "tickets":
         return None
     nombre = match.url_name or ""
+    if nombre in {"backups", "crear_backup", "configurar_backup", "accion_backup", "descargar_backup"}:
+        return "backups"
     if nombre in {"lista", "detalle", "staff_api_estado", "cambiar_estado", "ajustar_ans_ticket", "staff_reenviar_glpi"}:
         return "tickets"
     if nombre == "crear_ticket":

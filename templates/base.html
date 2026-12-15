@@ -247,11 +247,11 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                     {% if menu_total %}<span class="nav-count-sr">{{ menu_total }} por revisar</span>{% endif %}
                 </a>
                 <a href="{% url 'tickets:crear_ticket' %}" class="sidebar-link{% nav_active 'crear_ticket' %}"{% nav_current 'crear_ticket' %} data-title="Reportar incidencia" {% if 'reportar' in request.user.modulos_restringidos %}hidden{% endif %}>
-                    <svg class="sidebar-ico" aria-hidden="true"><use href="#i-plus"/></svg>
+                    <svg class="sidebar-ico" aria-hidden="true"><use href="#i-ticket"/></svg>
                     <span class="sidebar-label">Reportar incidencia</span>
                 </a>
                 <a href="{% url 'tickets:categorias_publico' %}" class="sidebar-link{% nav_active 'categorias_publico' %}"{% nav_current 'categorias_publico' %} data-title="Categoría" {% if 'categorias' in request.user.modulos_restringidos %}hidden{% endif %}>
-                    <svg class="sidebar-ico" aria-hidden="true"><use href="#i-folder-closed"/></svg>
+                    <svg class="sidebar-ico" aria-hidden="true"><use href="#i-folder-tree"/></svg>
                     <span class="sidebar-label">Categoría</span>
                 </a>
                 <a href="{% url 'tickets:mi_papelera' %}" class="sidebar-link{% nav_active 'mi_papelera' %}"{% nav_current 'mi_papelera' %} data-title="Papelera" {% if 'papelera' in request.user.modulos_restringidos %}hidden{% endif %}>
@@ -335,6 +335,9 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
             </div>
             <div class="sidebar-group">
                 <p class="sidebar-group-title">Administración</p>
+                <a href="{% url 'tickets:backups' %}" class="sidebar-link{% nav_active 'backups' %}"{% nav_current 'backups' %} data-title="Backups" {% if 'backups' in request.user.modulos_restringidos %}hidden{% endif %}>
+                    <svg class="sidebar-ico" aria-hidden="true"><use href="#i-folder"/></svg><span class="sidebar-label">Backups</span>
+                </a>
                 <a href="{% url 'tickets:usuarios' %}" class="sidebar-link{% nav_active 'usuarios' %}"{% nav_current 'usuarios' %} data-title="Accesos" {% if 'accesos' in request.user.modulos_restringidos %}hidden{% endif %}>
                     <svg class="sidebar-ico" aria-hidden="true"><use href="#i-shield-user"/></svg>
                     <span class="sidebar-label">Accesos</span>
@@ -446,6 +449,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
         {% comment %}Encabezado superior: va POR ENCIMA del título de la vista y
         sostiene el acceso del usuario y la campana.{% endcomment %}
         <div class="topbar-top">
+            <div class="nav-loading-bar" id="navLoadingBar" role="status" aria-label="Cargando sección" hidden><span></span></div>
             {% comment %}En móvil el menú se abre con la hamburguesa de la banda
             de color; en escritorio se pliega con la pestaña del borde.{% endcomment %}
             <button type="button" class="topbar-burger" id="sidebarBurger" aria-label="Abrir menú" aria-expanded="false">
@@ -530,13 +534,13 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                 <img class="logo-badge" src="{% static 'images/dogger-logo.png' %}" alt="Dogger logo" />
             </a>
         {% endif %}
-        <div class="{% if request.user.is_authenticated %}topbar-titles{% else %}brand-titles{% endif %}">
+        <div class="{% if request.user.is_authenticated %}topbar-titles{% else %}brand-titles{% endif %}{% if request.resolver_match.url_name == 'mi_panel' %} header-mi-panel{% endif %}">
             {% comment %}El símbolo del título explica la vista: al pasar el mouse
             por el título, o al llegar con Tab, muestra en una burbuja el texto
             que tenía debajo. Cada vista lo escribe en header_desc; si no lo
             escribe, dogger.js quita el símbolo.{% endcomment %}
             <div class="dogger-page-section">{{ encabezado.seccion }}</div>
-            <h1>{% block header_icon %}{% endblock %}{% block header_title %}Mesa de Ayuda TI{% endblock %}</h1>
+            <h1>{% block header_icon %}{% endblock %}<span class="header-title-text">{% block header_title %}Mesa de Ayuda TI{% endblock %}</span></h1>
             <p class="dogger-page-description">{% block header_desc %}{% endblock %}</p>
             {% include 'components/page_header.html' %}
         </div>
@@ -544,7 +548,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
         <div class="header-actions">
             {% if request.user.is_authenticated and request.resolver_match.url_name == 'panel_tecnico' or request.user.is_authenticated and request.resolver_match.url_name == 'mi_panel' or request.user.is_authenticated and request.resolver_match.url_name == 'obs_panel' or request.user.is_authenticated and request.resolver_match.url_name == 'ajustes' or request.user.is_authenticated and request.resolver_match.url_name == 'panel_programador' %}<div class="dogger-page-meta"><div class="dogger-header-clock" data-page-clock data-time-zone="{{ encabezado.zona }}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><div><time data-page-date>{% now 'l, j \d\e F \d\e Y' %}</time><small data-page-time>{% now 'h:i:s A' %}</small></div></div><div class="dogger-header-session"><strong>Sesión iniciada</strong>{% if encabezado.inicio_sesion %}<small><time datetime="{{ encabezado.inicio_sesion|date:'c' }}">{{ encabezado.inicio_sesion|date:'d/m/Y h:i A' }}</time></small>{% endif %}</div></div>{% endif %}
             {% if request.user.is_authenticated %}
-            {% if request.user.rol == 'usuario' %}
+            {% if request.user.rol == 'usuario' and request.resolver_match.url_name != 'categorias_publico' %}
             <a class="btn btn-excel btn-sm" href="{% url 'tickets:exportar_mis_tickets' %}"><svg class="icon"><use href="#i-excel"/></svg> Exportar mis tickets</a>
             {% endif %}
             {% else %}
@@ -891,16 +895,16 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
             <h3 id="ticketOkTitle">¡Solicitud enviada!</h3>
             <p class="confirm-msg">Tu ticket fue creado con éxito. Este es el resumen:</p>
             <dl class="ticket-ok-list">
-                <div class="ticket-ok-codigo"><dt>Código</dt><dd>#{{ ti.codigo }}</dd></div>
-                <div><dt>Título</dt><dd>{{ ti.titulo }}</dd></div>
-                <div><dt>Categoría</dt><dd>{{ ti.categoria }}</dd></div>
-                <div><dt>Prioridad</dt><dd><span class="meta-pill meta-prio meta-prio-{{ ti.prioridad }}"><svg class="icon icon-xs"><use href="#i-alert"/></svg> {{ ti.prioridad_label }}</span></dd></div>
-                <div><dt>Técnico asignado</dt><dd>
+                <div class="ticket-ok-codigo"><dt><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>Código</dt><dd><span id="ticket-ok-code">{{ ti.codigo }}</span><button type="button" class="ticket-ok-copy" id="ticket-ok-copy" aria-label="Copiar código" title="Copiar código"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></dd></div>
+                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Título</dt><dd>{{ ti.titulo }}</dd></div>
+                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Categoría</dt><dd>{{ ti.categoria }}</dd></div>
+                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Prioridad</dt><dd><span class="meta-pill meta-prio meta-prio-{{ ti.prioridad }} ticket-ok-prio-{{ ti.prioridad }}">{{ ti.prioridad_label }}</span></dd></div>
+                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Técnico asignado</dt><dd>
                     {% if ti.tecnico_nombre %}<span class="ticket-ok-tec"><span class="user-avatar">{{ ti.tecnico_iniciales }}</span>{{ ti.tecnico_nombre }}</span>
                     {% else %}<span class="ticket-ok-pendiente"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-clock"/></svg> Pendiente de asignación</span>{% endif %}
                 </dd></div>
             </dl>
-            <p class="ticket-ok-note">{% if ti.tecnico_nombre %}Tu solicitud ya tiene un técnico asignado.{% else %}Tu solicitud fue registrada y aún no tiene un técnico asignado.{% endif %}</p>
+            <p class="ticket-ok-note{% if not ti.tecnico_nombre %} ticket-ok-note-pending{% endif %}"><svg class="icon" aria-hidden="true"><use href="{% if ti.tecnico_nombre %}#i-check-circle{% else %}#i-clock{% endif %}"/></svg>{% if ti.tecnico_nombre %}Tu solicitud ya tiene un técnico asignado.{% else %}Tu solicitud está pendiente de asignación.{% endif %}</p>
             <button type="button" class="ticket-ok-done" id="ticket-ok-done" autofocus>Entendido</button>
         </div>
     </div>
@@ -926,6 +930,23 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
         }
         document.getElementById('ticket-ok-close').addEventListener('click', cerrar);
         document.getElementById('ticket-ok-done').addEventListener('click', cerrar);
+        document.getElementById('ticket-ok-copy').addEventListener('click', async function () {
+            var boton = this, codigo = document.getElementById('ticket-ok-code').textContent.trim();
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(codigo);
+                } else {
+                    var campo = document.createElement('textarea');
+                    campo.value = codigo; campo.setAttribute('readonly', '');
+                    campo.style.position = 'fixed'; campo.style.opacity = '0';
+                    document.body.appendChild(campo); campo.select();
+                    var copiado = document.execCommand('copy'); campo.remove();
+                    if (!copiado) throw new Error('Portapapeles no disponible');
+                    boton.focus();
+                }
+                boton.title = 'Código copiado'; boton.setAttribute('aria-label', 'Código copiado');
+            } catch (_) { boton.title = 'No se pudo copiar'; boton.setAttribute('aria-label', 'No se pudo copiar el código'); }
+        });
         ov.addEventListener('click', function (e) { if (e.target === ov) cerrar(); });
     })();
     </script>

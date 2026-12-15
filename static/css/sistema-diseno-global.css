@@ -222,6 +222,10 @@ body[data-role] #modal-usuario .modal-box {
 body[data-role] .modal-overlay.open {
     z-index: 20000;
 }
+/* Los desplegables del calendario se insertan en body y deben verse sobre su modal. */
+body[data-role] .prog-select-popup {
+    z-index: 20005;
+}
 /* Las confirmaciones anidadas deben quedar por encima del modal que las abrió. */
 body[data-role] :is(.confirm-overlay.open, .prog-confirm-overlay) {
     z-index: 20010;
@@ -403,6 +407,57 @@ body[data-role] :is(.table-card, .ticket-listing-card) > .pagination-bar {
 html[data-theme="dark"] body[data-role] :is(.table-card, .ticket-listing-card) > .pagination-bar {
     border-top-color: #334155;
 }
+
+.notif-popup-ticket { display:inline-block; margin:2px 1px; padding:2px 7px; border:1px solid #fca5a5; border-radius:6px; background:#fef2f2; color:#b91c1c; font-size:.8125rem; font-weight:500; }
+html[data-theme="dark"] .ax-fab .ax-busca { background:#172233; border:1px solid #71849e; box-shadow:0 14px 36px rgba(0,0,0,.65); }
+html[data-theme="dark"] .ax-fab .ax-busca-vacio { color:#c3cfde; }
+html[data-theme="dark"] .notif-popup.notif-popup-viva { background:#101626 !important; border:1px solid #3b4254 !important; box-shadow:0 18px 50px rgba(0,0,0,.5) !important; color:#f1f5f9 !important; }
+html[data-theme="dark"] .notif-popup-viva .notif-popup-icon { background:#742535 !important; color:#fecaca !important; box-shadow:0 0 22px rgba(239,68,68,.22); }
+html[data-theme="dark"] .notif-popup-viva .notif-popup-title { color:#f1f5f9 !important; }
+html[data-theme="dark"] .notif-popup-viva .notif-popup-kicker { display:inline-block; padding:3px 12px; border-radius:999px; background:#642637; color:#fecdd3 !important; }
+html[data-theme="dark"] .notif-popup-viva .notif-popup-text { text-align:left; background:#1c2232 !important; border:1px solid #3b4254 !important; color:#e2e8f0 !important; }
+html[data-theme="dark"] .notif-popup-viva .notif-popup-ticket { background:#542a35; border-color:#9f3946; color:#fecaca; }
+html[data-theme="dark"] .notif-popup-viva :is(.notif-popup-ok,.notif-popup-x) { background:#202737 !important; border:1px solid #4b5568 !important; color:#f1f5f9 !important; }
+html[data-theme="dark"] .notif-popup-viva :is(.notif-popup-actor,.notif-popup-foot) { color:#aab7cb !important; }
+
+/* Confirmación de solicitud: presentación aislada del resto de los diálogos. */
+.ticket-ok-overlay { backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); transition:opacity .2s ease; }
+.ticket-ok-overlay .ticket-ok-box { box-sizing:border-box; width:min(580px,calc(100vw - 32px)) !important; max-width:580px; max-height:90dvh; overflow-y:auto; padding:24px !important; border-radius:16px !important; background:var(--dogger-paper,#fff); color:var(--ink,#0f172a); text-align:center; transition:transform .2s ease,opacity .2s ease; }
+.ticket-ok-box .ticket-ok-icon { display:grid; place-items:center; width:64px; height:64px; margin:0 auto 12px; border:4px solid #d1fae5; border-radius:50%; background:linear-gradient(145deg,#dcfce7,#86efac); color:#15803d; }
+.ticket-ok-box .ticket-ok-icon .icon { width:34px; height:34px; }
+.ticket-ok-box h3 { margin:0 0 6px; font-size:24px !important; font-weight:600 !important; line-height:1.25; }
+.ticket-ok-box .confirm-msg { margin:0 0 18px; color:#64748b; font-size:14px; }
+.ticket-ok-box .ticket-ok-close { position:absolute; top:14px; right:14px; width:36px; height:36px; border:0; border-radius:8px; background:rgba(100,116,139,.1); color:inherit; cursor:pointer; }
+.ticket-ok-overlay .ticket-ok-box { width:min(500px,calc(100vw - 32px)) !important; max-width:500px; padding:20px !important; }
+.ticket-ok-box .ticket-ok-close { display:grid; place-items:center; font-size:24px !important; line-height:1; font-weight:500; color:#334155 !important; background:#e2e8f0 !important; }
+.ticket-ok-box .ticket-ok-close:hover { background:#cbd5e1 !important; }
+.ticket-ok-box .ticket-ok-icon { width:56px; height:56px; margin-bottom:8px; }
+.ticket-ok-box .confirm-msg { margin-bottom:12px; }
+html[data-theme="dark"] .ticket-ok-box .ticket-ok-close { background:#475569 !important; color:#f8fafc !important; }
+html[data-theme="dark"] .ticket-ok-box .ticket-ok-close:hover { background:#64748b !important; }
+.ticket-ok-box .ticket-ok-list { display:block; margin:0 0 14px; padding:6px 14px; border:1px solid #dbe4ef; border-radius:10px; background:rgba(148,163,184,.06); text-align:left; }
+.ticket-ok-box .ticket-ok-list > div { display:flex; align-items:center; gap:12px; min-height:44px; border-bottom:1px solid #e2e8f0; }
+.ticket-ok-box .ticket-ok-list > div:last-child { border-bottom:0; }
+.ticket-ok-box .ticket-ok-list dt { display:flex; align-items:center; gap:8px; flex:0 0 150px; min-width:0; color:#64748b; font-size:12px; font-weight:500; }
+.ticket-ok-box .ticket-ok-list dt .icon { width:17px; height:17px; flex:none; }
+.ticket-ok-box .ticket-ok-list dd { display:flex; align-items:center; gap:8px; flex:1; min-width:0; margin:0; font-size:13px; font-weight:500; overflow-wrap:anywhere; }
+.ticket-ok-box .ticket-ok-codigo dd > span { color:#b91c1c; padding:4px 8px; border-radius:6px; background:#fee2e2; }
+.ticket-ok-box .ticket-ok-copy { display:grid; place-items:center; width:32px; height:32px; margin-left:auto; border:1px solid #cbd5e1; border-radius:7px; background:transparent; color:inherit; cursor:pointer; }
+.ticket-ok-box .ticket-ok-copy .icon { width:16px; height:16px; }
+.ticket-ok-box .ticket-ok-note { display:flex; justify-content:center; align-items:center; gap:8px; padding:10px; margin:0 0 16px; border-radius:8px; background:#dcfce7; color:#166534; font-size:13px; }
+.ticket-ok-box .ticket-ok-note .icon { width:18px; height:18px; flex:none; }
+.ticket-ok-box .ticket-ok-note-pending { background:#fef3c7; color:#92400e; }
+.ticket-ok-box .ticket-ok-done { width:100%; min-height:44px; border:0; border-radius:8px; background:#dc2626; color:#fff; font-weight:600; cursor:pointer; }
+.ticket-ok-box .ticket-ok-prio-urgente { background:#fee2e2; color:#b91c1c; }.ticket-ok-box .ticket-ok-prio-alta { background:#ffedd5; color:#c2410c; }.ticket-ok-box .ticket-ok-prio-media { background:#fef3c7; color:#92400e; }.ticket-ok-box .ticket-ok-prio-baja { background:#dbeafe; color:#1d4ed8; }
+html[data-theme="dark"] .ticket-ok-overlay .ticket-ok-box { background:#1e293b !important; color:#f1f5f9 !important; }
+html[data-theme="dark"] .ticket-ok-box .confirm-msg, html[data-theme="dark"] .ticket-ok-box .ticket-ok-list dt { color:#cbd5e1 !important; }
+html[data-theme="dark"] .ticket-ok-box .ticket-ok-list { background:#253348; border-color:#475569; }
+html[data-theme="dark"] .ticket-ok-box .ticket-ok-list > div { border-color:#475569; }
+html[data-theme="dark"] .ticket-ok-box .ticket-ok-list dd { color:#f1f5f9; }
+html[data-theme="dark"] .ticket-ok-box .ticket-ok-note { background:#064e3b; color:#d1fae5; }
+html[data-theme="dark"] .ticket-ok-box .ticket-ok-note-pending { background:#78350f; color:#fef3c7; }
+@media(max-width:480px) { .ticket-ok-overlay .ticket-ok-box { padding:20px 16px !important; } .ticket-ok-box .ticket-ok-list dt { flex-basis:115px; } }
+@media(prefers-reduced-motion:reduce) { .ticket-ok-overlay,.ticket-ok-overlay .ticket-ok-box { transition:none; } }
 
 :focus-visible {
     outline: 2px solid #2563eb;

@@ -7,16 +7,7 @@
 {% block header_icon %}<span class="h1-ico"><svg class="icon"><use href="#i-chart"/></svg></span>{% endblock %}
 {% block header_title %}Reportes{% endblock %}
 {% block header_desc %}Comparativos por técnico, categoría y usuario.{% endblock %}
-{% block header_actions %}
-<details class="rpt-export-menu rpt-export-menu--header">
-    <summary><svg class="icon"><use href="#i-download"/></svg> Exportar informe <svg class="icon"><use href="#i-chevron-down"/></svg></summary>
-    <div class="rpt-export-options">
-        <a href="{% url 'tickets:exportar_reportes' %}?{{ querystring }}"><svg class="icon"><use href="#i-excel"/></svg><span>Reporte completo<small>Resumen, técnicos, usuarios y gráficas.</small></span></a>
-        <a href="{% url 'tickets:exportar_reportes' %}?{{ querystring }}{% if querystring %}&amp;{% endif %}seccion=tecnicos"><svg class="icon"><use href="#i-excel"/></svg><span>Reporte por técnico<small>Desempeño, asignación y resolución.</small></span></a>
-        <a href="{% url 'tickets:exportar_reportes' %}?{{ querystring }}{% if querystring %}&amp;{% endif %}seccion=usuarios"><svg class="icon"><use href="#i-excel"/></svg><span>Reporte por usuario<small>Solicitudes y actividad por usuario.</small></span></a>
-    </div>
-</details>
-{% endblock %}
+{% block header_actions %}{% endblock %}
 
 {% block extra_css %}
 {% load static asset %}
@@ -393,10 +384,148 @@ html[data-theme="dark"] :is(.rpt-section-head > span,.rpt-tech-head-icon,.rpt-us
 /* Indicadores de reportes: misma tarjeta analítica usada en todos los paneles. */
 .rpt-tech-kpis,.rpt-user-kpis{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;padding:20px 22px}.rpt-tech-kpi,.rpt-user-kpi{--rpt-kpi:#DD2030;--rpt-tint:#FFF2F4;--rpt-shadow:rgba(221,32,48,.17);position:relative;isolation:isolate;display:block;min-height:204px;padding:26px 28px;overflow:hidden;border:1px solid color-mix(in srgb,var(--rpt-kpi) 13%,#fff);border-radius:24px;background:linear-gradient(135deg,#fff,var(--rpt-tint));box-shadow:0 13px 28px var(--rpt-shadow);transition:transform .2s ease,box-shadow .2s ease}.rpt-tech-kpi:hover,.rpt-user-kpi:hover{transform:translateY(-4px);box-shadow:0 19px 36px var(--rpt-shadow)}.rpt-tech-kpi::before,.rpt-user-kpi::before{position:absolute;z-index:-1;right:27px;bottom:59px;left:27px;height:52px;border-bottom:3px solid color-mix(in srgb,var(--rpt-kpi) 70%,#fff);border-radius:48% 52% 10px 10px / 70% 64% 10px 10px;background:linear-gradient(174deg,transparent 38%,color-mix(in srgb,var(--rpt-kpi) 14%,transparent) 40%,color-mix(in srgb,var(--rpt-kpi) 5%,transparent));clip-path:polygon(0 68%,13% 62%,25% 28%,39% 48%,54% 18%,67% 43%,81% 30%,100% 3%,100% 100%,0 100%);content:""}.rpt-tech-kpi::after,.rpt-user-kpi::after{position:absolute;right:24px;bottom:18px;display:grid;width:38px;height:38px;place-items:center;border-radius:50%;background:#fff;box-shadow:0 5px 13px rgba(31,42,68,.12);color:var(--rpt-kpi);content:"›";font:700 32px/1 var(--font-body)}.rpt-tech-kpi .rpt-tech-kpi-icon,.rpt-user-kpi .rpt-user-kpi-icon{position:absolute;top:26px;left:28px;display:grid;width:68px;height:68px;place-items:center;border-radius:20px;background:var(--rpt-kpi)!important;box-shadow:0 11px 18px var(--rpt-shadow);color:#fff}.rpt-tech-kpi .icon,.rpt-user-kpi .icon{width:34px;height:34px}.rpt-tech-kpi>span:last-child,.rpt-user-kpi>span:last-child{display:block}.rpt-tech-kpi small,.rpt-user-kpi small{position:absolute;top:31px;left:116px;max-width:calc(100% - 138px);overflow:hidden;color:#223755;font:600 16px/1.2 var(--font-display);text-overflow:ellipsis;white-space:nowrap}.rpt-tech-kpi b,.rpt-user-kpi b{position:absolute;top:80px;left:116px;color:#0C1930;font:700 38px/1 var(--font-mono);letter-spacing:-.06em}.rpt-tech-kpi em,.rpt-user-kpi em{position:absolute;bottom:29px;left:28px;max-width:calc(100% - 90px);overflow:hidden;color:#263750;font:500 14px/1.2 var(--font-body);text-overflow:ellipsis;white-space:nowrap}.rpt-tech-kpi em::before,.rpt-user-kpi em::before{display:inline-block;width:11px;height:11px;margin-right:9px;border-radius:50%;background:var(--rpt-kpi);box-shadow:0 0 0 4px color-mix(in srgb,var(--rpt-kpi) 12%,transparent);content:""}.rpt-tech-kpi.is-blue,.rpt-user-kpi:nth-child(2){--rpt-kpi:#146FEA;--rpt-tint:#EFF7FF;--rpt-shadow:rgba(20,111,234,.17)}.rpt-tech-kpi.is-green,.rpt-user-kpi:nth-child(3){--rpt-kpi:#08A65B;--rpt-tint:#ECFBF4;--rpt-shadow:rgba(8,166,91,.17)}.rpt-tech-kpi.is-amber,.rpt-user-kpi:nth-child(4){--rpt-kpi:#F2A000;--rpt-tint:#FFF8E9;--rpt-shadow:rgba(242,160,0,.18)}.rpt-tech-kpi .rpt-positive{position:static;margin-left:7px;vertical-align:middle;color:#138B51;background:#E1F8EB;font:700 11px var(--font-body);letter-spacing:0}@media(max-width:760px){.rpt-tech-kpis,.rpt-user-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px}.rpt-tech-kpi,.rpt-user-kpi{min-height:178px;padding:20px;border-radius:20px}.rpt-tech-kpi .rpt-tech-kpi-icon,.rpt-user-kpi .rpt-user-kpi-icon{top:20px;left:20px;width:54px;height:54px;border-radius:16px}.rpt-tech-kpi .icon,.rpt-user-kpi .icon{width:28px;height:28px}.rpt-tech-kpi small,.rpt-user-kpi small{top:24px;left:86px;font-size:13px}.rpt-tech-kpi b,.rpt-user-kpi b{top:66px;left:86px;font-size:29px}.rpt-tech-kpi em,.rpt-user-kpi em{bottom:24px;left:20px;font-size:11px}.rpt-tech-kpi::before,.rpt-user-kpi::before{right:20px;bottom:51px;left:20px;height:42px}.rpt-tech-kpi::after,.rpt-user-kpi::after{right:15px;bottom:15px;width:32px;height:32px;font-size:26px}}@media(max-width:500px){.rpt-tech-kpis,.rpt-user-kpis{grid-template-columns:1fr}}
 .rpt-tech-kpi,.rpt-user-kpi{box-sizing:border-box;height:204px;min-height:204px}@media(max-width:760px){.rpt-tech-kpi,.rpt-user-kpi{height:178px;min-height:178px}}
+/* Selector de análisis: conserva el formulario y los filtros existentes. */
+#rptFiltros.rpt-filter-panel { grid-template-columns:repeat(4,minmax(0,1fr)) minmax(210px,1.4fr) auto; gap:14px; padding:22px; border:1px solid #dce5ef; border-radius:16px; background:#fff; box-shadow:0 6px 22px rgba(25,45,75,.06); }
+#rptFiltros .rpt-filter-heading { grid-column:1/-1; display:flex; align-items:center; gap:12px; padding-bottom:15px; border-bottom:1px solid #e9eef5; }
+#rptFiltros .rpt-filter-heading-icon { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:12px; background:#eff5ff; color:var(--sb-accent,#2563eb); }
+#rptFiltros .rpt-filter-heading-icon .icon { width:20px; height:20px; }
+#rptFiltros .rpt-filter-heading h2 { margin:0; font-size:16px; line-height:1.3; color:#16243b; }
+#rptFiltros .rpt-filter-heading p { margin:3px 0 0; font-size:12px; color:#64748b; }
+#rptFiltros .rpt-filter-clear { margin-left:auto; color:var(--sb-accent,#2563eb); font-size:12px; font-weight:600; white-space:nowrap; text-decoration:none; }
+#rptFiltros .rpt-filter-period-label { grid-column:1/-1; margin-bottom:-8px; color:#475569; font-size:12px; font-weight:700; }
+#rptFiltros .rpt-periodos { gap:8px; }
+#rptFiltros .rpt-periodos button { min-height:34px; padding:0 13px; border:1px solid #dae3ef; border-radius:8px; background:#f7f9fc; color:#42566f; font-size:12px; transition:background .18s,border-color .18s,color .18s; }
+#rptFiltros .rpt-periodos button:hover,#rptFiltros .rpt-periodos button:focus-visible { border-color:var(--sb-accent,#2563eb); background:#eef5ff; color:var(--sb-accent,#2563eb); }
+#rptFiltros .rpt-fld { gap:7px; }
+#rptFiltros .rpt-fld > label { font-size:12px; font-weight:650; text-transform:none; letter-spacing:0; color:#475569; }
+#rptFiltros .rpt-fld select,#rptFiltros .rpt-fld input[type="date"],#rptFiltros .rpt-persona-input input[type="text"] { min-height:44px; border:1px solid #d8e2ee; border-radius:9px; background:#fff; color:#17243a; font-size:13px; }
+#rptFiltros .rpt-actions { align-self:end; }
+#rptFiltros .rpt-apply { min-height:44px; }
+html[data-theme="dark"] #rptFiltros.rpt-filter-panel { background:#191e27; border-color:#354356; box-shadow:none; }
+html[data-theme="dark"] #rptFiltros .rpt-filter-heading { border-color:#354356; }
+html[data-theme="dark"] #rptFiltros .rpt-filter-heading h2 { color:#eef2f8; }
+html[data-theme="dark"] #rptFiltros :is(.rpt-filter-heading p,.rpt-filter-period-label,.rpt-fld > label) { color:#b6c4d5; }
+html[data-theme="dark"] #rptFiltros .rpt-filter-heading-icon { background:#29384c; }
+html[data-theme="dark"] #rptFiltros .rpt-periodos button,html[data-theme="dark"] #rptFiltros .rpt-fld select,html[data-theme="dark"] #rptFiltros .rpt-fld input[type="date"],html[data-theme="dark"] #rptFiltros .rpt-persona-input input[type="text"] { background:#202b3b; border-color:#46566d; color:#e6edf7; color-scheme:dark; }
+@media(max-width:1120px) { #rptFiltros.rpt-filter-panel { grid-template-columns:repeat(3,minmax(0,1fr)); } #rptFiltros .rpt-persona { grid-column:span 2; } }
+@media(max-width:680px) { #rptFiltros.rpt-filter-panel { grid-template-columns:repeat(2,minmax(0,1fr)); padding:16px; } #rptFiltros .rpt-filter-heading { flex-wrap:wrap; } #rptFiltros .rpt-persona,#rptFiltros .rpt-actions { grid-column:1/-1; } }
+@media(max-width:420px) { #rptFiltros.rpt-filter-panel { grid-template-columns:1fr; } #rptFiltros .rpt-persona,#rptFiltros .rpt-actions { grid-column:auto; } #rptFiltros .rpt-filter-clear { margin-left:54px; } }
 </style>
 {% endblock %}
 
 {% block content %}
+<dialog id="rptConfigModal" class="rpt-config-modal" aria-labelledby="rptConfigTitle">
+    <form method="get" action="{% url 'tickets:exportar_reportes' %}" id="rptConfigForm">
+        <header class="rpt-config-head"><span class="rpt-config-heading-icon"><svg class="icon"><use href="#i-file"/></svg></span><div><h2 id="rptConfigTitle">Reportes del sistema</h2><p>Genera y descarga reportes detallados de la Mesa de Ayuda TI.</p></div><button type="button" class="rpt-config-close" data-rpt-close aria-label="Cerrar">&times;</button></header>
+        <div class="rpt-config-layout"><fieldset class="rpt-config-types"><legend>Tipo de reporte</legend><p>Selecciona el reporte que deseas generar.</p>
+            <label><input type="radio" name="seccion" value="completo" checked><span class="rpt-type-icon"><svg class="icon"><use href="#i-layers"/></svg></span><span><b>Reporte general</b><small>Resumen y análisis del sistema.</small></span></label>
+            <label><input type="radio" name="seccion" value="tickets"><span class="rpt-type-icon"><svg class="icon"><use href="#i-ticket"/></svg></span><span><b>Tickets del sistema</b><small>Listado y estado de los tickets.</small></span></label>
+            <label><input type="radio" name="seccion" value="tecnicos"><span class="rpt-type-icon"><svg class="icon"><use href="#i-wrench"/></svg></span><span><b>Desempeño por técnico</b><small>Cantidad, tiempos y resolución.</small></span></label>
+            <label><input type="radio" name="seccion" value="categorias"><span class="rpt-type-icon"><svg class="icon"><use href="#i-layers"/></svg></span><span><b>Tickets por categoría</b><small>Distribución de solicitudes por categoría.</small></span></label>
+            <label><input type="radio" name="seccion" value="ans"><span class="rpt-type-icon"><svg class="icon"><use href="#i-clock"/></svg></span><span><b>Cumplimiento ANS</b><small>Vencimientos y cumplimiento.</small></span></label>
+            <label><input type="radio" name="seccion" value="comparativo"><span class="rpt-type-icon"><svg class="icon"><use href="#i-chart"/></svg></span><span><b>Comparativo de períodos</b><small>Compara con el período anterior equivalente.</small></span></label>
+            <label><input type="radio" name="seccion" value="auditoria"><span class="rpt-type-icon"><svg class="icon"><use href="#i-clock"/></svg></span><span><b>Auditoría de monitoreo</b><small>Últimos 2.000 registros del sistema.</small></span></label>
+            <label><input type="radio" name="seccion" value="usuarios"><span class="rpt-type-icon"><svg class="icon"><use href="#i-users"/></svg></span><span><b>Solicitantes y puntos</b><small>Solicitudes y estado por usuario.</small></span></label>
+        </fieldset>
+        <div class="rpt-config-body">
+            <div class="rpt-config-subhead"><span><svg class="icon"><use href="#i-settings"/></svg></span><div><strong>Configuración del reporte</strong><p>Define los filtros y el contenido del informe.</p></div></div>
+            <p id="rptAuditInfo" hidden>La auditoría incluye los últimos 2.000 registros de monitoreo; no aplica los filtros ni la selección de contenido de tickets.</p>
+            <div class="rpt-config-grid">
+                <label>Fecha inicial<input type="date" name="desde" value="{{ f.desde|date:'Y-m-d'|default:'' }}"></label>
+                <label>Fecha final<input type="date" name="hasta" value="{{ f.hasta|date:'Y-m-d'|default:'' }}"></label>
+                <label>Categoría<select name="categoria"><option value="">Todas las categorías</option>{% for cat in filtros_categorias %}<option value="{{ cat.id }}" {% if f.categoria == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.nombre }}</option>{% endfor %}</select></label>
+                <label>Prioridad<select name="prioridad"><option value="">Todas las prioridades</option>{% for val, label in prioridad_choices %}<option value="{{ val }}" {% if f.prioridad == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+                <label>Técnico<select name="tecnico"><option value="">Todos los técnicos</option>{% for tec in filtros_tecnicos %}<option value="{{ tec.pk }}" {% if f.tecnico == tec.pk|stringformat:'s' %}selected{% endif %}>{{ tec.nombre }}</option>{% endfor %}</select></label>
+                <label>Estado del ticket<select name="estado"><option value="">Todos los estados</option>{% for val, label in estado_choices %}<option value="{{ val }}" {% if f.estado == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            </div>
+            <input type="hidden" name="usuario" value="{{ f.usuario }}">
+            <input type="hidden" name="configurar" value="1">
+            <input type="checkbox" name="contenido" value="comparativo" checked hidden disabled data-rpt-comparativo>
+            <fieldset class="rpt-config-content"><legend>Contenido que deseas incluir</legend><div class="rpt-config-options"><label><input type="checkbox" name="contenido" value="resumen" checked> Indicadores y resumen</label><label><input type="checkbox" name="contenido" value="graficos" checked> Gráficas</label><label><input type="checkbox" name="contenido" value="detalle" checked> Detalle de tickets</label><label data-rpt-module-option="tecnicos"><input type="checkbox" name="contenido" value="tecnicos" checked> Desempeño por técnico</label><label data-rpt-module-option="usuarios"><input type="checkbox" name="contenido" value="usuarios" checked> Solicitudes por usuario</label><label data-rpt-module-option="categorias"><input type="checkbox" name="contenido" value="categorias" checked> Tickets por categoría</label><label data-rpt-module-option="ans"><input type="checkbox" name="contenido" value="ans" checked> Cumplimiento ANS</label></div><p id="rptConfigError" role="alert" hidden>Selecciona al menos un contenido para generar el reporte.</p></fieldset>
+            <fieldset class="rpt-config-content"><legend>Formato de descarga</legend><div class="rpt-config-options"><label><input type="radio" name="formato" value="excel" checked><svg class="icon"><use href="#i-excel"/></svg> Excel</label><label data-rpt-pdf><input type="radio" name="formato" value="pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#d32f2f" d="M5 2h9l5 5v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path fill="#ffbaba" d="M14 2v5h5z"/><path fill="#fff" d="M5.2 11h2.1c1.2 0 1.9.6 1.9 1.7s-.7 1.8-1.9 1.8h-.7V17H5.2Zm1.4 1.1v1.3h.6c.4 0 .7-.2.7-.7s-.3-.6-.7-.6ZM10 11h1.9c1.7 0 2.6 1.1 2.6 3s-.9 3-2.6 3H10Zm1.4 1.2v3.6h.5c.8 0 1.2-.6 1.2-1.8s-.4-1.8-1.2-1.8ZM15.3 11h3.5v1.2h-2.1v1.3h1.9v1.2h-1.9V17h-1.4Z"/></svg> PDF</label></div></fieldset>
+        </div></div>
+        <footer class="rpt-config-actions"><button type="button" class="rpt-config-cancel" data-rpt-close>Cancelar</button><button type="submit" class="rpt-config-submit"><svg class="icon"><use href="#i-download"/></svg> Generar reporte</button></footer>
+    </form>
+</dialog>
+<style>
+.rpt-config-modal { box-sizing:border-box; width:min(720px,calc(100% - 32px)); max-height:90dvh; padding:0; border:1px solid #dce4ee; border-radius:16px; background:#fff; color:#16243b; box-shadow:0 24px 70px #0f172a55; }
+.rpt-config-modal::backdrop { background:#0f172a99; backdrop-filter:blur(4px); }
+.rpt-config-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:22px 24px; background:#f4f7fb; }
+.rpt-config-head small { color:#64809e; font-weight:700; font-size:11px; letter-spacing:.05em; }.rpt-config-head h2 { margin:4px 0 0; font-size:21px; }.rpt-config-close { border:0; background:transparent; color:inherit; font-size:28px; cursor:pointer; }
+.rpt-config-body { display:grid; gap:20px; padding:24px; }.rpt-config-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }.rpt-config-grid label { display:grid; gap:7px; font-size:13px; font-weight:600; }.rpt-config-grid :is(input,select) { box-sizing:border-box; width:100%; min-height:44px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:9px; background:#fff; color:#17243a; font:inherit; }
+.rpt-config-modal [hidden] { display:none !important; }
+.rpt-config-module { display:grid; gap:7px; font-size:13px; font-weight:600; }.rpt-config-module select { min-height:44px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:9px; background:#fff; color:#17243a; font:inherit; }.rpt-config-content { border:0; padding:0; margin:0; min-width:0; }.rpt-config-content legend { margin-bottom:10px; font-size:14px; font-weight:700; }.rpt-config-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }.rpt-config-options label { display:flex; align-items:center; gap:9px; padding:10px; border:1px solid #dce4ef; border-radius:9px; font-size:13px; }.rpt-config-options label[hidden] { display:none; }.rpt-config-options input { accent-color:var(--sb-accent,#2563eb); } #rptConfigError { color:#c52232; }
+.rpt-config-content strong,.rpt-config-format strong { font-size:14px; }.rpt-config-content p,.rpt-config-format p { margin:5px 0 0; font-size:13px; line-height:1.5; color:#64748b; }.rpt-config-format { display:flex; align-items:center; gap:12px; padding:14px; border:1px solid #bce5ca; border-radius:10px; background:#effaf3; color:#16834a; }.rpt-config-format .icon,.rpt-config-submit .icon { width:20px; height:20px; }
+.rpt-config-actions { display:flex; justify-content:flex-end; gap:10px; padding:0 24px 24px; }.rpt-config-actions button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 16px; border-radius:9px; font-weight:600; cursor:pointer; }.rpt-config-cancel { background:transparent; border:1px solid #cbd5e1; color:inherit; }.rpt-config-submit { background:#16834a; border:1px solid #16834a; color:white; }
+.rpt-config-modal { width:min(1060px,calc(100% - 32px)); }
+.rpt-config-head { align-items:center; background:linear-gradient(115deg,#fff 52%,#ffe6e8); border-bottom:1px solid #e5e9ef; }
+.rpt-config-head h2 { font-size:24px; margin:0; }.rpt-config-head p { margin:4px 0 0; color:#58687d; font-size:13px; }.rpt-config-close { margin-left:auto; }
+.rpt-config-heading-icon,.rpt-config-subhead > span { display:grid; place-items:center; flex:none; width:48px; height:48px; border-radius:12px; color:#cf1424; background:#ffe4e6; }.rpt-config-heading-icon .icon { width:24px; height:24px; }
+.rpt-config-layout { display:grid; grid-template-columns:36% minmax(0,1fr); }.rpt-config-types { margin:0; padding:22px; border:0; border-right:1px solid #e6ebf2; min-width:0; }.rpt-config-types legend { float:left; width:100%; font-size:16px; font-weight:700; }.rpt-config-types > p { clear:both; margin:5px 0 14px; color:#64748b; font-size:12px; }.rpt-config-types label { position:relative; display:flex; align-items:center; gap:10px; margin:0 0 9px; padding:10px; border:1px solid #dfe5ed; border-radius:10px; cursor:pointer; }.rpt-config-types input { position:absolute; opacity:0; }.rpt-config-types label:has(input:checked) { border-color:#dc2634; background:#fff0f1; }.rpt-config-types label:has(input:focus-visible) { outline:2px solid #2563eb; outline-offset:2px; }.rpt-config-types b,.rpt-config-types small { display:block; }.rpt-config-types b { font-size:13px; }.rpt-config-types small { margin-top:3px; font-size:11px; color:#64748b; }.rpt-type-icon { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:10px; background:#f0f3f7; color:#31445e; }.rpt-type-icon .icon { width:20px; height:20px; }.rpt-config-subhead { display:flex; align-items:center; gap:10px; }.rpt-config-subhead > span { width:42px; height:42px; }.rpt-config-subhead .icon { width:20px; }.rpt-config-subhead p { margin:3px 0 0; color:#64748b; font-size:12px; }
+.rpt-config-submit { background:var(--sb-accent,#c91529); border-color:var(--sb-accent,#c91529); }
+.rpt-advanced-open { display:inline-flex; align-items:center; justify-content:center; gap:7px; margin-left:auto; padding:10px 14px; border:1px solid var(--sb-accent,#2563eb); border-radius:9px; background:var(--sb-accent,#2563eb); color:#fff; font-weight:600; cursor:pointer; }.rpt-advanced-open .icon { width:17px; height:17px; } #rptFiltros .rpt-filter-clear { margin-left:0; }
+html[data-theme="dark"] .rpt-config-head { background:linear-gradient(115deg,#222b3a,#38222b); } html[data-theme="dark"] .rpt-config-head p,html[data-theme="dark"] .rpt-config-subhead p,html[data-theme="dark"] .rpt-config-types small,html[data-theme="dark"] .rpt-config-types > p { color:#b6c4d5; } html[data-theme="dark"] .rpt-config-types { border-color:#354356; } html[data-theme="dark"] .rpt-config-types label { border-color:#46566d; } html[data-theme="dark"] .rpt-config-types label:has(input:checked) { background:#46262f; border-color:#e44c5a; } html[data-theme="dark"] .rpt-type-icon { background:#29384c; color:#e6edf7; }
+@media(max-width:700px) { .rpt-config-layout { grid-template-columns:1fr; } .rpt-config-types { border-right:0; border-bottom:1px solid #e6ebf2; padding:18px; } .rpt-advanced-open { margin-left:0; } }
+html[data-theme="dark"] .rpt-config-modal { background:#191e27; color:#eef2f8; border-color:#354356; } html[data-theme="dark"] .rpt-config-head { background:#222b3a; } html[data-theme="dark"] .rpt-config-grid :is(input,select) { background:#202b3b; color:#eef2f8; border-color:#46566d; } html[data-theme="dark"] .rpt-config-format { background:#143b2b; border-color:#286247; color:#a7f3c4; } html[data-theme="dark"] .rpt-config-content p,html[data-theme="dark"] .rpt-config-format p { color:#b6c4d5; }
+html[data-theme="dark"] .rpt-config-module select { background:#202b3b; color:#eef2f8; border-color:#46566d; } html[data-theme="dark"] .rpt-config-options label { border-color:#46566d; }
+.rpt-config-modal { width:min(970px,calc(100% - 32px)); max-height:90dvh; overflow:hidden; border-radius:18px !important; }
+.rpt-config-modal > form { display:flex; flex-direction:column; max-height:90dvh; min-height:0; }
+.rpt-config-modal .rpt-config-head { flex:none; padding:14px 18px; }
+.rpt-config-modal .rpt-config-head h2 { font-size:21px; }
+.rpt-config-modal .rpt-config-heading-icon { width:42px; height:42px; }
+.rpt-config-modal .rpt-config-close { display:grid; place-items:center; width:36px; height:36px; border-radius:9px; background:rgba(100,116,139,.10); font-size:24px; }
+.rpt-config-modal .rpt-config-layout { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.rpt-config-modal .rpt-config-types { padding:16px; }
+.rpt-config-modal .rpt-config-types > p { margin:3px 0 10px; }
+.rpt-config-modal .rpt-config-types label { gap:8px; margin-bottom:6px; padding:7px 9px; }
+.rpt-config-modal .rpt-type-icon { width:34px; height:34px; }
+.rpt-config-modal .rpt-config-body { align-content:start; gap:12px; padding:16px 18px; }
+.rpt-config-modal .rpt-config-subhead > span { width:36px; height:36px; }
+.rpt-config-modal .rpt-config-grid { gap:10px 12px; }
+.rpt-config-modal .rpt-config-grid label { gap:4px; }
+.rpt-config-modal .rpt-config-grid :is(input,select) { min-height:38px; height:38px; padding:6px 10px; }
+.rpt-config-modal .rpt-config-content legend { margin-bottom:7px; }
+.rpt-config-modal .rpt-config-options { gap:6px; }
+.rpt-config-modal .rpt-config-options label { min-height:36px; box-sizing:border-box; padding:6px 9px; }
+.rpt-config-modal .rpt-config-format { padding:9px 11px; }
+.rpt-config-modal .rpt-config-actions { flex:none; padding:12px 18px; border-top:1px solid #e6ebf2; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-actions { border-color:#354356; }
+/* Superficies y controles del configurador en tema oscuro. */
+html[data-theme="dark"] .rpt-config-modal { background:#171d27 !important; border:1px solid #344256 !important; color:#eef3fa; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-head { background:#202a39 !important; border-bottom:1px solid #344256 !important; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-layout { background:#171d27; scrollbar-color:#596a80 #202a39; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-types { border-color:#303d50; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-types label, html[data-theme="dark"] .rpt-config-modal .rpt-config-options label { background:#1c2531; border:1px solid #344357; color:#e8eef7; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-types label:hover, html[data-theme="dark"] .rpt-config-modal .rpt-config-options label:hover { background:#263344; border-color:#64758b; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-types label:has(input:checked) { background:#432630; border-color:#e35a68; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-grid :is(input,select) { background-color:#222d3c !important; color:#edf3fb !important; border:1px solid #46566c !important; border-radius:9px; color-scheme:dark; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-grid select { appearance:none; padding-right:32px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b9c8dc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-grid select option { background:#222d3c; color:#edf3fb; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-grid :is(input,select):focus-visible { outline:2px solid var(--sb-accent,#5e9cff); outline-offset:2px; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-close { background:#2c394a; color:#e7edf6; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-close:hover { background:#405169; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-actions { background:#1b2430; border-color:#344256; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-cancel { background:#253141; border:1px solid #53667d; color:#edf3fb; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-cancel:hover { background:#334459; }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-submit { color:#fff; background:var(--sb-accent,#2563eb); border-color:var(--sb-accent,#2563eb); }
+html[data-theme="dark"] .rpt-config-modal .rpt-config-submit:hover { filter:brightness(1.12); }
+.rpt-config-modal :is(.rpt-config-heading-icon,.rpt-config-subhead > span,.rpt-type-icon) { background:#e7edf4; color:#52647b; }
+html[data-theme="dark"] .rpt-config-modal :is(.rpt-config-heading-icon,.rpt-config-subhead > span,.rpt-type-icon) { background:#405168 !important; color:#cbd5e1 !important; }
+@media(max-width:560px) { .rpt-config-grid,.rpt-config-options { grid-template-columns:1fr; }.rpt-config-head,.rpt-config-body { padding:18px; }.rpt-config-actions { padding:0 18px 18px; } }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modal = document.getElementById('rptConfigModal'), openers = document.querySelectorAll('[data-rpt-configurar]');
+    if (!modal || !openers.length || !modal.showModal) return;
+    openers.forEach(function (opener) { opener.addEventListener('click', function (event) { event.preventDefault(); var menu = opener.closest('details'); if (menu) menu.open = false; modal.showModal(); }); });
+    modal.querySelectorAll('[data-rpt-close]').forEach(function (button) { button.addEventListener('click', function () { modal.close(); }); });
+    var form = modal.querySelector('form');
+    function actualizarModulo() { var module = form.elements.seccion.value, audit = module === 'auditoria'; form.action = audit ? "{% url 'tickets:monitoreo_auditoria_exportar' %}" : "{% url 'tickets:exportar_reportes' %}"; document.getElementById('rptAuditInfo').hidden = !audit; form.querySelector('.rpt-config-grid').hidden = audit; form.querySelector('.rpt-config-content').hidden = audit; form.querySelectorAll('[data-rpt-module-option]').forEach(function (label) { var allowed = module === 'completo' || module === label.dataset.rptModuleOption; label.hidden = !allowed; label.querySelector('input').disabled = !allowed; }); form.querySelector('[data-rpt-comparativo]').disabled = module !== 'comparativo'; form.elements.desde.required = module === 'comparativo'; form.elements.hasta.required = module === 'comparativo'; }
+    form.querySelectorAll('input[name="seccion"]').forEach(function (radio) { radio.addEventListener('change', actualizarModulo); }); actualizarModulo();
+    [form.elements.desde, form.elements.hasta].forEach(function (field) { field.addEventListener('input', function () { form.elements.hasta.setCustomValidity(''); }); });
+    form.addEventListener('submit', function (event) { var desde = this.elements.desde, hasta = this.elements.hasta, audit = this.elements.seccion.value === 'auditoria'; hasta.setCustomValidity(!audit && desde.value && hasta.value && desde.value > hasta.value ? 'La fecha final debe ser posterior a la inicial.' : ''); var selected = audit || this.querySelector('input[name="contenido"]:checked:not(:disabled)'); document.getElementById('rptConfigError').hidden = !!selected; if (!selected || !this.reportValidity()) event.preventDefault(); });
+});
+</script>
 <main class="page page-corporate">
     <section class="rpt-kpis" aria-label="Indicadores del reporte">
         <h2 class="rpt-section-head"><span><svg class="icon"><use href="#i-chart"/></svg></span>Resumen ejecutivo</h2>
@@ -495,6 +624,8 @@ html[data-theme="dark"] :is(.rpt-section-head > span,.rpt-tech-head-icon,.rpt-us
     </section>
 
     <form class="rpt-filter-panel rpt-filterbar" method="get" id="rptFiltros" aria-label="Filtros del reporte">
+        <div class="rpt-filter-heading"><span class="rpt-filter-heading-icon"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg></span><div><h2>Filtros del reporte</h2><p>Personaliza el análisis por período, categoría y responsable.</p></div><button type="button" class="rpt-advanced-open" data-rpt-configurar><svg class="icon"><use href="#i-settings"/></svg> Configurar reporte avanzado</button><a href="{% url 'tickets:reportes' %}" class="rpt-filter-clear">Limpiar filtros</a></div>
+        <div class="rpt-filter-period-label">Período de consulta</div>
         <div class="rpt-periodos" aria-label="Rangos rápidos">
             <button type="button" data-rpt-period="month">Este mes</button>
             <button type="button" data-rpt-period="30d">Últimos 30 días</button>
@@ -503,11 +634,11 @@ html[data-theme="dark"] :is(.rpt-section-head > span,.rpt-tech-head-icon,.rpt-us
             <button type="button" data-rpt-period="clear">Todo el tiempo</button>
         </div>
         <div class="rpt-fld">
-            <label for="fDesde">Desde</label>
+            <label for="fDesde">Fecha inicial</label>
             <input type="date" id="fDesde" name="desde" value="{{ f.desde|date:'Y-m-d'|default:'' }}">
         </div>
         <div class="rpt-fld">
-            <label for="fHasta">Hasta</label>
+            <label for="fHasta">Fecha final</label>
             <input type="date" id="fHasta" name="hasta" value="{{ f.hasta|date:'Y-m-d'|default:'' }}">
         </div>
         <div class="rpt-fld">
@@ -534,7 +665,7 @@ html[data-theme="dark"] :is(.rpt-section-head > span,.rpt-tech-head-icon,.rpt-us
             </select>
         </div>
         <div class="rpt-fld rpt-persona">
-            <label for="fPersona">Técnico / Usuario</label>
+            <label for="fPersona">Técnico o solicitante</label>
             <div class="rpt-persona-input">
                 <input type="text" id="fPersona" placeholder="Buscar por nombre…" autocomplete="off">
                 <input type="hidden" name="tecnico" id="fTecnico" value="{{ f.tecnico }}">

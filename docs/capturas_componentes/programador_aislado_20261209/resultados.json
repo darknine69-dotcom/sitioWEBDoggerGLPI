@@ -1,0 +1,158 @@
+[
+  {
+    "width": 1920,
+    "theme": "light",
+    "image_size": [
+      1920,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-1920-light.png"
+  },
+  {
+    "width": 1920,
+    "theme": "dark",
+    "image_size": [
+      1920,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-1920-dark.png"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "image_size": [
+      1440,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-1440-light.png"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "image_size": [
+      1440,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-1440-dark.png"
+  },
+  {
+    "width": 1366,
+    "theme": "light",
+    "image_size": [
+      1366,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-1366-light.png"
+  },
+  {
+    "width": 1366,
+    "theme": "dark",
+    "image_size": [
+      1366,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-1366-dark.png"
+  },
+  {
+    "width": 1024,
+    "theme": "light",
+    "image_size": [
+      1024,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-1024-light.png"
+  },
+  {
+    "width": 1024,
+    "theme": "dark",
+    "image_size": [
+      1024,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-1024-dark.png"
+  },
+  {
+    "width": 768,
+    "theme": "light",
+    "image_size": [
+      768,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-768-light.png"
+  },
+  {
+    "width": 768,
+    "theme": "dark",
+    "image_size": [
+      768,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-768-dark.png"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "image_size": [
+      390,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-390-light.png"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "image_size": [
+      390,
+      900
+    ],
+    "dialog_inside": true,
+    "conserved": true,
+    "closed": true,
+    "errors": [],
+    "file": "confirmacion-390-dark.png"
+  }
+]

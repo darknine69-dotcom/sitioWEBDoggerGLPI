@@ -1730,7 +1730,7 @@
             '<span class="notif-popup-kicker">Notificación</span>' +
             '<h3 class="notif-popup-title" id="notifPopVivaTitulo">' + esc(n.titulo) + '</h3>' +
             '</span>' +
-            '<p class="notif-popup-text">' + esc(n.mensaje) + '</p>' +
+            '<p class="notif-popup-text">' + esc(n.mensaje).replace(/\b(?:HD-\d+|DG-[A-Z0-9]+-\d+)\b/gi, '<span class="notif-popup-ticket">$&</span>') + '</p>' +
             (n.actor ? '<p class="notif-popup-actor">por ' + esc(n.actor) +
                 (n.actor_rol ? " · " + esc(n.actor_rol) : "") + "</p>" : "") +
             '<div class="notif-popup-actions">' +
@@ -2273,6 +2273,22 @@
         var ocultarTimer = null;
         var estadoTimer = null;
         var mostrando = false;
+        var navBar = document.getElementById("navLoadingBar");
+        var navTimeout;
+        function barraVisible(visible) { if (navBar) navBar.hidden = !visible; }
+        try { if (sessionStorage.getItem("dogger:nav-loading") === "1") barraVisible(true); } catch (ignore) {}
+        function terminarBarra() {
+            clearTimeout(navTimeout);
+            barraVisible(false);
+            try { sessionStorage.removeItem("dogger:nav-loading"); } catch (ignore) {}
+        }
+        function iniciarBarra() {
+            if (!navBar) return;
+            barraVisible(true);
+            try { sessionStorage.setItem("dogger:nav-loading", "1"); } catch (ignore) {}
+            clearTimeout(navTimeout);
+            navTimeout = setTimeout(terminarBarra, 10000);
+        }
         var proximoEstado = {
             titulo: "Cargando información",
             texto: "Preparando la información solicitada…",
@@ -2358,7 +2374,7 @@
         }
 
         /* Al terminar de cargar esta página, el precargador ya no hace falta. */
-        window.addEventListener("pageshow", ocultar);
+        window.addEventListener("pageshow", function () { ocultar(); terminarBarra(); });
         window.addEventListener("load", function () {
             clearTimeout(mostrarTimer);
             ocultar();
@@ -2388,7 +2404,11 @@
             var label = (a.dataset.loadingLabel || a.textContent || "").replace(/\s+/g, " ").trim();
             var estadoLink = estadoPorRuta(url.pathname, label);
             setTimeout(function () {
-                if (!e.defaultPrevented) programar(estadoLink.titulo, estadoLink.texto, estadoLink);
+                if (!e.defaultPrevented) {
+                    iniciarBarra();
+                    definirEstado(estadoLink.titulo, estadoLink.texto, estadoLink);
+                    mostrar();
+                }
             }, 0);
         }, true);
 

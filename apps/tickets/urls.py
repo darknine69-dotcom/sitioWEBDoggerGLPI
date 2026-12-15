@@ -1,9 +1,14 @@
 from django.urls import path
-from . import views, views_autoasignacion, views_chat, views_monitoreo, views_observador, webhooks
+from . import views, views_autoasignacion, views_backups, views_chat, views_monitoreo, views_observador, webhooks
 
 app_name = "tickets"
 
 urlpatterns = [
+    path("panel/backups/", views_backups.backups, name="backups"),
+    path("panel/backups/crear/", views_backups.crear_backup, name="crear_backup"),
+    path("panel/backups/configurar/", views_backups.configurar_backup, name="configurar_backup"),
+    path("panel/backups/<int:pk>/accion/", views_backups.accion_backup, name="accion_backup"),
+    path("panel/backups/<str:nombre>/descargar/", views_backups.descargar_backup, name="descargar_backup"),
     path("configuracion/asignacion-automatica/", views_autoasignacion.configuracion_autoasignacion, name="configuracion_autoasignacion"),
     path("", views.portal, name="portal"),
     path("reportes/", views.reportes, name="reportes"),
@@ -84,6 +89,7 @@ urlpatterns = [
     path("panel/monitoreo/auditoria/exportar/", views_monitoreo.monitoreo_auditoria_exportar, name="monitoreo_auditoria_exportar"),
     path("panel/usuarios/estado.json", views.usuarios_estado_api, name="usuarios_estado"),
     path("panel/usuarios/guardar/", views.usuario_guardar, name="usuario_guardar"),
+    path("panel/usuarios/accion-masiva/", views.usuarios_accion_masiva, name="usuarios_accion_masiva"),
     path("panel/usuarios/<int:pk>/ficha/", views.usuario_ficha_api, name="usuario_ficha"),
     path("panel/usuarios/<int:pk>/toggle/", views.usuario_toggle, name="usuario_toggle"),
     path("panel/usuarios/<int:pk>/eliminar/", views.usuario_eliminar, name="usuario_eliminar"),

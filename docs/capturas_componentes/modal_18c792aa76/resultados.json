@@ -1,0 +1,290 @@
+[
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 628.0498046875,
+      "right": 1291.9501953125,
+      "top": 115.74691772460938,
+      "bottom": 793.4836120605469
+    },
+    "viewport": [
+      1920,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 1920,
+    "theme": "light",
+    "archivo": "usuario-1920-light.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  },
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 633.5999755859375,
+      "right": 1286.39990234375,
+      "top": 125.4296875,
+      "bottom": 789.9146728515625
+    },
+    "viewport": [
+      1920,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 1920,
+    "theme": "dark",
+    "archivo": "usuario-1920-dark.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  },
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 382.6882019042969,
+      "right": 1057.3117370605469,
+      "top": 107.21923828125,
+      "bottom": 795.9027099609375
+    },
+    "viewport": [
+      1440,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 1440,
+    "theme": "light",
+    "archivo": "usuario-1440-light.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  },
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 393.6000061035156,
+      "right": 1046.4000549316406,
+      "top": 125.4296875,
+      "bottom": 789.9146728515625
+    },
+    "viewport": [
+      1440,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 1440,
+    "theme": "dark",
+    "archivo": "usuario-1440-dark.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  },
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 356.6000061035156,
+      "right": 1009.4000549316406,
+      "top": 124.46969604492188,
+      "bottom": 790.8746032714844
+    },
+    "viewport": [
+      1366,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 1366,
+    "theme": "light",
+    "archivo": "usuario-1366-light.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  },
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 356.6000061035156,
+      "right": 1009.4000549316406,
+      "top": 125.4296875,
+      "bottom": 789.9146728515625
+    },
+    "viewport": [
+      1366,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 1366,
+    "theme": "dark",
+    "archivo": "usuario-1366-dark.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  },
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 184.636474609375,
+      "right": 839.363525390625,
+      "top": 122.9630126953125,
+      "bottom": 791.3352661132812
+    },
+    "viewport": [
+      1024,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 1024,
+    "theme": "light",
+    "archivo": "usuario-1024-light.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  },
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 180.03900146484375,
+      "right": 843.9609985351562,
+      "top": 116.7061767578125,
+      "bottom": 792.51220703125
+    },
+    "viewport": [
+      1024,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 1024,
+    "theme": "dark",
+    "archivo": "usuario-1024-dark.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  },
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 54.589141845703125,
+      "right": 713.4109191894531,
+      "top": 119.75100708007812,
+      "bottom": 792.3032531738281
+    },
+    "viewport": [
+      768,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 768,
+    "theme": "light",
+    "archivo": "usuario-768-light.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  },
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 49.763153076171875,
+      "right": 718.2367858886719,
+      "top": 113.10516357421875,
+      "bottom": 793.54443359375
+    },
+    "viewport": [
+      768,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 768,
+    "theme": "dark",
+    "archivo": "usuario-768-dark.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  },
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 21.57379150390625,
+      "right": 368.42620849609375,
+      "top": 35.547882080078125,
+      "bottom": 876.5196838378906
+    },
+    "viewport": [
+      390,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 390,
+    "theme": "light",
+    "archivo": "usuario-390-light.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  },
+  {
+    "inside": true,
+    "focus": "u-nombre",
+    "rect": {
+      "left": 20.231658935546875,
+      "right": 369.7683410644531,
+      "top": 30.8763427734375,
+      "bottom": 878.3563232421875
+    },
+    "viewport": [
+      390,
+      900
+    ],
+    "title": [
+      "18px",
+      "500"
+    ],
+    "scroll": false,
+    "width": 390,
+    "theme": "dark",
+    "archivo": "usuario-390-dark.png",
+    "cerrado": true,
+    "foco_restaurado": true
+  }
+]

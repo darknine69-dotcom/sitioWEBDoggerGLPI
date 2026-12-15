@@ -65,6 +65,75 @@ class ExportesCorporativosTest(TransactionTestCase):
         self.assertIn("Resumen por estado", textos)
         self.assertTrue(getattr(ws, "_charts", []))
 
+    def test_reporte_personalizado_respeta_modulo_y_contenido(self):
+        respuesta = self.client.get(reverse("tickets:exportar_reportes"), {
+            "configurar": "1", "seccion": "tecnicos",
+            "contenido": ["tecnicos", "detalle", "usuarios"],
+        })
+        self.assertEqual(respuesta.status_code, 200)
+        wb = load_workbook(BytesIO(respuesta.content))
+        self.assertEqual(set(wb.sheetnames), {"Por técnico", "Tickets filtrados"})
+        self.assertTrue(all(not ws._charts for ws in wb.worksheets))
+
+    def test_reporte_personalizado_exige_contenido_valido(self):
+        respuesta = self.client.get(reverse("tickets:exportar_reportes"), {
+            "configurar": "1", "seccion": "tickets", "contenido": "tecnicos",
+        })
+        self.assertEqual(respuesta.status_code, 400)
+
+    def test_reportes_categorias_y_ans_con_datos_reales(self):
+        for modulo, contenido, hoja in (("categorias", "categorias", "Por categoría"), ("ans", "ans", "Cumplimiento ANS")):
+            with self.subTest(modulo=modulo):
+                respuesta = self.client.get(reverse("tickets:exportar_reportes"), {
+                    "configurar": "1", "seccion": modulo, "contenido": contenido,
+                    "estado": Ticket.Estado.ABIERTO,
+                })
+                self.assertEqual(respuesta.status_code, 200)
+                wb = load_workbook(BytesIO(respuesta.content))
+                self.assertEqual(wb.sheetnames, [hoja])
+                self.assertGreater(wb[hoja].max_row, 3)
+
+    def test_exportacion_avanzada_no_admite_tecnico(self):
+        self.client.force_login(self.tec)
+        respuesta = self.client.get(reverse("tickets:exportar_reportes"), {"configurar": "1", "contenido": "detalle"})
+        self.assertEqual(respuesta.status_code, 403)
+
+    def test_comparativo_requiere_periodo_y_crea_hoja(self):
+        url = reverse("tickets:exportar_reportes")
+        params = {"configurar": "1", "seccion": "comparativo", "contenido": "comparativo"}
+        self.assertEqual(self.client.get(url, params).status_code, 400)
+        params.update({"desde": "2026-01-01", "hasta": "2026-01-31"})
+        respuesta = self.client.get(url, params)
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(load_workbook(BytesIO(respuesta.content)).sheetnames, ["Comparativo"])
+
+    def test_reporte_pdf_respeta_la_seleccion(self):
+        respuesta = self.client.get(reverse("tickets:exportar_reportes"), {
+            "configurar": "1", "seccion": "tickets", "formato": "pdf",
+            "contenido": ["resumen", "graficos", "detalle"],
+        })
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta["Content-Type"], "application/pdf")
+        self.assertTrue(respuesta.content.startswith(b"%PDF-"))
+
+    def test_pdf_de_todos_los_modulos(self):
+        for seccion, contenido in (("completo", "resumen"), ("tecnicos", "tecnicos"), ("usuarios", "usuarios"), ("categorias", "categorias"), ("ans", "ans")):
+            with self.subTest(seccion=seccion):
+                respuesta = self.client.get(reverse("tickets:exportar_reportes"), {
+                    "configurar": "1", "seccion": seccion, "formato": "pdf",
+                    "contenido": [contenido, "graficos"],
+                })
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertTrue(respuesta.content.startswith(b"%PDF-"))
+
+    def test_pdf_auditoria_respeta_permiso_de_administrador(self):
+        url = reverse("tickets:monitoreo_auditoria_exportar")
+        respuesta = self.client.get(url, {"formato": "pdf"})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(respuesta.content.startswith(b"%PDF-"))
+        self.client.force_login(self.tec)
+        self.assertEqual(self.client.get(url, {"formato": "pdf"}).status_code, 403)
+
     def test_datos_no_se_interpretan_como_formulas(self):
         crear_ticket_prueba(
             titulo="=1+1", descripcion="d", solicitante_nombre="Ana",

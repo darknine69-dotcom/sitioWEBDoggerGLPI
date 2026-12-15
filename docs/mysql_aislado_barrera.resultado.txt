@@ -1,0 +1,1 @@
+salida=0 duracion_segundos=27.27

@@ -1,0 +1,218 @@
+[
+  {
+    "innerWidth": 1920,
+    "docWidth": 1920,
+    "card": "rgb(255, 255, 255)",
+    "icon": "rgb(241, 245, 249)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(15, 23, 42)",
+    "fontStatus": "loaded",
+    "image_size": [
+      1920,
+      1634
+    ],
+    "width": 1920,
+    "theme": "light",
+    "file": "monitoreo-1920-light.png",
+    "correct_width": true
+  },
+  {
+    "innerWidth": 1920,
+    "docWidth": 1920,
+    "card": "rgb(30, 41, 59)",
+    "icon": "rgb(51, 65, 85)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(241, 245, 249)",
+    "fontStatus": "loaded",
+    "image_size": [
+      1920,
+      1634
+    ],
+    "width": 1920,
+    "theme": "dark",
+    "file": "monitoreo-1920-dark.png",
+    "correct_width": true
+  },
+  {
+    "innerWidth": 1440,
+    "docWidth": 1440,
+    "card": "rgb(255, 255, 255)",
+    "icon": "rgb(241, 245, 249)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(15, 23, 42)",
+    "fontStatus": "loaded",
+    "image_size": [
+      1440,
+      1634
+    ],
+    "width": 1440,
+    "theme": "light",
+    "file": "monitoreo-1440-light.png",
+    "correct_width": true
+  },
+  {
+    "innerWidth": 1440,
+    "docWidth": 1440,
+    "card": "rgb(30, 41, 59)",
+    "icon": "rgb(51, 65, 85)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(241, 245, 249)",
+    "fontStatus": "loaded",
+    "image_size": [
+      1440,
+      1634
+    ],
+    "width": 1440,
+    "theme": "dark",
+    "file": "monitoreo-1440-dark.png",
+    "correct_width": true
+  },
+  {
+    "innerWidth": 1366,
+    "docWidth": 1366,
+    "card": "rgb(255, 255, 255)",
+    "icon": "rgb(241, 245, 249)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(15, 23, 42)",
+    "fontStatus": "loaded",
+    "image_size": [
+      1366,
+      1634
+    ],
+    "width": 1366,
+    "theme": "light",
+    "file": "monitoreo-1366-light.png",
+    "correct_width": true
+  },
+  {
+    "innerWidth": 1366,
+    "docWidth": 1366,
+    "card": "rgb(30, 41, 59)",
+    "icon": "rgb(51, 65, 85)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(241, 245, 249)",
+    "fontStatus": "loaded",
+    "image_size": [
+      1366,
+      1634
+    ],
+    "width": 1366,
+    "theme": "dark",
+    "file": "monitoreo-1366-dark.png",
+    "correct_width": true
+  },
+  {
+    "innerWidth": 1024,
+    "docWidth": 1024,
+    "card": "rgb(255, 255, 255)",
+    "icon": "rgb(241, 245, 249)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(15, 23, 42)",
+    "fontStatus": "loaded",
+    "image_size": [
+      1024,
+      1834
+    ],
+    "width": 1024,
+    "theme": "light",
+    "file": "monitoreo-1024-light.png",
+    "correct_width": true
+  },
+  {
+    "innerWidth": 1024,
+    "docWidth": 1024,
+    "card": "rgb(30, 41, 59)",
+    "icon": "rgb(51, 65, 85)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(241, 245, 249)",
+    "fontStatus": "loaded",
+    "image_size": [
+      1024,
+      1834
+    ],
+    "width": 1024,
+    "theme": "dark",
+    "file": "monitoreo-1024-dark.png",
+    "correct_width": true
+  },
+  {
+    "innerWidth": 768,
+    "docWidth": 768,
+    "card": "rgb(255, 255, 255)",
+    "icon": "rgb(241, 245, 249)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(15, 23, 42)",
+    "fontStatus": "loaded",
+    "image_size": [
+      768,
+      2313
+    ],
+    "width": 768,
+    "theme": "light",
+    "file": "monitoreo-768-light.png",
+    "correct_width": true
+  },
+  {
+    "innerWidth": 768,
+    "docWidth": 768,
+    "card": "rgb(30, 41, 59)",
+    "icon": "rgb(51, 65, 85)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(241, 245, 249)",
+    "fontStatus": "loaded",
+    "image_size": [
+      768,
+      2313
+    ],
+    "width": 768,
+    "theme": "dark",
+    "file": "monitoreo-768-dark.png",
+    "correct_width": true
+  },
+  {
+    "innerWidth": 390,
+    "docWidth": 390,
+    "card": "rgb(255, 255, 255)",
+    "icon": "rgb(241, 245, 249)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(15, 23, 42)",
+    "fontStatus": "loaded",
+    "image_size": [
+      390,
+      3453
+    ],
+    "width": 390,
+    "theme": "light",
+    "file": "monitoreo-390-light.png",
+    "correct_width": true
+  },
+  {
+    "innerWidth": 390,
+    "docWidth": 390,
+    "card": "rgb(30, 41, 59)",
+    "icon": "rgb(51, 65, 85)",
+    "iconWidth": 44,
+    "svgWidth": 24,
+    "headingColor": "rgb(241, 245, 249)",
+    "fontStatus": "loaded",
+    "image_size": [
+      390,
+      3453
+    ],
+    "width": 390,
+    "theme": "dark",
+    "file": "monitoreo-390-dark.png",
+    "correct_width": true
+  }
+]

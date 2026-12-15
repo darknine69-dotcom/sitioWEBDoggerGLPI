@@ -25,6 +25,7 @@ PAGINAS = {
     "tickets:usuarios": ("ADMINISTRACIÓN", "Usuarios", None),
     "tickets:configuracion_autoasignacion": ("CONFIGURACIÓN", "Asignación automática", "configuracion"),
     "tickets:reportes": ("ANÁLISIS Y ESTADÍSTICAS", "Reportes", None),
+    "tickets:backups": ("ADMINISTRACIÓN", "Backups", None),
     "tickets:monitoreo_admin": ("SEGUIMIENTO OPERATIVO", "Monitoreo", None),
     "tickets:monitoreo_cuenta_detalle": ("SEGUIMIENTO OPERATIVO", "Detalle de cuenta", "monitoreo"),
     "tickets:tec_monitoreo": ("SEGUIMIENTO OPERATIVO", "Monitoreo", None),

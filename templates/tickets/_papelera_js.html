@@ -9,6 +9,69 @@ Vive aquí para no repetirlo en la papelera del administrador y la del usuario.
 {% endcomment %}
 <script>
 (function () {
+    function updateSelection(region) {
+        var checks = Array.from(region.querySelectorAll('[data-pap-select]'));
+        var count = checks.filter(function (item) { return item.checked; }).length;
+        var all = region.querySelector('[data-pap-select-all]');
+        var button = region.querySelector('[data-pap-delete-selected]');
+        if (!all || !button) return;
+        all.checked = checks.length > 0 && count === checks.length;
+        all.indeterminate = count > 0 && count < checks.length;
+        button.disabled = count === 0;
+        button.querySelector('[data-pap-delete-label]').textContent = count ? 'Eliminar seleccionados (' + count + ')' : 'Eliminar seleccionados';
+    }
+    document.addEventListener('change', function (event) {
+        var region = event.target.closest('[data-ajax-list-region="papelera"]');
+        if (!region) return;
+        if (event.target.matches('[data-pap-select-all]')) {
+            region.querySelectorAll('[data-pap-select]').forEach(function (item) { item.checked = event.target.checked; });
+        }
+        if (event.target.matches('[data-pap-select], [data-pap-select-all]')) updateSelection(region);
+    });
+    document.addEventListener('click', function (event) {
+        var toggle = event.target.closest('[data-pap-toggle]');
+        if (toggle) {
+            var listRegion = toggle.closest('[data-ajax-list-region="papelera"]');
+            var bulk = listRegion.querySelector('[data-pap-bulk]');
+            var open = bulk.hidden;
+            bulk.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.textContent = open ? 'Cancelar selección' : 'Seleccionar tickets';
+            listRegion.querySelectorAll('[data-pap-select]').forEach(function (item) {
+                item.hidden = !open;
+                if (!open) item.checked = false;
+            });
+            updateSelection(listRegion);
+            return;
+        }
+        var button = event.target.closest('[data-pap-delete-selected]');
+        if (!button || button.disabled) return;
+        var region = button.closest('[data-ajax-list-region="papelera"]');
+        var checks = Array.from(region.querySelectorAll('[data-pap-select]:checked'));
+        if (!checks.length) return;
+        var text = '¿Eliminar definitivamente los ' + checks.length + ' tickets seleccionados? Esta acción no se puede deshacer.';
+        var proceed = async function () {
+            button.disabled = true;
+            var status = region.querySelector('[data-pap-selection-status]');
+            status.textContent = 'Eliminando tickets…';
+            var failed = 0;
+            for (var check of checks) {
+                var card = check.closest('.pap-card');
+                var forms = card.querySelectorAll('.pap-card-actions form');
+                var form = forms[forms.length - 1];
+                try {
+                    var response = await fetch(form.action, {method:'POST', body:new FormData(form), credentials:'same-origin'});
+                    if (!response.ok || response.redirected && new URL(response.url).pathname.includes('/login')) throw new Error('Error');
+                    card.remove();
+                } catch (error) { failed++; }
+            }
+            if (!failed) { window.location.reload(); return; }
+            status.textContent = 'No se pudieron eliminar ' + failed + ' tickets. Revisa tu conexión o permisos.';
+            updateSelection(region);
+        };
+        if (window.DoggerConfirma) window.DoggerConfirma(text, proceed, null, {titulo:'Eliminar tickets seleccionados', icono:'#i-trash', nota:'La eliminación es definitiva.'});
+        else if (window.confirm(text)) proceed();
+    });
     document.addEventListener("submit", function (ev) {
         var form = ev.target;
         var texto = form.getAttribute && form.getAttribute("data-confirm");

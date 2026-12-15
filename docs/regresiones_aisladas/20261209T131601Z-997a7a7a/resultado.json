@@ -1,0 +1,9 @@
+﻿{
+    "id":  "20261209T131601Z-997a7a7a",
+    "commit":  "313ee103dd23b15010f070803683b69ef1bf0e95",
+    "origen":  "git archive 313ee10",
+    "inicio_utc":  "2026-12-09T13:16:01.839555+00:00",
+    "estado":  "interrumpido",
+    "motivo":  "Falta SECRET_KEY ficticia en el entorno aislado; se reinicia con configuracion de pruebas.",
+    "fin_utc":  "2026-12-09T13:18:05.6828503Z"
+}

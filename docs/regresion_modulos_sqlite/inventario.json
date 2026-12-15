@@ -1,0 +1,1955 @@
+[
+  {
+    "modulo": "apps.accounts.test_cambio_rol",
+    "clases": {
+      "BotonCambiarRolTest": [
+        "test_sin_la_casilla_no_sale_el_boton",
+        "test_con_la_casilla_sale_el_boton_en_cualquier_vista",
+        "test_el_boton_va_junto_al_nombre_del_usuario",
+        "test_la_ventana_ofrece_los_cuatro_roles",
+        "test_sin_la_casilla_el_post_no_cambia_nada",
+        "test_la_casilla_no_se_puede_encender_desde_los_ajustes",
+        "test_el_admin_enciende_la_casilla_desde_la_ficha",
+        "test_la_ficha_muestra_la_casilla_marcada",
+        "test_al_guardar_sin_la_casilla_se_apaga",
+        "test_el_cambio_guarda_el_rol_y_manda_al_panel_nuevo",
+        "test_insignias_muestran_rol_base_y_vista_activa_y_permiten_regresar",
+        "test_edicion_administrativa_actualiza_el_rol_base",
+        "test_el_rol_nuevo_se_ve_en_la_barra",
+        "test_cerrar_y_volver_a_entrar_lleva_al_panel_del_rol_nuevo",
+        "test_un_rol_inexistente_no_se_aplica",
+        "test_el_mismo_rol_no_hace_nada_raro",
+        "test_no_toca_a_otra_cuenta_aunque_llegue_su_pk",
+        "test_is_staff_sigue_al_rol",
+        "test_el_ultimo_admin_no_puede_salir_del_rol",
+        "test_un_admin_se_puede_ir_si_queda_otro",
+        "test_la_casilla_no_da_paso_a_nadie_mas"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_configuracion_pagina_redesign",
+    "clases": {
+      "ConfiguracionPaginaRedesignTest": [
+        "test_guardado_ajax_y_validacion",
+        "test_usuario_no_puede_modificar_configuracion_o_permisos",
+        "test_administrador_edita_horario_sin_modificar_contacto",
+        "test_horario_incompleto_no_se_guarda",
+        "test_limites_inactividad_solo_administrador_y_validacion",
+        "test_escalamiento_requiere_administrador_plazo_y_destinatario",
+        "test_escalamiento_admite_tecnico_y_solicitante",
+        "test_usuario_no_puede_editar_horario",
+        "test_editor_solo_presenta_horarios_existentes",
+        "test_permiso_ajax",
+        "test_cambio_individual_guarda_auditoria_y_no_altera_otros_permisos",
+        "test_permiso_individual_rechaza_campo_no_autorizado"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_errores",
+    "clases": {
+      "PaginasErrorTest": [
+        "test_403_con_salida_a_su_pagina",
+        "test_404_disenada",
+        "test_500_no_cuenta_detalles"
+      ],
+      "RolSesionTest": [
+        "test_rol_cambiado_redirige_a_su_nueva_pagina",
+        "test_sin_cambio_no_redirige"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_manual",
+    "clases": {
+      "ManualPorRolTest": [
+        "test_cada_rol_baja_su_manual",
+        "test_el_observador_usa_el_manual_del_tecnico",
+        "test_sin_sesion_manda_al_acceso",
+        "test_ajustes_muestra_descarga_y_vista_previa",
+        "test_sin_archivo_no_ofrece_la_descarga",
+        "test_el_manual_se_ve_en_pantalla",
+        "test_el_pdf_tambiene_es_el_del_rol",
+        "test_el_manual_necesita_sesion",
+        "test_el_manual_html_plano_ya_no_existe",
+        "test_los_tres_manuales_estan_en_el_servidor"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_page_header",
+    "clases": {
+      "EncabezadoGlobalTest": [
+        "test_perfil_comienza_con_su_nombre_para_cada_rol",
+        "test_detalle_usa_codigo_real_y_enlace_autorizado",
+        "test_programador_conserva_accion_y_encabezado",
+        "test_panel_principal_no_repite_la_ruta_actual",
+        "test_inicio_sesion_es_independiente_y_no_cambia_con_actividad",
+        "test_sesion_antigua_sin_fecha_no_inventa_inicio"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_permisos",
+    "clases": {
+      "PermisosRolesTest": [
+        "test_restricciones_modulos_guardado_y_urls_directas",
+        "test_restricciones_no_autorizadas_ni_autorestriccion",
+        "test_autoguardado_individual_preserva_otros_modulos_y_valida_rol",
+        "test_modulos_admin_y_sin_restriccion",
+        "test_pagina_solo_admin_y_guarda",
+        "test_guardar_no_toca_a_quien_no_se_ve",
+        "test_guarda_pagina_general",
+        "test_cerrar_y_eliminar_exigen_permiso",
+        "test_ticket_cerrado_no_puede_reabrirse",
+        "test_acciones_hasta_resuelto_y_cerrado",
+        "test_saludo_predeterminado_en_chat",
+        "test_crear_y_responder_exigen_permiso",
+        "test_ficha_muestra_permisos_y_whatsapp_obedece",
+        "test_atajos_por_defecto_segun_rol",
+        "test_x_por_rol_tecnico_y_obs",
+        "test_encabezados_grises_y_titulos_por_pestana",
+        "test_redes_en_footer_y_teams_en_contacto",
+        "test_glpi_bloque_obedece_al_interruptor",
+        "test_glpi_conexion_desde_panel_y_env",
+        "test_glpi_probar_sin_datos_avisa"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_predeploy_settings",
+    "clases": {
+      "ProductionEmailSettingsTest": [
+        "test_missing_smtp_credentials_fails_closed",
+        "test_configured_smtp_does_not_use_console",
+        "test_sql_server_checks_certificate_by_default_in_production",
+        "test_mysql_requires_url_without_falling_back",
+        "test_mysql_url_uses_utf8mb4",
+        "test_mismatched_engine_is_rejected",
+        "test_smoke_database_does_not_inherit_database_url",
+        "test_smtp_has_a_finite_timeout",
+        "test_production_fallback_serves_only_public_avatars",
+        "test_durable_queue_requires_stable_valid_key_in_production",
+        "test_production_queue_is_durable_by_default"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_preferencias_perfil",
+    "clases": {
+      "PreferenciasPerfilTests": [
+        "test_cierre_inactividad_configuracion_y_validacion",
+        "test_cierre_inactividad_no_se_renueva_con_consultas_automaticas",
+        "test_consulta_automatica_html_no_reinicia_inactividad",
+        "test_interaccion_renueva_y_opcion_desactivada_no_expira",
+        "test_guardar_y_aplicar_preferencias_individuales",
+        "test_ajustes_guardan_correos_y_campana_independientemente",
+        "test_foto_se_guarda_y_se_puede_leer_en_almacenamiento_aislado",
+        "test_error_de_almacenamiento_se_muestra_sin_confirmar_exito",
+        "test_preferencia_correo_persiste_y_ajustes_campana_la_conserva",
+        "test_preferencias_requieren_csrf_y_rechazan_claves_ajenas",
+        "test_idioma_perfil_persiste_y_traduce_seccion_general",
+        "test_envio_filtra_destinatarios_segun_preferencia_individual",
+        "test_correo_de_comentarios_respeta_preferencia",
+        "test_perfil_solo_muestra_tickets_del_usuario",
+        "test_ajustes_disponibles_y_opciones_por_rol"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_recuperacion_correo",
+    "clases": {
+      "RecuperacionCorreoTests": [
+        "test_correo_no_registrado_no_envia_codigo",
+        "test_cuenta_desactivada_no_recibe_codigo",
+        "test_no_se_puede_modificar_el_correo_oculto_fijado",
+        "test_correo_registrado_envia_a_la_cuenta_coincidente",
+        "test_correo_mal_formado_no_envia_codigo",
+        "test_login_incluye_enlace_de_recuperacion",
+        "test_correo_preparado_queda_fijado_en_sesion_y_no_se_puede_alterar",
+        "test_preparar_correo_no_envia_codigo_hasta_confirmar",
+        "test_no_se_sustituye_destino_al_repetir_preparacion",
+        "test_cancelar_limpia_el_destino_para_empezar_de_nuevo"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_reset_sin_sesion",
+    "clases": {
+      "ResetSinSesionTests": [
+        "test_flujo_sin_sesion_y_un_solo_uso",
+        "test_enlace_no_sustituye_codigo",
+        "test_codigo_caducado_no_cambia_clave",
+        "test_enlace_falso_se_rechaza"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_seed_usuarios",
+    "clases": {
+      "SeedUsuariosIdempotenteTest": [
+        "test_ejecutar_seed_no_cambia_la_clave_de_una_cuenta_existente"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_seguridad",
+    "clases": {
+      "ThrottleTest": [
+        "test_helper_cuenta_y_bloquea",
+        "test_login_acepta_correo_con_mayusculas",
+        "test_login_se_bloquea_a_los_6_fallos",
+        "test_reset_se_bloquea_con_codigo_malo"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_superusuarios_django",
+    "clases": {
+      "GestionSuperusuariosTests": [
+        "test_superusuario_puede_conceder_y_retirar_con_auditoria",
+        "test_solo_superusuario_ve_controles_y_puede_modificar",
+        "test_clave_incorrecta_no_cambia_permisos",
+        "test_lista_administradores_por_rol_base_y_no_por_vista_temporal",
+        "test_no_concede_a_tecnico_inactivo_ni_se_retira_a_si_mismo",
+        "test_solo_post_y_actor_activo"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_validacion_perfil",
+    "clases": {
+      "ValidacionPerfilTests": [
+        "test_campos_opcionales_y_telefono_internacional",
+        "test_rechaza_telefono_y_nombre_invalidos",
+        "test_correo_duplicado_sin_distinguir_mayusculas"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.accounts.test_validacion_registro",
+    "clases": {
+      "ValidacionRegistroTests": [
+        "test_rechaza_correo_mal_formado",
+        "test_rechaza_correo_duplicado_sin_importar_mayusculas",
+        "test_rechaza_contrasena_corta_comun_o_numerica",
+        "test_rechaza_confirmacion_distinta",
+        "test_acepta_datos_validos"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.notificaciones.test_comprobar_correo",
+    "clases": {
+      "ComprobarCorreoTests": [
+        "test_no_expone_credenciales_ni_afirma_conexion"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.notificaciones.test_graph_simulado",
+    "clases": {
+      "GraphSimuladoTests": [
+        "test_autenticacion_peticion_y_aceptacion",
+        "test_django_utiliza_el_backend_configurado",
+        "test_fallos_no_reintentan_automaticamente",
+        "test_excepcion_externa_no_se_imprime_en_log_graph",
+        "test_timeout_token_no_envia_ni_reintenta_correo"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.notificaciones.test_predeploy_mail",
+    "clases": {
+      "ErrorCorreoTest": [
+        "test_fallo_smtp_se_registra_y_no_se_ignora"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.notificaciones.test_resumen_semanal",
+    "clases": {
+      "ResumenSemanalTests": [
+        "test_periodo_y_suscripcion_por_defecto",
+        "test_resumen_se_guarda_y_no_se_duplica",
+        "test_fallo_incierto_no_reintenta",
+        "test_comando_previsualiza_y_rechaza_fuera_del_horario"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.notificaciones.tests",
+    "clases": {
+      "BaseNotificaciones": [],
+      "BienvenidaTest": [
+        "test_primer_ingreso_crea_aviso_y_correo",
+        "test_no_repite_el_bienvenida_en_el_siguiente_ingreso"
+      ],
+      "TicketCreadoTest": [
+        "test_avisa_al_tecnico_con_icono_y_enlace",
+        "test_avisa_al_usuario_que_reporto",
+        "test_correo_al_tecnico_y_al_usuario",
+        "test_sin_asignar_avisa_a_todo_el_personal",
+        "test_no_duplica_el_aviso_del_mismo_ticket"
+      ],
+      "TicketCerradoTest": [
+        "test_avisa_y_correa_al_cerrar"
+      ],
+      "RecordatoriosTest": [
+        "test_clave_reservada_por_usuario_y_liberada_al_borrar",
+        "test_base_de_datos_rechaza_reservas_duplicadas",
+        "test_alerta_ans_se_crea_una_vez_con_historial",
+        "test_bandeja_presenta_inactividad_en_formato_legible",
+        "test_bandeja_conserva_estado_en_selector_y_boton_accesible",
+        "test_reconocimiento_de_alerta_es_individual_y_controla_acceso",
+        "test_seguimiento_de_alerta_registra_actor_y_respeta_alcance",
+        "test_reconocer_y_cerrar_muestran_confirmacion_sin_cambiar_ticket",
+        "test_historial_de_alerta_sobrevive_a_eliminacion_del_ticket",
+        "test_presion_crea_alerta_idempotente",
+        "test_inactividad_critica_requiere_umbral_y_se_deduplica",
+        "test_revision_cierra_alerta_cuando_ticket_se_resuelve_y_audita_una_vez",
+        "test_escalamiento_desactivado_y_una_sola_vez_por_destinatario",
+        "test_escalamiento_no_ocurre_si_hay_seguimiento",
+        "test_escalamiento_notifica_tecnico_y_solicitante_sin_duplicados",
+        "test_escalamiento_observadores_solo_zona_autorizada",
+        "test_escalamiento_se_detiene_si_el_ticket_se_actualizo",
+        "test_aviso_prioritario_identifica_ans_vencido",
+        "test_aviso_prioritario_sin_ans_vencido",
+        "test_aviso_de_prioridad_alta_o_urgente_abre_la_lista_filtrada",
+        "test_aviso_prioritario_del_tecnico_solo_cuenta_sus_tickets",
+        "test_tecnico_con_ticket_activo",
+        "test_no_repite_el_recordatorio_del_dia",
+        "test_usuario_ve_sus_tickets_en_curso",
+        "test_ticket_cerrado_no_genera_recordatorio",
+        "test_el_conteo_se_actualiza_al_cerrar_un_ticket",
+        "test_el_conteo_no_duplica_avisos_al_repetir"
+      ],
+      "EventoCalendarioTest": [
+        "test_recordatorio_respeta_hora_y_anticipacion_y_oculta_aviso_anterior",
+        "test_recordatorio_compartido_se_genera_en_el_momento_configurado",
+        "test_tarea_de_hoy_avisa_con_icono_de_calendario",
+        "test_evento_terminado_no_avisa"
+      ],
+      "PanelTest": [
+        "test_la_campana_aparece_con_el_contador",
+        "test_la_campana_no_aparece_a_visitantes",
+        "test_la_x_quita_solo_el_aviso_de_ese_usuario",
+        "test_marcar_todas_deja_el_contador_en_cero",
+        "test_el_enlace_del_aviso_lleva_al_ticket"
+      ],
+      "VentanaEmergenteTest": [
+        "test_salta_la_emergente_y_no_vuelve_a_saltar",
+        "test_cerrar_y_leer_solo_afecta_al_aviso_elegido",
+        "test_no_puede_marcar_aviso_de_otra_cuenta",
+        "test_visitar_panel_no_marca_avisos_como_leidos",
+        "test_centro_muestra_solo_avisos_propios_y_filtra",
+        "test_centro_impide_accion_sobre_aviso_ajeno",
+        "test_archivar_y_restaurar_conserva_lectura_y_contador",
+        "test_centro_no_redirige_a_url_externa"
+      ],
+      "FechaNotificacionesTest": [
+        "test_la_campana_muestra_fecha_y_hora",
+        "test_la_api_trae_la_fecha",
+        "test_el_js_pinta_la_fecha_que_manda_la_api",
+        "test_encabezado_sigue_el_color_personalizado"
+      ],
+      "ActorResponsableTest": [
+        "test_aviso_guarda_quien_genero_el_evento",
+        "test_rol_en_popup_y_api",
+        "test_api_y_campana_muestran_al_responsable",
+        "test_toast_pequeno_con_responsable"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.programador.test_visibilidad",
+    "clases": {
+      "VisibilidadEventosTests": [
+        "test_persona_limita_a_destinatario_y_creador",
+        "test_todos_comparte_con_el_equipo",
+        "test_registros_anteriores_mantienen_su_alcance"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_actividad_punto",
+    "clases": {
+      "ActividadPuntoTest": [
+        "test_vencimiento_se_muestra_solo_si_supero_el_limite",
+        "test_actividad_propia_incluye_creacion_respuesta_y_papelera"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_actividad_registro",
+    "clases": {
+      "RegistroSeguimientosTest": [
+        "test_solo_administrador_consulta_y_no_expone_texto",
+        "test_filtro_por_rol_y_codigo"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_actividad_zona",
+    "clases": {
+      "ActividadSupervisorTest": [
+        "test_solo_incluye_la_actividad_del_supervisor",
+        "test_no_permite_acceso_a_observador"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_admin_consecutivos",
+    "clases": {
+      "AdminConsecutivosTest": [
+        "test_alta_admin_reserva_fuera_de_atomic_requests",
+        "test_fallo_en_relaciones_revierte_ticket_y_conserva_reserva",
+        "test_edicion_no_reserva_otro_consecutivo"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_alcance_punto_supervisor",
+    "clases": {
+      "AlcancePuntoSupervisorTest": [
+        "test_sin_asignacion_no_ve_datos_generales_ajenos",
+        "test_en_lista_sin_carpeta_no_autoriza_datos_generales",
+        "test_con_carpeta_ve_agregados_de_la_lista_sin_detalles_ajenos"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_alta_directa_segura",
+    "clases": {
+      "AltaDirectaSeguraTest": [
+        "test_save_directo_sin_reserva_es_rechazado",
+        "test_save_base_directo_es_rechazado",
+        "test_insercion_interna_sin_capacidad_es_rechazada",
+        "test_capacidad_no_puede_construirse_por_interfaz_ordinaria",
+        "test_capacidad_es_de_un_solo_uso_y_no_transferible",
+        "test_creacion_legitima_y_ans",
+        "test_lote_exitoso_y_rollback"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_alta_ticket",
+    "clases": {
+      "AltaDeTicket": [
+        "test_staff_crea_sin_enviar_modo",
+        "test_staff_puede_forzar_el_modo",
+        "test_staff_sin_categoria_usa_la_sugerida",
+        "test_usuario_final_crea_sin_modo",
+        "test_usuario_final_no_puede_forzar_categoria",
+        "test_alta_envia_a_glpi_y_notificaciones_el_tecnico_del_motor",
+        "test_alta_se_conserva_si_falla_autoasignacion",
+        "test_fallo_glpi_no_revierte_asignacion_local",
+        "test_portal_y_panel_invocan_motor_con_ticket_persistido",
+        "test_incidente_urgente_va_al_tecnico_con_menor_carga"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_ans_concurrencia",
+    "clases": {
+      "ConcurrenciaANSIntegrationTest": [
+        "test_dos_cierres_con_estado_esperado"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_ans_consistencia_motor",
+    "clases": {
+      "ConsistenciaIndicadoresANSTest": [
+        "test_limite_exacto_coincide_en_motor_dashboard_y_observador",
+        "test_historico_desconocido_no_entra_en_cumplimiento_definitivo",
+        "test_historial_contradictorio_no_cuenta_en_dashboard_ni_reportes"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_ans_en_vivo",
+    "clases": {
+      "DatosAnsTest": [
+        "test_abierto_entrega_limite_y_aviso",
+        "test_vencido_no_trae_aviso_mayor_al_limite",
+        "test_info_ans_no_cambio",
+        "test_resuelto_no_lleva_reloj"
+      ],
+      "AnsEnVivoEnLasVistasTest": [
+        "test_mi_panel",
+        "test_mi_ticket",
+        "test_mi_ticket_comparte_diseno_sin_acciones_de_staff",
+        "test_lista",
+        "test_sin_asignar",
+        "test_detalle",
+        "test_detalle_redisenado_conserva_secciones_y_acciones",
+        "test_seguimiento_integra_formulario_y_comentarios_reales",
+        "test_fecha_asignacion_cambia_solo_al_cambiar_tecnico",
+        "test_dashboard",
+        "test_panel_del_tecnico_mis_solicitudes",
+        "test_el_reloj_muestra_segundos_en_todos_los_rangos",
+        "test_no_queda_el_cronometro_que_estaba_solo_en_el_panel"
+      ],
+      "TooltipAnsNoSeDuplicaTest": [
+        "test_el_js_marca_la_pagina_cuando_el_tooltip_es_suyo",
+        "test_el_css_se_apaga_cuando_el_js_esta_activo",
+        "test_el_boton_del_ans_sigue_llevando_su_texto",
+        "test_el_js_del_tooltip_no_se_duplica_en_dos_bloques"
+      ],
+      "AdjuntoConQuitarTest": [
+        "test_el_js_crea_el_contenedor_si_la_plantilla_no_lo_trae",
+        "test_cada_archivo_sale_con_su_boton_de_quitar",
+        "test_el_input_oculto_del_chat_no_recibe_chips",
+        "test_el_campo_de_adjuntos_del_ticket_es_multiple"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_ans_fase1_referencia",
+    "clases": {
+      "ReaperturaPersistidaTest": [
+        "test_reapertura_limpia_fechas_y_registra_historial"
+      ],
+      "AnsReferenciaSinBaseTest": [
+        "test_decoradores_por_rol",
+        "test_alcance_observador_sin_puntos_y_con_puntos",
+        "test_prioridades_y_categoria_toman_precedencia",
+        "test_ventana_urgente_y_limite_exacto",
+        "test_cambiar_prioridad_categoria_y_reasignacion",
+        "test_finalizado_tarde_y_divergencia_con_cierre",
+        "test_reportes_excluye_riesgo_y_finalizados_dashboard_los_cuenta",
+        "test_finalizado_sin_fecha_no_es_evaluable_en_dashboard"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_ans_fase2",
+    "clases": {
+      "PersistenciaANSFase2Test": [
+        "test_instantanea_no_cambia_al_editar_categoria_o_prioridad",
+        "test_ajuste_autorizado_conserva_original_y_es_idempotente",
+        "test_ajuste_sin_permiso_rechazado",
+        "test_endpoint_ajuste_solo_admin_y_registra_historial",
+        "test_endpoint_ajuste_rechaza_post_sin_csrf",
+        "test_resolucion_reapertura_y_resolucion_posterior",
+        "test_estado_obsoleto_no_genera_evento",
+        "test_reintento_del_mismo_cierre_no_duplica_eventos",
+        "test_bulk_create_no_omite_instantanea",
+        "test_update_directo_de_estado_se_rechaza",
+        "test_save_directo_de_estado_se_rechaza",
+        "test_save_no_puede_modificar_instantanea",
+        "test_save_no_protegido_sigue_permitido",
+        "test_bulk_update_de_estado_se_rechaza",
+        "test_update_de_campos_ans_y_fechas_rechazado",
+        "test_error_creando_evento_revierte_estado",
+        "test_seed_prohibido_fuera_de_debug",
+        "test_seed_requiere_confirmacion",
+        "test_historico_sin_instantanea_permanece_desconocido"
+      ],
+      "SeedANSTransaccionalTest": [
+        "test_creacion_lote_segura_aplica_instantaneas",
+        "test_seed_crea_instantaneas_coherentes"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_ans_observador",
+    "clases": {
+      "BaseAnsTest": [],
+      "ObservadorVeElAnsTest": [
+        "test_el_cronometro_existe_en_el_sprite",
+        "test_tickets_recientes_llevan_el_cronometro",
+        "test_el_reloj_lleva_las_dos_fechas_que_necesita_el_javascript",
+        "test_indicador_de_por_vencer_en_la_fila_de_arriba",
+        "test_seccion_por_vencer_con_su_ficha_y_su_accion",
+        "test_sin_nada_por_vencer_no_se_enseña",
+        "test_un_ticket_resuelto_no_entra",
+        "test_el_aviso_respeta_el_interruptor_de_la_zona"
+      ],
+      "VentanaDelAnsTest": [
+        "test_las_etiquetas_abren_la_ventana",
+        "test_la_ventana_explica_que_es_el_ans",
+        "test_la_ventana_da_el_plazo_y_quien_responde"
+      ],
+      "AvisoDeAnsTest": [
+        "test_avisa_al_tecnico_y_a_quien_abrio_el_ticket",
+        "test_avisa_al_observador_por_campana",
+        "test_la_campana_llega_al_punto_de_venta_y_al_tecnico",
+        "test_la_api_de_la_campana_revisa_ans_sin_abrir_monitoreo",
+        "test_la_campana_completa_destinatarios_de_ans_ya_marcados",
+        "test_aviso_antiguo_del_observador_recibe_enlace_directo_al_ticket",
+        "test_solo_se_avisa_una_vez",
+        "test_pero_el_listado_sigue_mostrando_lo_ya_avisado",
+        "test_con_las_alertas_apagadas_no_se_manda_nada",
+        "test_quien_esta_sin_zona_no_recibe_el_aviso",
+        "test_el_comando_de_cron_manda_lo_que_falta",
+        "test_el_comando_seco_no_manda_nada",
+        "test_el_comando_no_se_queja_cuando_no_hay_nada",
+        "test_el_comando_revisa_inactividad_sin_candidatos_ans",
+        "test_el_comando_seco_no_revisa_inactividad",
+        "test_lo_que_ya_se_avisó_el_comando_lo_deja_en_paz"
+      ],
+      "ReglaDelUmbralTest": [
+        "test_transicion_a_vencido_genera_aviso_nuevo_una_sola_vez",
+        "test_reserva_ans_impide_segundo_envio",
+        "test_fallo_de_correo_libera_reserva",
+        "test_con_tiempo_de_sobra_es_ok_y_no_se_avisa",
+        "test_a_dos_horas_del_limite_es_por_vencer",
+        "test_mas_de_dos_horas_no_avisa_aunque_haya_consumido_un_cuarto",
+        "test_despues_del_limite_es_vencido",
+        "test_los_vencidos_salen_primero"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_autoasignacion_transaccional",
+    "clases": {
+      "ServicioAsignacionTests": [
+        "test_backend_sin_bloqueo_rechaza",
+        "test_asigna_y_registra_decision",
+        "test_cobertura_por_cuenta_registrada",
+        "test_cuenta_inactiva_no_amplia_cobertura",
+        "test_error_auditoria_revierte_ticket_y_rotacion",
+        "test_asignacion_manual_no_se_sobrescribe",
+        "test_asignacion_manual_confirmada_prevalece",
+        "test_tomar_ticket_ya_asignado_no_lo_reemplaza",
+        "test_desasignacion_manual_tambien_se_respeta",
+        "test_eliminar_demo_desasigna_con_proteccion_manual",
+        "test_cierre_y_reapertura_actualizan_la_carga_ponderada",
+        "test_cambiar_punto_no_sobrescribe_tecnico",
+        "test_capacidad_insuficiente_queda_sin_asignar",
+        "test_alerta_saturacion_es_idempotente_y_se_resuelve_al_asignar",
+        "test_asignacion_manual_resuelve_alerta_pendiente",
+        "test_alerta_se_entrega_al_admin_sin_duplicados",
+        "test_reintento_alerta_es_idempotente",
+        "test_administracion_no_amplia_acceso_a_staff_no_superusuario",
+        "test_formulario_rechaza_pesos_y_margen_invalidos",
+        "test_cobertura_restringida_excluye_puntos_diferentes",
+        "test_cobertura_coincidente_admite_punto",
+        "test_cobertura_restringida_sin_puntos_no_es_general"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_benchmark_vistas",
+    "clases": {
+      "BenchmarkVistasLocal": [
+        "test_medir_vistas_permitidas"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_calificacion_integridad",
+    "clases": {
+      "CalificacionIntegridadTest": [
+        "test_general_unica_y_alternancia",
+        "test_por_ticket_es_idempotente_y_separa_voto_general"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_calificar_desde_detalle",
+    "clases": {
+      "CalificarDesdeElDetalle": [
+        "test_la_lista_de_tecnicos_aparece_bajo_propiedades",
+        "test_la_pagina_trae_el_token_csrf_para_que_el_voto_pase",
+        "test_la_lista_solo_muestra_al_tecnico_asignado",
+        "test_la_lista_no_agrega_scroll_con_pocos_tecnicos",
+        "test_la_lista_tambien_aparece_si_el_ticket_sigue_abierto",
+        "test_la_lista_no_aparece_si_no_hay_tecnico_asignado",
+        "test_el_observador_no_llega_a_la_calificacion",
+        "test_el_tecnico_no_califica_a_su_propio_detalle",
+        "test_la_barra_cuenta_lo_votado_en_tickets_resueltos",
+        "test_la_barra_no_mezcla_el_voto_general_al_tecnico",
+        "test_un_ticket_sin_resolver_no_entra_en_la_barra",
+        "test_el_voto_desde_el_detalle_queda_atado_al_ticket",
+        "test_votar_el_ticket_no_toca_el_voto_general",
+        "test_votar_el_mismo_ticket_dos_veces_conserva_el_voto",
+        "test_no_se_puede_calificar_a_otro_tecnico_en_el_ticket",
+        "test_una_persona_puede_votar_en_dos_tickets_distintos",
+        "test_no_se_puede_votar_el_ticket_de_otra_persona",
+        "test_no_se_puede_votar_un_ticket_sin_tecnico_asignado",
+        "test_se_puede_votar_un_ticket_que_sigue_abierto",
+        "test_el_observador_no_puede_votar_aunque_conozca_la_ruta",
+        "test_el_modal_muestra_los_tecnicos_activos_con_su_barra",
+        "test_sin_votos_la_barra_dice_que_no_hay"
+      ],
+      "BackfillDeVotosViejos": [
+        "test_un_voto_se_ata_a_su_unico_ticket_resuelto",
+        "test_con_dos_tickets_el_voto_se_queda_general",
+        "test_sin_ticket_resuelto_el_voto_se_queda_general"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_carga_aislada",
+    "clases": {
+      "CargaLocalAisladaTest": [
+        "test_cuatro_roles_concurrentes"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_categorias_usuario",
+    "clases": {
+      "VistaCategoriasUsuario": [
+        "test_lista_todas_las_categorias",
+        "test_explica_que_cubre_cada_categoria",
+        "test_explica_tambien_los_grupos",
+        "test_muestra_el_significado_personalizado_de_la_subcategoria",
+        "test_no_usa_modales",
+        "test_crear_solicitud_preselecciona_la_categoria",
+        "test_categoria_inactiva_o_inventada_no_preselecciona"
+      ],
+      "AdministracionCategoriasTest": [
+        "test_editar_subcategoria_precarga_significado_existente_del_catalogo",
+        "test_crea_categoria_principal_y_subcategoria_disponible_en_ticket",
+        "test_no_crea_subcategoria_con_categoria_principal_inexistente"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_chat_corporativo",
+    "clases": {
+      "SalaCorporativaTest": [
+        "test_staff_lee_y_escribe",
+        "test_observador_participa",
+        "test_usuario_final_no_entra",
+        "test_sin_sesion_redirige",
+        "test_valida_texto",
+        "test_sin_permiso_de_chateo_no_escribe_pero_lee",
+        "test_desde_trae_solo_lo_nuevo",
+        "test_directo_entre_dos_no_lo_ve_un_tercero",
+        "test_directo_valida_colega",
+        "test_colegas_solo_staff_y_sin_uno_mismo",
+        "test_novedades_cuenta_sala_y_directos",
+        "test_estado_diagnostica_para_staff",
+        "test_novedades_solo_staff",
+        "test_directo_avisa_en_la_campana_y_sala_no",
+        "test_autor_siempre_identificable",
+        "test_selector_solo_para_staff"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_chat_widget",
+    "clases": {
+      "ChatWidgetTest": [
+        "test_anonimo_no_entra",
+        "test_usuario_ve_solo_lo_suyo",
+        "test_ficha_ans_y_presiones_solo_observador",
+        "test_presion_de_usuario_avisa_solo_al_observador_autorizado",
+        "test_presion_desde_ficha_respeta_preferencia_observador",
+        "test_lista_staff_conserva_enlace_y_habilita_ficha",
+        "test_responder_avisa_al_otro_lado",
+        "test_adjuntar_valida_tipo_y_tamano",
+        "test_adjunto_solo_dueno_y_staff",
+        "test_observador_solo_su_alcance",
+        "test_observador_ve_usuario_asociado_por_clave_foranea",
+        "test_tecnico_y_admin_gestionan",
+        "test_widget_en_base_para_autenticados",
+        "test_chat_usuarios_solo_staff_y_agrupado",
+        "test_chat_tickets_filtra_por_usuario",
+        "test_chat_tickets_dice_el_tecnico_asignado",
+        "test_buscar_tickets_tecnico_por_codigo_y_tecnico",
+        "test_buscador_global_descripcion_y_aislamiento",
+        "test_buscador_funciones_por_rol_y_sinonimos",
+        "test_registro_funciones_destinos_existen",
+        "test_buscador_ajustes_horario_e_inactividad_solo_admin",
+        "test_busqueda_opciones_visualizacion_para_todos_los_roles",
+        "test_visualizacion_no_repite_los_modos",
+        "test_buscador_registros_independientes_y_zonas_privadas",
+        "test_buscador_devuelve_destinos_directos"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_cifrado",
+    "clases": {
+      "CifradoTest": [
+        "test_ida_y_vuelta",
+        "test_legado_en_texto_plano_sigue_leyendo",
+        "test_vacio_no_se_cifra"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_codigo_benchmark",
+    "clases": {
+      "BenchmarkCodigoTest": [
+        "test_generador"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_codigo_consultas",
+    "clases": {
+      "CodigoConsultasTest": [
+        "test_sin_historial_y_punto_sin_dos_letras",
+        "test_reserva_no_consulta_historial",
+        "test_prefijos_comparten_secuencia_global",
+        "test_sufijo_maximo_no_puede_desbordarse",
+        "test_eliminacion_y_restauracion_conservan_identidad",
+        "test_codigo_explicito_se_rechaza",
+        "test_fallo_de_creacion_revierte_ticket",
+        "test_borrado_fisico_no_reutiliza",
+        "test_reservas_sin_guardar_son_distintas",
+        "test_reversion_no_reutiliza_codigo_emitido"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_cola_durable",
+    "clases": {
+      "ColaDurableTest": [
+        "test_lote_real_procesa_dos_correos_una_sola_vez",
+        "test_lote_no_reenvia_resultado_incierto_y_continua",
+        "test_estado_agrupa_conteos_sin_revelar_datos",
+        "test_ticket_creado_registra_dos_correos_sin_enviar",
+        "test_ticket_y_correos_se_revierten_juntos",
+        "test_datos_en_bd_estan_cifrados_y_se_borran_tras_entrega",
+        "test_error_no_se_repite_automaticamente_y_requiere_confirmacion",
+        "test_encolado_participa_en_la_transaccion",
+        "test_no_se_permiten_funciones_arbitrarias",
+        "test_modo_durable_no_crea_un_hilo",
+        "test_seguimiento_glpi_usa_ticket_existente",
+        "test_reserva_abandonada_exige_revision_explicita",
+        "test_codigo_reset_vencido_o_reemplazado_no_se_envia",
+        "test_codigo_reset_vigente_se_envia"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_cola_lotes",
+    "clases": {
+      "ComandoLotesTest": [
+        "test_predeterminado_sigue_procesando_una",
+        "test_lote_se_detiene_si_la_cola_esta_vacia",
+        "test_limite_impide_iniciar_siguiente_tarea",
+        "test_limites_invalidos_se_rechazan"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_concurrencia_sqlserver",
+    "clases": {
+      "ConcurrenciaSqlServerTests": [
+        "test_dos_creaciones_consideran_carga_confirmada",
+        "test_manual_confirmada_no_es_sobrescrita",
+        "test_creacion_simultanea_desde_varios_puntos_con_carga_consistente",
+        "test_cierre_concurrente_con_asignacion",
+        "test_reapertura_concurrente_con_asignacion",
+        "test_saturacion_concurrente_no_supera_capacidad",
+        "test_prioridad_concurrente_con_asignacion",
+        "test_desasignacion_masiva_concurrente_con_reparto"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_configuracion_autoasignacion",
+    "clases": {
+      "PantallaAutoasignacionTests": [
+        "test_enlace_y_vista_solo_para_administradores_activos",
+        "test_admin_inactivo_no_puede_acceder",
+        "test_admin_no_superusuario_no_puede_activar_motor",
+        "test_roles_sin_permiso_no_pueden_enviar_acciones",
+        "test_muestra_miga_de_pan_de_configuracion",
+        "test_reglas_no_permiten_activar_motor",
+        "test_motor_se_puede_desactivar",
+        "test_puede_deshabilitar_perfil_de_tecnico_inactivo",
+        "test_no_puede_habilitar_perfil_de_cuenta_inactiva",
+        "test_editar_perfil_conserva_especialidad_inactiva_seleccionada",
+        "test_cobertura_restringida_exige_punto_activo",
+        "test_activar_exige_backend_con_bloqueo",
+        "test_superusuario_puede_activar_y_desactivar",
+        "test_rechaza_capacidad_y_cobertura_incompletas",
+        "test_crea_y_actualiza_perfil_restringido",
+        "test_lista_direcciones_y_guarda_cobertura_por_cuenta",
+        "test_cuentas_mantienen_seleccion_si_formulario_es_invalido",
+        "test_panel_muestra_cobertura_y_carga_ponderada",
+        "test_estados_del_motor_controlan_asignacion"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_contadores_revision",
+    "clases": {
+      "ContadoresPorRevisionTest": [
+        "test_el_contador_del_usuario_sube_y_baja_al_revisar",
+        "test_entrar_al_dashboard_limpia_el_contador_del_admin",
+        "test_al_usuario_no_le_cuenta_el_aviso_de_su_propia_solicitud",
+        "test_tras_cancelar_una_solicitud_el_usuario_no_queda_con_avisos",
+        "test_al_admin_se_le_dice_que_se_registraron_tickets",
+        "test_el_admin_no_recibe_el_recordatorio_de_sus_tickets_asignados",
+        "test_al_tecnico_si_se_le_dice_tienes_tus_tickets",
+        "test_la_emergente_tiene_botones_ver_y_ok"
+      ],
+      "InterruptorGlpiTest": [
+        "test_el_interruptor_guarda_y_se_ve_apagado",
+        "test_guardar_el_interruptor_no_borra_las_redes_sociales",
+        "test_el_bloque_desaparece_del_dashboard_y_de_mi_panel",
+        "test_al_encenderlo_vuelve_a_aparecer"
+      ],
+      "EmergenteVerTest": [
+        "test_el_boton_ver_no_aparece_sin_url",
+        "test_el_aviso_de_evento_abre_el_mes_y_el_evento"
+      ],
+      "VerAbreTodosLosRecientesTest": [
+        "test_la_url_del_aviso_pide_todos_los_recientes",
+        "test_al_abrirla_salen_los_doce_en_la_tabla",
+        "test_ver_todos_lleva_el_badge_en_vivo",
+        "test_el_js_cierra_la_emergente_inicial_al_dar_clic"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_crear_ticket_consecutivos",
+    "clases": {
+      "CrearTicketConsecutivosTest": [
+        "test_altas_de_tres_roles_reservan_sin_recorrer_historial",
+        "test_rollback_del_alta_no_revierte_la_reserva",
+        "test_transaccion_externa_sqlite_se_rechaza",
+        "test_portal_y_formulario_comparten_consecutivo",
+        "test_formulario_con_commit_reserva_antes_de_guardar",
+        "test_atomic_requests_revierte_negocio_y_conserva_reserva",
+        "test_altas_de_distintos_flujos_comparten_contador"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_dash_pies",
+    "clases": {
+      "SmokeTestCase": [],
+      "DashPiesTest": [
+        "test_lista_grafica_siete_dias_consecutivos_y_sin_inventar_eventos",
+        "test_lista_cuenta_y_filtra_tickets_con_presion_sin_duplicarlos",
+        "test_lista_permite_quince_y_todos_con_busqueda",
+        "test_solo_resueltos_no_deja_las_graficas_vacias",
+        "test_pivote_cuenta_resuelta_por_marca_y_cerrada_por_estado",
+        "test_cada_ambito_solo_muestra_su_estado",
+        "test_el_ambito_eliminados_solo_muestra_la_papelera",
+        "test_el_panel_ofrece_los_tres_desplegables"
+      ],
+      "DashSancionesAnsTest": [
+        "test_las_claves_son_las_que_el_js_espera",
+        "test_resuelto_fuera_de_ans_es_sancion",
+        "test_resuelto_dentro_de_ans_no_cuenta"
+      ],
+      "PapeleraTest": [
+        "test_eliminar_manda_a_la_papelera_y_no_borra",
+        "test_restaurar_lo_devuelve_a_la_operacion",
+        "test_motivo_papelera_se_conserva_en_historial_al_restaurar",
+        "test_purgar_es_el_unico_borrado_definitivo",
+        "test_la_papelera_la_ve_el_staff_y_no_el_punto_de_venta",
+        "test_el_ticket_eliminado_desaparece_de_la_lista_y_del_detalle"
+      ],
+      "CodigoTicketTest": [
+        "test_el_codigo_nunca_reutiliza_el_de_un_ticket_eliminado",
+        "test_se_puede_crear_despues_de_borrar_todo_el_historico",
+        "test_codigo_con_iniciales_de_punto_y_acentos",
+        "test_consecutivo_respeta_codigos_anteriores",
+        "test_consulta_publica_acepta_codigos_nuevos_y_anteriores"
+      ],
+      "FiltroResueltasTest": [
+        "test_lista_muestra_primero_el_ticket_mas_reciente",
+        "test_marcar_resuelto_cierra_el_ticket",
+        "test_no_reabrir_conserva_la_marca_de_resolucion",
+        "test_filtrar_por_resuelto_trae_solo_los_resueltos",
+        "test_cerrado_trae_las_cerradas_sean_resueltas_o_no",
+        "test_el_chip_de_resueltas_cuadra_con_el_listado",
+        "test_indicadores_con_diseno_del_panel",
+        "test_en_resueltas_salen_los_dos_distintivos",
+        "test_en_cerradas_solo_sale_el_distintivo_cerrado",
+        "test_una_abierta_conserva_su_unico_distintivo",
+        "test_cierre_directo_no_muestra_resuelto_sin_filtro",
+        "test_los_mensajes_de_confirmacion_avisan_la_accion",
+        "test_el_comentario_de_la_plantilla_no_se_imprime",
+        "test_detalle_con_actividad_abierta_y_seguimiento_unido",
+        "test_graficos_con_titulos_hover_y_colores",
+        "test_tecnicos_en_tarjetas_con_foto_y_semaforo",
+        "test_ventanita_compacta_y_unificada"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_dashboard_rol_tecnico",
+    "clases": {
+      "RolActualTecnicosTest": [
+        "test_rol_actual_visible_solo_con_permiso_y_conserva_rol_base",
+        "test_mismo_rol_solo_muestra_base"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_decision_asignacion",
+    "clases": {
+      "DecisionAsignacionTests": [
+        "test_urgente_usa_ocupacion_y_no_conteo",
+        "test_alta_prioriza_predeterminado_solo_en_empate",
+        "test_margen_es_en_puntos_porcentuales",
+        "test_capacidad_incluye_peso_nuevo_ticket",
+        "test_rotacion_utiliza_orden_y_id_en_empate",
+        "test_configuracion_invalida_se_rechaza"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_diagnostico_consecutivos",
+    "clases": {
+      "DiagnosticoConsecutivosTest": [
+        "test_detecta_duplicados_globales_y_eliminados_sin_modificar",
+        "test_limite_valida_y_puede_ocultar_identificadores"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_edicion_servicio",
+    "clases": {
+      "EdicionConConsecutivoTest": [
+        "test_edicion_ajax_preserva_identidad_y_rechaza_ajeno",
+        "test_save_base_no_permite_eludir_identidad_ni_ans",
+        "test_loaddata_actualiza_existente_sin_cambiar_identidad",
+        "test_loaddata_rechaza_cambio_de_identidad_y_alta_directa"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_eliminar_usuario_retorno",
+    "clases": {
+      "EliminarUsuarioRetornoTests": [
+        "test_conserva_pestana_y_filtros_al_eliminar",
+        "test_sin_filtros_vuelve_a_la_lista"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_estado_bd_ans",
+    "clases": {
+      "DiagnosticoBaseANSTest": [
+        "test_solo_muestra_metadatos_y_estado_de_migraciones",
+        "test_error_no_expone_detalles_de_conexion",
+        "test_no_crea_sqlite_inexistente"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_exportes",
+    "clases": {
+      "ExportesCorporativosTest": [
+        "test_reporte_con_graficas_y_estilo",
+        "test_tickets_con_resumen_por_estado",
+        "test_datos_no_se_interpretan_como_formulas",
+        "test_auditoria_y_zona_filtran_todas_las_filas"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_fase5_alertas_ans",
+    "clases": {
+      "AlertasANSVerificadasTests": [
+        "test_historico_desconocido_no_genera_alertas_definitivas",
+        "test_vencimiento_verificado_se_avisa_una_sola_vez"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_helpers",
+    "clases": {},
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_inmutabilidad_consecutivo",
+    "clases": {
+      "IdentidadTicketInmutableTest": [
+        "test_save_rechaza_cambio_de_identidad",
+        "test_update_y_bulk_update_rechazan_cambio_de_identidad",
+        "test_actualizar_y_restaurar_no_exigen_consecutivo",
+        "test_guardar_instancia_tras_eliminacion_fisica_no_la_reinserta"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_lote_consecutivos",
+    "clases": {
+      "LoteConsecutivosTest": [
+        "test_lote_reserva_antes_de_transaccion_y_conserva_ans",
+        "test_fallo_del_segundo_revierte_lote_no_las_reservas",
+        "test_ticket_duplicado_rechazado_antes_de_reservar",
+        "test_reserva_duplicada_no_inserta_lote",
+        "test_comando_carga_reserva_para_cada_ticket"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_mi_panel_consecutivos",
+    "clases": {
+      "MiPanelConsecutivosTest": [
+        "test_vista_no_esta_envuelta_por_atomic_requests",
+        "test_altas_reales_prefijos_distintos_no_recorren_historial",
+        "test_fallo_de_guardado_revierte_ticket_pero_no_reserva",
+        "test_eliminacion_fisica_no_reutiliza_consecutivo",
+        "test_no_guarda_si_la_reserva_no_asigna_consecutivo",
+        "test_sqlite_rechaza_alta_dentro_de_transaccion_externa",
+        "test_atomic_requests_restaura_transaccion_despues_de_reservar"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_mi_zona",
+    "clases": {
+      "MiZonaSupervisorTest": [
+        "test_mi_panel_muestra_zona_y_supervisor",
+        "test_presionar_crea_comentario_y_avisa",
+        "test_seguimiento_mueve_ticket_al_indicador_sin_duplicarlo",
+        "test_grafico_incluye_mas_de_seis_puntos_propios",
+        "test_presionar_ajeno_da_404",
+        "test_presionar_sin_mensaje_ni_tecnico_falla",
+        "test_dashboard_de_zona_con_metricas",
+        "test_muestra_zona_de_seguimiento_y_sus_metricas_solo_con_tickets_propios",
+        "test_al_quitar_usuario_de_zona_no_muestra_su_supervisor",
+        "test_ranking_y_alertas_usan_carpetas_y_no_puntos_de_venta",
+        "test_indicador_ans_vencido_incluye_las_cuentas_de_su_carpeta",
+        "test_graficas_usan_datos_globales_de_sus_zonas_sin_selector_de_zona",
+        "test_tabla_punto_muestra_todos_los_puntos_y_sus_tickets",
+        "test_tabla_punto_cuenta_ans_vencidos_aun_sin_detalle",
+        "test_presionar_zona_avisa_supervisores",
+        "test_presionar_zona_lleva_al_admin_a_sus_zonas",
+        "test_presionar_zona_ajena_da_404"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_monitoreo_zonas",
+    "clases": {
+      "MonitoreoZonasAdminTest": [
+        "test_elementos_del_supervisor_se_cargan_una_sola_vez",
+        "test_ve_zonas_agrupadas_por_supervisor",
+        "test_ojito_abre_detalle_de_cuentas_de_zona_en_modo_lectura",
+        "test_detalle_admin_no_permite_acceso_a_tecnico_ni_zona_inexistente",
+        "test_muestra_ans_y_prioridad_en_tarjetas_de_cuenta",
+        "test_muestra_accion_presionar_en_lugar_de_quitar_si_ans_esta_por_vencer",
+        "test_admin_presiona_al_tecnico_solo_para_ticket_activo_con_ans_alertable",
+        "test_admin_puede_quitar_cuentas_seleccionadas_sin_borrarlas_de_mi_lista",
+        "test_quitar_cuenta_de_otra_zona_no_la_mueve",
+        "test_admin_puede_cambiar_color_de_la_zona_con_la_paleta",
+        "test_sin_zonas_muestra_aviso",
+        "test_buscar_cuentas_por_nombre_o_correo",
+        "test_filtro_zona_mira_lugares_de_tickets",
+        "test_zona_sigue_visible_si_al_dueno_le_cambian_el_rol",
+        "test_sacar_cuenta_de_la_zona",
+        "test_eliminar_zona_no_borra_la_gente",
+        "test_no_admin_no_administra",
+        "test_crear_zona_para_supervisor",
+        "test_crear_zona_exige_nombre_y_no_duplica",
+        "test_asignar_cuenta_a_la_zona",
+        "test_ficha_cuenta_con_todo_el_detalle",
+        "test_ficha_usuario_es_su_vista_principal",
+        "test_ficha_tecnico_muestra_lo_que_atiende_y_su_calificacion",
+        "test_filas_del_monitoreo_llevan_a_la_vista_principal",
+        "test_ficha_cuenta_inexistente_404",
+        "test_renombrar_zona",
+        "test_renombrar_zona_no_duplica",
+        "test_auditoria_registra_cambios_y_se_ve",
+        "test_fab_en_admin_y_supervisor",
+        "test_supervisor_renombra_su_zona",
+        "test_quitar_zona_saca_de_la_lista",
+        "test_quitar_saca_de_donde_este",
+        "test_tabla_con_badge_de_zona_y_rol_punto_de_venta",
+        "test_badge_de_zona_de_otro_supervisor_tambien_se_ve",
+        "test_agregar_avisa_al_supervisor",
+        "test_quitar_avisa_al_supervisor",
+        "test_crear_zona_avisa_al_supervisor",
+        "test_admin_crea_carpeta_para_supervisor",
+        "test_crear_zona_sin_nombre_no_rompe"
+      ],
+      "MonitoreoObservadorDetalleTest": [
+        "test_agrupa_por_zona_con_detalle",
+        "test_monitoreo_es_tablero_con_graficos_y_tablas",
+        "test_zonas_a_cargo_bajan_a_las_zonas",
+        "test_sin_zona_se_muestra_como_grupo_para_que_cuadre_el_total",
+        "test_miembro_muestra_datos_reales_aunque_sean_de_otro_punto",
+        "test_avisos_bajan_desde_el_usuario",
+        "test_respuestas_de_admin_no_salen_en_ultimas",
+        "test_respuestas_muestran_tres_y_resto_con_scroll",
+        "test_respuestas_se_consultan_solo_para_correos_permitidos",
+        "test_detalles_abre_la_ficha_del_ticket_en_lectura",
+        "test_presionar_tecnico_envia_mensaje_y_avisa",
+        "test_presionar_fuera_de_alcance_da_404",
+        "test_presionar_sin_mensaje_avisa",
+        "test_ficha_fuera_de_alcance_da_404",
+        "test_observador_se_une_a_la_conversacion",
+        "test_chat_muestra_badge_de_tecnico_y_observador",
+        "test_observador_no_responde_fuera_de_alcance"
+      ],
+      "PanelSupervisorTest": [
+        "test_el_panel_esta_solo_en_mi_lista",
+        "test_la_cuenta_de_mi_lista_sale_en_su_zona",
+        "test_el_punto_asignado_ya_no_se_pinta_en_mi_lista",
+        "test_una_zona_sin_cuentas_sigue_visible",
+        "test_los_datos_van_en_json_para_el_buscador_de_la_derecha"
+      ],
+      "PanelSupervisorDosPanelesTest": [
+        "test_solo_mi_lista_trae_el_panel_de_dos_columnas",
+        "test_el_panel_de_la_derecha_trae_a_sus_usuarios_en_json",
+        "test_el_panel_no_quita_nada_de_lo_que_ya_habia",
+        "test_en_usuarios_sigue_la_tabla_de_todos"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_motor_ans",
+    "clases": {
+      "MotorANSTest": [
+        "test_estados_y_limite_exacto",
+        "test_resolucion_y_cierre_al_limite_y_despues",
+        "test_reapertura_reanuda_plazo_original",
+        "test_historico_desconocido_y_provisional",
+        "test_ajuste_y_zona_horaria",
+        "test_umbral_configurable_no_cambia_limite",
+        "test_rechaza_fechas_sin_zona",
+        "test_ajustes_antes_y_despues_de_resolver_o_cerrar",
+        "test_orden_ambiguo_o_cadena_incompleta_no_afirma_cumplimiento"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_motor_ans_historial",
+    "clases": {
+      "HistorialANSPersistidoTest": [
+        "test_agrupacion_reutiliza_resultados_sin_consultas",
+        "test_lote_ambos_modos_equivale_a_evaluaciones_separadas",
+        "test_lote_verificado_terminal_con_historial_conserva_ambos_resultados",
+        "test_panel_comparte_instantanea_entre_metricas_y_series",
+        "test_resumen_y_atencion_comparten_instantanea_ans",
+        "test_dos_ciclos_y_ajuste_posterior_no_cambia_primero",
+        "test_orden_ambiguo_y_version_incompleta",
+        "test_lotes_ajustados_consultan_numero_constante_y_no_guardan_cache",
+        "test_historicos_provisionales_cargan_categorias_por_lote",
+        "test_reapertura_sin_terminal_no_produce_cumplimiento_verificado",
+        "test_resolucion_duplicada_invalida_eventos_posteriores",
+        "test_evento_de_ciclo_incompleto_no_se_da_por_verificado",
+        "test_consultas_constantes_en_lotes_y_reporte",
+        "test_dashboard_tecnico_no_consulta_ajustes_por_ticket"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_mysql_asignacion_aislada",
+    "clases": {
+      "AsignacionMySQLAisladaTest": [
+        "test_cobertura_preferencia_y_sin_candidatos",
+        "test_asignaciones_simultaneas_respetan_capacidad"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_mysql_calificaciones_aislado",
+    "clases": {
+      "CalificacionesConcurrentesMySQLTest": [
+        "test_alternancia_y_ticket_con_conexiones_independientes"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_mysql_consecutivos_aislado",
+    "clases": {
+      "ConcurrenciaMySQLAisladaTest": [
+        "test_creaciones_concurrentes",
+        "test_rollback_y_eliminacion_no_reutilizan",
+        "test_autoasignacion_real_con_bloqueo"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_mysql_milista_aislado",
+    "clases": {
+      "UnicidadMiListaMySQLTest": [
+        "test_indice_por_usuario_punto_y_correo_y_vacios",
+        "test_reparacion_0063_repetible_tras_indice_ausente"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_observador",
+    "clases": {
+      "ObservadorListaTest": [
+        "test_agregar_persona_sin_usuario_guarda_el_correo",
+        "test_agregar_persona_con_usuario_lo_enlaza",
+        "test_agregar_dos_veces_no_duplica",
+        "test_mi_lista_no_falla_con_persona_sin_usuario",
+        "test_mi_lista_solo_cuenta_los_tickets_de_esa_persona",
+        "test_mi_lista_es_solo_el_panel_de_zonas",
+        "test_panel_mi_lista_muestra_ans_y_prioridad",
+        "test_panel_de_punto_muestra_sus_tickets_ans_para_presionar",
+        "test_exportar_no_falla_con_persona_sin_usuario",
+        "test_no_ve_personas_de_zonas_ajenas",
+        "test_mi_lista_cuenta_todos_los_tickets_de_sus_cuentas",
+        "test_otro_observador_no_roba_elementos",
+        "test_filtro_por_texto",
+        "test_filtro_por_zona",
+        "test_filtro_activos_exige_ticket_abierto",
+        "test_filtro_alerta_exige_urgente_y_abierto",
+        "test_orden_por_nombre",
+        "test_orden_por_abiertos",
+        "test_usuarios_muestra_el_total_sin_filtro",
+        "test_usuarios_trae_tabla_total_para_meter_a_zona",
+        "test_panel_es_tablero_con_indicadores_propios",
+        "test_monitoreo_usa_kpis_estandar_con_destinos_existentes",
+        "test_graficas_monitoreo_se_filtran_por_carpeta_y_muestran_tipos_compartidos",
+        "test_panel_sin_duplicados_y_con_buscador",
+        "test_buscador_del_panel_agrega_a_la_lista",
+        "test_cuenta_creada_se_ve_aunque_no_tenga_tickets",
+        "test_panel_muestra_el_tecnico_de_cada_cuenta",
+        "test_panel_es_el_monitoreo_por_zonas",
+        "test_menu_lateral_sin_panel_y_monitoreo_primero",
+        "test_usuarios_y_lista_sin_botones_duplicados",
+        "test_entrada_del_observador_es_monitoreo"
+      ],
+      "ObservadorAuditoriaMiListaTest": [
+        "test_mi_lista_trae_el_historial_con_su_tabla",
+        "test_mi_lista_trae_los_filtros_del_historial",
+        "test_los_contadores_de_hoy_y_de_la_semana_van_en_el_contexto",
+        "test_historial_no_muestra_los_registros_de_otro_supervisor",
+        "test_historial_respeta_el_permiso_de_la_zona",
+        "test_el_historial_no_ofrece_la_exportacion_del_administrador"
+      ],
+      "ObservadorPermisosTest": [
+        "test_otro_rol_no_entra"
+      ],
+      "ObservadorBuscadorTest": [
+        "test_busca_por_nombre",
+        "test_no_busca_fuera_de_sus_zonas",
+        "test_filtro_tipo_punto",
+        "test_filtro_tipo_persona",
+        "test_marca_que_ya_esta_en_la_lista"
+      ],
+      "ObservadorCrearZonaTest": [
+        "test_admin_puede_desmarcar_opciones_al_crear_zona",
+        "test_usuarios_trae_el_boton_y_la_ventana_de_crear_zona",
+        "test_crear_zona_la_deja_a_su_nombre_y_abre_la_tabla",
+        "test_recien_creada_propone_meterle_puntos_de_venta",
+        "test_la_ventana_solo_sale_por_su_zona",
+        "test_zona_creada_sale_en_el_menu_de_zona_de_la_tabla",
+        "test_zona_creada_se_ve_en_monitoreo_estando_vacia",
+        "test_el_filtro_de_zona_encuentra_a_la_gente_de_esa_zona",
+        "test_crear_zona_sin_nombre_no_crea_y_avisa",
+        "test_crear_zona_repite_nombre_no_duplica_y_avisa",
+        "test_crear_zona_guarda_las_notificaciones_del_formulario",
+        "test_crear_zona_sin_permiso_de_exportar_no_lo_deja_marcado",
+        "test_crear_zona_deja_auditoria",
+        "test_crear_zona_de_este_observador_no_toca_las_de_los_demas",
+        "test_zona_creada_desde_usuarios_se_ve_en_zonas"
+      ],
+      "ObservadorTablaUnicaDatosTest": [
+        "test_ubicacion_cae_al_punto_del_ticket_si_la_cuenta_no_tiene",
+        "test_cuentas_de_mi_lista_muestran_sus_datos_reales",
+        "test_tabla_unica_incluye_a_quien_tiene_tickets_pero_no_cuenta",
+        "test_no_pinta_a_la_gente_de_las_zonas_ajenas",
+        "test_no_muestra_el_contador_de_tickets_fuera",
+        "test_los_filtros_van_justo_encima_de_la_tabla",
+        "test_la_busqueda_no_se_reemplaza_por_javascript"
+      ],
+      "ObservadorIndicadoresSonEnlacesTest": [
+        "test_los_del_monitoreo_llevan_a_su_seccion",
+        "test_los_de_usuarios_llevan_a_lo_que_nombran",
+        "test_no_queda_ningun_indicador_como_caja_muda"
+      ],
+      "ObservadorExportarAuditoriaTest": [
+        "test_el_boton_de_excel_esta_en_su_auditoria",
+        "test_descarga_solo_lo_que_es_suyo",
+        "test_si_su_zona_no_permite_no_hay_boton_ni_descarga",
+        "test_sin_zonas_no_ofrece_el_boton",
+        "test_otro_rol_no_llega_a_la_descarga"
+      ],
+      "ObservadorPapeleraDelPanelTest": [
+        "test_el_panel_ofrece_la_papelera",
+        "test_quitar_varios_bota_las_que_son_suyas",
+        "test_lo_que_no_sea_un_id_no_cae",
+        "test_sin_post_no_hace_nada"
+      ],
+      "ObservadorZonasConIconosTest": [
+        "test_cada_zona_lleva_icono_y_sus_acciones",
+        "test_el_campo_de_renombrar_empieza_oculto"
+      ],
+      "ZonasConAccionesEnLasTresVistasTest": [
+        "test_el_monitoreo_ofrece_ver_editar_y_borrar",
+        "test_el_panel_de_mi_lista_también",
+        "test_borrar_desde_el_monitoreo_vuelve_al_monitoreo",
+        "test_renombrar_desde_el_panel_vuelve_al_panel",
+        "test_el_panel_de_derecha_se_puede_retirar_de_verdad",
+        "test_sin_volver_sigue_landed_en_las_zonas"
+      ],
+      "PaletaDeColorDeLasCarpetasTest": [
+        "test_las_tres_vistas_ofrecen_la_gota_y_la_paleta",
+        "test_monitoreo_muestra_color_y_acceso_a_gestion_de_la_zona",
+        "test_el_color_elegido_se_guarda_y_pinta",
+        "test_un_color_de_fuera_de_la_paleta_no_se_guarda",
+        "test_sin_color_vuelve_a_la_del_estado"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_panel_mis_solicitudes",
+    "clases": {
+      "MisSolicitudesPanelTest": [
+        "test_chip_resueltos_muestra_datos",
+        "test_pestana_muestra_todo_lo_asignado",
+        "test_rango_30_dias_sigue_disponible",
+        "test_solo_las_suyas",
+        "test_busqueda_y_mostrar_todo_comparten_tarjetas_y_tabla",
+        "test_estado_vacio_ofrece_salida",
+        "test_todas_muestra_resueltos"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_panel_tabs",
+    "clases": {
+      "PestanasPanelTest": [
+        "test_pestanas_sin_corporativo",
+        "test_sin_asignar_muestra_solo_sin_tecnico",
+        "test_sin_asignar_prioriza_fecha_reciente_sobre_prioridad",
+        "test_hover_con_el_color_del_indicador",
+        "test_sin_asignar_sale_del_lateral",
+        "test_calificacion_vive_en_el_lateral"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_papelera_usuario",
+    "clases": {
+      "PapeleraDelUsuario": [
+        "test_mi_panel_busca_codigo_hd_sin_ceros_ni_guion",
+        "test_contadores_con_filtro_solo_incluyen_tickets_propios",
+        "test_resueltas_excluye_cierres_directos",
+        "test_el_usuario_cancela_su_solicitud_desde_mi_panel",
+        "test_tambien_puede_cancelar_una_que_ya_esta_en_progreso",
+        "test_tampoco_puede_cancelar_la_solicitud_de_otro",
+        "test_el_formulario_generico_tambien_lo_deja_cancelar",
+        "test_su_papelera_solo_muestra_lo_suyo",
+        "test_el_menu_muestra_cuantas_cancelo",
+        "test_restaura_su_solicitud_sin_ayuda_del_admin",
+        "test_no_puede_restaurar_la_papelera_de_otro",
+        "test_purga_definitiva_solo_del_propio",
+        "test_el_admin_sigue_viendo_la_papelera_general",
+        "test_al_cancelar_se_avisa_al_tecnico_asignado",
+        "test_el_contador_marca_lo_nuevo_y_baja_al_revisarlo",
+        "test_cancelar_una_solicitud_no_cuenta_como_abierta",
+        "test_lo_que_esta_en_la_papelera_no_cuenta"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_portal_ans",
+    "clases": {
+      "PortadaAnsTest": [
+        "test_la_portada_trae_la_seccion_de_tiempos_ans",
+        "test_tiene_un_desplegable_por_prioridad",
+        "test_cada_desplegable_explica_que_evalua_en_ese_nivel",
+        "test_las_horas_coinciden_con_el_sla_de_verdad",
+        "test_explica_que_el_tiempo_es_en_horas_habiles",
+        "test_el_cronometro_del_ans_que_ya_hay_en_el_sistema_sigue_ahí",
+        "test_la_portada_sigue_sirviendo_para_reportar"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_predeploy_ans",
+    "clases": {
+      "PanelAnsFilterTest": [
+        "test_filters_use_real_ans_without_field_error_or_other_technician"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_predeploy_security",
+    "clases": {
+      "PrivateMediaAndUploadTest": [
+        "test_redirect_allows_local_path_but_rejects_external_url",
+        "test_admin_and_ticket_redirects_reject_scheme_relative_hosts",
+        "test_direct_ticket_attachment_url_is_not_public",
+        "test_spoofed_image_and_svg_are_rejected",
+        "test_valid_image_is_verified_and_rewound",
+        "test_invalid_pdf_is_rejected",
+        "test_pdf_with_signature_and_end_marker_is_accepted_as_attachment"
+      ],
+      "AttachmentAuthorizationTest": [
+        "test_ajax_rejects_forged_image_without_changing_ticket",
+        "test_other_user_cannot_access_attachment_metadata",
+        "test_empty_emails_do_not_grant_attachment_ownership",
+        "test_ticket_attachment_view_checks_ownership_and_blocks_direct_url",
+        "test_legacy_svg_content_type_is_always_downloaded"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_rendimiento_calificacion",
+    "clases": {
+      "RendimientoCalificacionTest": [
+        "test_resumen_y_medicion"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_rendimiento_contadores",
+    "clases": {
+      "RendimientoContadoresTest": [
+        "test_consultas_y_contadores_para_staff",
+        "test_bandeja_sin_asignar_conserva_contexto_de_vista",
+        "test_conteo_no_se_comparte_entre_peticiones",
+        "test_consultas_usuario",
+        "test_total_se_reutiliza_solo_para_usuario_y_rol_de_la_peticion",
+        "test_menu_observador_cuenta_solo_su_lista"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_rendimiento_dashboard_mes",
+    "clases": {
+      "ConteoMesDashboardTest": [
+        "test_equivale_a_los_conteos_individuales_y_respeta_filtros"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_rendimiento_glpi_ajax",
+    "clases": {
+      "FiltroUsuariosGlpiTest": [
+        "test_configuracion_glpi_se_lee_una_vez_por_peticion",
+        "test_medir_filtro_ajax_ante_glpi_lento",
+        "test_apertura_normal_y_sincronizacion_forzada_se_conservan",
+        "test_busqueda_tecnicos_reutiliza_perfiles_obtenidos_en_la_peticion",
+        "test_busqueda_reintenta_si_primera_consulta_no_da_perfiles",
+        "test_contadores_usuarios_equivalen_a_conteos_individuales"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_reportes_tiempo_resolucion",
+    "clases": {
+      "TiempoResolucionUsuariosTests": [
+        "test_promedio_horas_y_minutos_excluye_cierre_directo",
+        "test_usuarios_con_mismo_nombre_se_separan_y_correo_se_normaliza",
+        "test_duplicados_y_fechas_invalidas_no_distorsionan_promedio",
+        "test_tiempo_largo_valido_no_se_descarta",
+        "test_filtros_limitan_tickets_por_fecha_de_creacion_y_usuario",
+        "test_filtros_de_categoria_prioridad_y_tecnico_se_respetan"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_reserva_consecutivo",
+    "clases": {
+      "ReservaConsecutivoTest": [
+        "test_reservas_son_monotonicas_y_sobreviven_al_rollback_posterior",
+        "test_reserva_previa_tickets_prefijos_distintos_y_rollback",
+        "test_sqlite_rechaza_reserva_en_transaccion_externa",
+        "test_no_reinicia_si_falta_fila_o_esta_agotada",
+        "test_indice_exige_unicidad_solo_para_consecutivos_presentes",
+        "test_inicializacion_considera_eliminados_y_detecta_duplicados"
+      ],
+      "MigracionSecuenciaTest": [
+        "test_duplicados_rechazados_antes_de_crear_tabla",
+        "test_inicializacion_real_de_migracion_con_historial"
+      ],
+      "ReservaMotoresSimuladosTest": [
+        "test_sqlserver_solicita_numero_nativo",
+        "test_confirma_en_conexion_independiente",
+        "test_falla_cerrado_y_revierte_si_no_hay_fila"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_reserva_identificada",
+    "clases": {
+      "ReservaIdentificadaTest": [
+        "test_consumo_unico_y_rollback_posterior",
+        "test_rechaza_consumo_en_transaccion_externa"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_resolucion_contadores",
+    "clases": {
+      "ContadoresResolucionTest": [
+        "test_resuelto_y_cierre_directo_se_cuentan_por_separado"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_runner_sin_red",
+    "clases": {
+      "RunnerSinRed": []
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_secure_json",
+    "clases": {
+      "SecureJsonTest": [
+        "test_script_end_tag_cannot_escape_json_element"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_sugerencia_categoria",
+    "clases": {
+      "CatalogoDePrueba": [],
+      "SugerenciaPuntosDeVenta": [
+        "test_cajon_que_no_abre",
+        "test_impresora_del_pos",
+        "test_pos_hardware",
+        "test_pos_software_se_traba",
+        "test_internet_sin_servicio_es_infraestructura_urgente",
+        "test_facturacion_electronica",
+        "test_la_facturacion_electronica_tambien_cubre_el_pos",
+        "test_el_reporte_no_va_al_cajon",
+        "test_una_impresora_de_oficina_no_es_la_del_pos",
+        "test_inventario_y_precios",
+        "test_lector_y_balanza",
+        "test_sincronizacion_con_siesa"
+      ],
+      "SugerenciaSoporteTI": [
+        "test_correo",
+        "test_instalacion_de_software",
+        "test_actualizaciones_y_parches",
+        "test_navegador_y_aplicaciones_web",
+        "test_microsoft_365",
+        "test_impresora_de_oficina_no_es_la_del_pos",
+        "test_portatil_de_oficina_no_es_hardware_de_pos"
+      ],
+      "SugerenciaCriterio": [
+        "test_texto_corto_no_sugiere",
+        "test_sin_coincidencia_cae_en_el_comodin",
+        "test_una_sola_palabra_no_alcanza",
+        "test_categoria_inactiva_no_sugiere",
+        "test_la_descripcion_refina_el_titulo",
+        "test_tildes_y_signos_no_importan",
+        "test_plurales_y_terminaciones",
+        "test_desempate_por_urgencia",
+        "test_desempate_es_estable_entre_lecturas",
+        "test_umbral_minimo"
+      ],
+      "SugerenciaTextoPegado": [
+        "test_punto_de_venta_completo",
+        "test_umbral_de_auto_es_mas_bajo_que_el_de_sugerencia",
+        "test_texto_muy_corto_no_propone_nada",
+        "test_comodin_no_se_come_los_casos_especificos"
+      ],
+      "JsCategoriaEstatica": [
+        "test_no_llama_a_funciones_que_no_existen",
+        "test_escucha_pegar_y_arrastrar",
+        "test_umbrales_vienen_del_servidor",
+        "test_el_js_completo_parsea"
+      ],
+      "DatosParaElNavegador": [
+        "test_lleva_pesos_umbrales_y_categorias",
+        "test_toda_categoria_nueva_tiene_palabras",
+        "test_indice_tolera_tildes"
+      ],
+      "QueCubreCadaCategoria": [
+        "test_toda_categoria_del_catalogo_tiene_descripcion",
+        "test_las_descripciones_no_se_repiten",
+        "test_el_submenu_va_dentro_del_apartado_categoria",
+        "test_el_submenu_trae_sus_ganchos",
+        "test_el_submenu_no_pinta_comentarios"
+      ],
+      "SubcategoriasSiesaEntendiblesTest": [
+        "test_la_migracion_renombra_las_subcategorias_viejas",
+        "test_la_0016_deja_una_sola_categoria_de_facturacion_electronica",
+        "test_los_nombres_nuevos_siguen_con_descripcion_y_palabras"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_tecnico_seguimiento",
+    "clases": {
+      "BaseTecnicoTest": [],
+      "MenuTecnicoTest": [
+        "test_el_tecnico_ve_las_tres_secciones_en_el_menu",
+        "test_el_punto_de_venta_no_ve_esas_secciones",
+        "test_el_observador_no_ve_esas_secciones",
+        "test_el_tecnico_puede_crear_y_editar_categorias",
+        "test_el_enlace_publico_de_categorias_lleva_al_tecnico_a_gestion",
+        "test_el_tecnico_no_puede_desactivar_ni_eliminar_categorias",
+        "test_observador_consulta_categorias_sin_accion_para_crear_ticket"
+      ],
+      "PapeleraTecnicoTest": [
+        "test_el_tecnico_entra_a_la_papelera",
+        "test_el_punto_de_venta_no_entra",
+        "test_el_papelera_muestra_lo_que_el_tecnico_borro",
+        "test_el_tecnico_restaura_un_ticket",
+        "test_el_tecnico_purga_un_ticket",
+        "test_el_ticket_borrado_deja_de_salir_en_su_panel"
+      ],
+      "HistorialTecnicoTest": [
+        "test_historial_enriquece_respuestas_y_cierres_con_ficha_de_trazabilidad",
+        "test_ve_los_tickets_que_resolvio",
+        "test_ve_las_respuestas_que_escribio",
+        "test_el_historial_une_respuestas_y_resueltos_en_una_sola_tabla",
+        "test_el_mas_reciente_sale_primero",
+        "test_el_filtro_por_tipo_separa_las_dos_fuentes",
+        "test_busca_por_codigo_y_por_titulo",
+        "test_no_mezcla_lo_de_los_demas_tecnicos",
+        "test_el_filtro_de_busqueda_alcanza_a_los_mensajes",
+        "test_las_respuestas_internas_tambien_cuentan",
+        "test_pagina_cuando_hay_mas_de_lo_que_cabe",
+        "test_las_paginas_no_se_repiten_ni_dejan_nada_fuera",
+        "test_los_siguientes_son_todos_los_anteriores",
+        "test_la_ultima_pagina_no_se_queda_corta",
+        "test_una_pagina_que_no_existe_se_vuelve_a_la_ultima",
+        "test_los_indicadores_reflejan_las_dos_fuentes",
+        "test_no_pasa_un_union_por_la_base",
+        "test_el_punto_de_venta_no_entra_al_historial"
+      ],
+      "MonitoreoTecnicoTest": [
+        "test_muestra_resumen_visual_priorizando_alertas_ans",
+        "test_cuenta_los_tickets_por_vencer",
+        "test_cada_ficha_lleva_el_cronometro_corriendo",
+        "test_la_ventana_explicativa_tambien_esta_aqui",
+        "test_el_ticket_que_no_va_justo_no_sale",
+        "test_los_tickets_resueltos_no_entran",
+        "test_la_tabla_de_tickets_es_el_destino_de_los_indicadores",
+        "test_dice_desde_que_zona_lo_presionan",
+        "test_el_punto_del_ticket_tambien_dice_la_zona",
+        "test_sin_zonas_la_seccion_existe_y_lo_dice",
+        "test_ve_la_presion_de_los_supervisores",
+        "test_el_mensaje_normal_no_es_presion",
+        "test_no_ve_la_presion_de_los_demas_tecnicos",
+        "test_la_presion_muestra_quien_y_que_ticket",
+        "test_cuenta_los_resueltos_de_hoy",
+        "test_el_observador_no_entra",
+        "test_el_punto_de_venta_no_entra"
+      ],
+      "MarcaDePresionTest": [
+        "test_el_boton_del_observador_marca_el_mensaje",
+        "test_el_boton_del_punto_de_venta_marca_el_mensaje",
+        "test_una_respuesta_cualquiera_no_se_marca"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_tecnicos_panel",
+    "clases": {
+      "AjusteGlobalActividadGlpi": [
+        "test_la_actividad_glpi_esta_oculta_por_defecto",
+        "test_apagado_el_bloque_no_aparece_en_mi_panel",
+        "test_apagado_el_bloque_no_aparece_en_el_dashboard",
+        "test_ajustes_muestra_el_interruptor_solo_a_administradores",
+        "test_guardar_desde_ajustes_apaga_y_prende_el_bloque",
+        "test_guardar_el_resto_de_la_config_no_prende_el_bloque_solo"
+      ],
+      "ModalTecnicosActivos": [
+        "test_lista_los_tecnicos_activos_con_sus_datos",
+        "test_el_disponible_va_primero",
+        "test_un_tecnico_no_se_califica_a_si_mismo"
+      ],
+      "CalificacionConPulgares": [
+        "test_el_clic_del_pulgar_apunta_a_la_ruta_del_tecnico",
+        "test_el_voto_por_ticket_manda_el_ticket_al_servidor",
+        "test_el_usuario_califica_y_queda_registrado",
+        "test_votar_otra_vez_quita_el_voto",
+        "test_cambiar_de_opinion_reemplaza_el_voto",
+        "test_cada_persona_vota_una_sola_vez",
+        "test_el_observador_no_califica",
+        "test_no_se_califica_a_un_usuario_normal",
+        "test_el_tecnico_ve_los_pulgares_en_su_panel",
+        "test_cobertura_cuenta_tickets_resueltos_distintos",
+        "test_sin_votos_el_panel_no_enseña_porcentaje",
+        "test_tecnico_conectado_aparece_como_disponible"
+      ],
+      "TomarTicketTest": [
+        "test_tomar_sin_asignar",
+        "test_tomar_de_otro_tecnico_reasigna",
+        "test_tomar_propio_no_hace_nada",
+        "test_cola_muestra_tomar_en_los_que_no_son_mios"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_ticket_confirmacion",
+    "clases": {
+      "ConfirmacionTicketTest": [
+        "test_informa_cuando_sigue_sin_tecnico",
+        "test_informa_cuando_ya_hay_tecnico"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_usuario_password_panel",
+    "clases": {
+      "UsuarioPanelPasswordTest": [
+        "test_editar_con_clave_vacia_conserva_la_clave",
+        "test_clave_nueva_solo_cambia_cuando_se_escribe",
+        "test_edicion_no_expone_clave_actual_y_permite_revelar_la_nueva"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_usuarios_indicadores",
+    "clases": {
+      "UsuariosIndicadoresTests": [
+        "test_pestana_observadores_muestra_solo_su_rol",
+        "test_indicador_cuenta_puntos_sin_tickets_en_pagina_y_api",
+        "test_filtros_combinados_y_busqueda_glpi"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_usuarios_panel",
+    "clases": {
+      "AccesosPanelTest": [
+        "test_en_linea_cuenta_latido_y_login",
+        "test_nuevos_esta_semana",
+        "test_ultimo_acceso_en_fecha_y_hora",
+        "test_punto_verde_al_principio_del_nombre",
+        "test_sin_numero_y_estado_en_verde",
+        "test_boton_glpi_cuadradito",
+        "test_ficha_ajax_trae_datos_frescos",
+        "test_buscador_en_vivo_sin_recarga",
+        "test_js_muestra_fecha_absoluta"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_vinculacion_glpi",
+    "clases": {
+      "VinculacionGlpiTests": [
+        "test_vincula_existente_sin_crear_duplicado",
+        "test_crea_cuando_no_existe",
+        "test_error_o_id_ocupado_no_se_asignan"
+      ],
+      "BuscarCorreoGlpiTests": [
+        "test_solo_acepta_coincidencia_exacta_y_resultado_completo"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_webhook",
+    "clases": {
+      "WebhookSeguroTest": [
+        "test_secret_malo_da_403",
+        "test_sin_secret_en_prod_rechaza",
+        "test_secreto_unicode_invalido_no_produce_error_500",
+        "test_rechaza_json_que_no_es_objeto_y_cuerpo_grande",
+        "test_rechaza_json_excesivamente_anidado",
+        "test_secret_valido_acepta_objeto_json"
+      ]
+    },
+    "funciones": []
+  },
+  {
+    "modulo": "apps.tickets.test_zonas_observador",
+    "clases": {
+      "ZonasObservadorTest": [
+        "test_crear_zona",
+        "test_crear_zona_exige_nombre",
+        "test_crear_zona_no_duplica_nombre",
+        "test_otro_observador_puede_repetir_el_nombre",
+        "test_asignar_y_sacar_miembro",
+        "test_eliminar_zona_deja_la_gente_sin_zona",
+        "test_detalle_muestra_tickets_y_respuestas",
+        "test_detalle_no_muestra_zona_ajena_ni_sus_tickets",
+        "test_sin_rol_de_observador_no_entra"
+      ]
+    },
+    "funciones": []
+  }
+]

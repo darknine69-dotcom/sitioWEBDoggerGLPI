@@ -281,6 +281,11 @@ html[data-theme="dark"] .dashboard-greeting-meta .dogger-header-clock time { col
 .ans-ticket-popup { position:fixed; z-index:9999; width:260px; max-width:calc(100vw - 24px); padding:10px; border:1px solid #dce5ef; border-radius:10px; background:#fff; color:#172b4d; box-shadow:0 10px 28px rgba(15,23,42,.18); font-size:12px; }
 .ans-ticket-popup[hidden] { display:none; }.ans-ticket-popup strong { display:block; margin:0 0 6px; }.ans-ticket-popup ul { list-style:none; margin:0; padding:0; max-height:180px; overflow-y:auto; scrollbar-width:none; }.ans-ticket-popup ul::-webkit-scrollbar { display:none; }.ans-ticket-popup li a { display:block; min-height:36px; padding:5px 6px; border-radius:6px; color:#1e3a5f; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }.ans-ticket-popup li a:hover,.ans-ticket-popup li a:focus-visible { background:#f1f5f9; color:#dc2626; }
 .ans-ticket-popup li a { height:36px; box-sizing:border-box; }
+.ans-ticket-popup .ans-ver-mas { display:block; margin-top:6px; padding:8px; border-radius:7px; text-align:center; color:var(--sb-accent,#2563eb); font-weight:700; text-decoration:none; background:#f1f5f9; }
+.ans-ticket-popup .ans-ver-mas[hidden] { display:none; }
+html[data-theme="dark"] .ans-ticket-popup { background:#1b2431; border-color:#46566d; color:#f1f5f9; }
+html[data-theme="dark"] .ans-ticket-popup li a { color:#d9e6f7; }
+html[data-theme="dark"] .ans-ticket-popup .ans-ver-mas { background:#263344; color:#a9c9ff; }
 @media (prefers-reduced-motion:reduce) { .ans-donut { transition:none; } }
 @media (min-width:1241px) { .performance-grid { grid-template-columns:1fr 1fr 1.2fr 1fr; } }
 @media(max-width:400px){.ans-donut{flex-basis:78px;width:78px;min-width:78px;max-width:78px;height:78px;min-height:78px;max-height:78px}.ans-donut strong{font-size:18px}}
@@ -956,7 +961,7 @@ html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-baja { col
     var groups = {}, closeTimer;
     var popup = document.createElement('div');
     popup.className = 'ans-ticket-popup'; popup.hidden = true;
-    popup.innerHTML = '<strong></strong><ul></ul>';
+    popup.innerHTML = '<strong></strong><ul></ul><a class="ans-ver-mas" hidden>Ver más</a>';
     document.body.appendChild(popup);
     function hideDetail() { tooltip.hidden = true; popup.hidden = true; highlight.style.display = 'none'; card.querySelectorAll('.ans-legend li').forEach(function (row) { row.classList.remove('is-highlighted'); }); }
     function scheduleHide() { clearTimeout(closeTimer); closeTimer = setTimeout(hideDetail, 350); }
@@ -987,11 +992,21 @@ html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-baja { col
         var key = ['dentro', 'vencidos', 'proximos', 'sin'][index];
         popup.querySelector('strong').textContent = title + ' · ' + current[index] + (current[index] === 1 ? ' ticket' : ' tickets');
         var list = popup.querySelector('ul'); list.replaceChildren();
-        (groups[key] || []).forEach(function (ticket) {
+        (groups[key] || []).slice(0, 3).forEach(function (ticket) {
             var li = document.createElement('li'), link = document.createElement('a');
             link.href = ticket.url; link.textContent = ticket.codigo + ' · ' + ticket.titulo;
             li.appendChild(link); list.appendChild(li);
         });
+        var more = popup.querySelector('.ans-ver-mas');
+        var params = new URLSearchParams();
+        var filtros = document.getElementById('dashboardFilters');
+        if (filtros) new FormData(filtros).forEach(function (value, name) {
+            if (!value) return;
+            params.set(name === 'periodo' ? 'rango' : name, value);
+        });
+        params.set('ans', key);
+        more.href = '{% url "tickets:lista" %}?' + params.toString() + '#filtrosTickets';
+        more.hidden = current[index] <= 3;
         var bounds = card.getBoundingClientRect();
         popup.style.left = Math.max(12, Math.min(bounds.left, window.innerWidth - 272)) + 'px';
         popup.style.top = Math.max(12, Math.min(bounds.bottom + 6, window.innerHeight - 230)) + 'px';

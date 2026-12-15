@@ -79,6 +79,7 @@ html[data-theme="dark"] .lista-page #perPageLista option { background: #222936; 
 .ticket-table { width: 100%; min-width: 1100px; border-collapse: collapse; font-family: var(--font-sans); }
 .ticket-table th { height: 40px; padding: 0 12px; background: #F1F5F9; color: #64748B; font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
 .ticket-table td { height: 54px; padding: 8px 12px; border-bottom: 1px solid #EDF1F5; color: #475569; font-size: 12.5px; vertical-align: middle; }
+.lista-page .ticket-table th, .lista-page .ticket-table td { border-left:0 !important; border-right:0 !important; }
 .ticket-table tbody tr { transition: background .18s ease; }
 .ticket-table tbody tr:hover { background: #F8FAFC; }
 .ticket-table-code { color: #D9232E; font-weight: 700; text-decoration: none; white-space: nowrap; }
@@ -463,6 +464,14 @@ body.lista-page[data-role] .page .tickets-kpis .ticket-kpi:has(.ticket-kpi-spark
             <option value="{{ val }}" {% if rango == val %}selected{% endif %}>{% if request.user.rol == 'tecnico' and val == '' %}Fecha{% else %}{{ label }}{% endif %}</option>
             {% endfor %}
         </select>
+        <select name="ans" data-custom-dropdown aria-label="Cumplimiento ANS">
+            <option value="">Todos los ANS</option>
+            <option value="dentro" {% if ans_filtro == 'dentro' %}selected{% endif %}>Dentro del plazo</option>
+            <option value="vencidos" {% if ans_filtro == 'vencidos' %}selected{% endif %}>Fuera de plazo</option>
+            <option value="proximos" {% if ans_filtro == 'proximos' %}selected{% endif %}>Próximos a vencer</option>
+            <option value="sin" {% if ans_filtro == 'sin' %}selected{% endif %}>Sin ANS o no evaluable</option>
+        </select>
+        {% if punto_dashboard %}<input type="hidden" name="punto" value="{{ punto_dashboard }}">{% endif %}
         <select name="estado" data-custom-dropdown aria-label="Estado">
             <option value="">{% if request.user.rol == 'tecnico' %}Estado{% else %}Todos los estados{% endif %}</option>
             {% for val, label in estados %}
@@ -499,11 +508,8 @@ body.lista-page[data-role] .page .tickets-kpis .ticket-kpi:has(.ticket-kpi-spark
             Solo las mías
         </label>
         <button type="submit" class="btn btn-primary btn-sm">Aplicar</button>
-        {% if q or filtro_estado or filtro_prioridad or filtro_categoria or filtro_tecnico or sv != "todas" or rango or mias %}
+        {% if q or filtro_estado or filtro_prioridad or filtro_categoria or filtro_tecnico or sv != "todas" or rango or mias or ans_filtro or punto_dashboard %}
         <a href="{% url 'tickets:lista' %}" class="link-clear">✕ Limpiar</a>
-        {% endif %}
-        {% if es_admin %}
-        <a class="btn btn-excel btn-sm btn-danger-outline" href="{% url 'tickets:exportar_admin' %}?{{ querystring }}"><svg class="icon"><use href="#i-excel"/></svg> Excel</a>
         {% endif %}
         <span class="toolbar-count">{{ total_resultados }} ticket{{ total_resultados|pluralize }} · página {{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span>
         </div>

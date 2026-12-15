@@ -713,8 +713,6 @@ html[data-theme="dark"] .usuarios-page .users-advanced-grid :is(select,input[typ
 @media(max-width:900px) { .usuarios-page .users-command-top { flex-wrap:wrap; } .usuarios-page .users-command-top .users-tabs-bar { flex-basis:100%; } .usuarios-page .users-command-actions { margin-left:auto; } }
 /* Al escribir, los accesos se compactan sin dejar de ser botones accesibles. */
 .usuarios-page .users-command-panel :is(.users-new-button,.users-search-row [data-users-advanced-toggle]) .users-action-label { display:inline-block; max-width:150px; overflow:hidden; white-space:nowrap; vertical-align:middle; transition:max-width .2s ease, opacity .2s ease; }
-.usuarios-page .users-command-panel:has(.users-search-row input[type="search"]:focus) :is(.users-new-button,.users-search-row [data-users-advanced-toggle]) .users-action-label { max-width:0; opacity:0; }
-.usuarios-page .users-command-panel:has(.users-search-row input[type="search"]:focus) :is(.users-new-button,.users-search-row [data-users-advanced-toggle]) { flex:0 0 auto; gap:0; padding-left:12px; padding-right:12px; }
 @media(prefers-reduced-motion:reduce) { .usuarios-page .users-action-label { transition:none !important; } }
 </style>
 {% endblock %}
@@ -738,19 +736,22 @@ html[data-theme="dark"] .usuarios-page .users-advanced-grid :is(select,input[typ
         </a>
     </div>
     <div class="users-command-actions">
+        <span id="usuariosBusquedaOrigen"><button type="button" class="users-search-toggle" data-users-search-toggle aria-label="Mostrar búsqueda y filtros" aria-controls="usuariosFiltros" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button></span>
+        <button type="button" class="users-filter-button" data-users-advanced-toggle aria-expanded="false" aria-controls="usuariosAvanzados" aria-label="Filtros avanzados" title="Filtros avanzados"><svg class="icon"><use href="#i-filter"/></svg><span class="users-action-label">Filtros avanzados</span><svg class="icon users-filter-chevron"><use href="#i-chevron-down"/></svg></button>
+        <button type="button" class="btn btn-outline" id="usuariosSeleccionar">Seleccionar cuentas</button>
         {% if tab == 'tecnico' %}<a href="{% url 'tickets:usuarios_importar_glpi' %}" class="link-clear" title="Volver a consultar GLPI"><svg class="icon icon-sm"><use href="#i-refresh"/></svg> GLPI</a>{% endif %}
         <button type="button" class="btn btn-primary users-new-button" data-open-modal="#modal-usuario" data-new-user data-default-rol="{{ tab }}" aria-label="Nueva cuenta" title="Nueva cuenta"><svg class="icon"><use href="#i-plus"/></svg><span class="users-action-label">Nueva cuenta</span></button>
     </div>
     </div>
 
-    <form method="get" class="table-toolbar" id="usuariosFiltros" data-ajax-table-form="usuarios">
+    <form method="get" class="table-toolbar" id="usuariosFiltros" data-ajax-table-form="usuarios" hidden>
         <input type="hidden" name="rol" value="{{ tab }}">
         <div class="users-search-row"><label class="search-field">
-            <svg class="icon icon-sm"><use href="#i-search"/></svg>
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg>
             <input type="search" name="q" value="{{ q }}" placeholder="Nombre, correo, contacto o ID de GLPI" aria-label="Buscar usuarios" />
             <button type="button" data-users-search-clear aria-label="Borrar búsqueda">×</button>
         </label>
-        <button type="button" class="users-filter-button" data-users-advanced-toggle aria-expanded="false" aria-controls="usuariosAvanzados" aria-label="Filtros avanzados" title="Filtros avanzados"><svg class="icon"><use href="#i-filter"/></svg><span class="users-action-label">Filtros avanzados</span><svg class="icon users-filter-chevron"><use href="#i-chevron-down"/></svg></button><div class="users-active-filters" data-users-active-filters></div></div>
+        <div class="users-active-filters" data-users-active-filters></div></div>
         <div id="usuariosAvanzados" class="users-advanced" hidden>
         <div class="users-advanced-grid">
         <label data-filter-label="Rol"><span><svg class="icon"><use href="#i-user"/></svg> Rol</span><select name="rol_filtro"><option value="">Todos los roles</option>{% for valor, texto in roles_filtro %}<option value="{{ valor }}" {% if rol_filtro == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select></label>
@@ -802,6 +803,7 @@ html[data-theme="dark"] .usuarios-page .users-advanced-grid :is(select,input[typ
     </div>
     {% endif %}
 
+<form id="usuariosMasivo" method="post" action="{% url 'tickets:usuarios_accion_masiva' %}" hidden>{% csrf_token %}<label><input type="checkbox" id="usuariosTodos"> Seleccionar cuentas visibles</label> <span id="usuariosSeleccionados" aria-live="polite">0 seleccionadas</span> <button class="btn btn-outline" name="accion" value="desactivar" disabled>Desactivar seleccionadas</button> <button class="btn btn-primary" name="accion" value="eliminar" disabled>Eliminar seleccionadas</button></form>
     <div class="table-card" data-ajax-table-region="usuarios" aria-live="polite">
         <div class="table-scroll tabla-scroll-seis" data-filas="6">
             <table class="data-table cards-mobile" id="tablaUsuarios">
@@ -825,6 +827,7 @@ html[data-theme="dark"] .usuarios-page .users-advanced-grid :is(select,input[typ
                         title="Clic en la fila para ver la ficha">
                         <td data-label="Nombre">
                             <span class="ue-name-line">
+                                {% if u.pk != request.user.pk %}<input type="checkbox" name="usuarios" value="{{ u.pk }}" form="usuariosMasivo" class="usuarios-seleccion" aria-label="Seleccionar {{ u.nombre }}" hidden>{% endif %}
                                 <span class="ue-avatar-wrap">
                                 <span class="ue-user-avatar"{% if not u.avatar %} aria-hidden="true"{% endif %}>{% if u.avatar %}<img src="{{ u.avatar.url }}" alt="Foto de {{ u.nombre }}" loading="lazy">{% else %}{{ u.nombre|slice:":1"|upper }}{% endif %}</span>
                                 {% if u.activo %}
@@ -1154,15 +1157,18 @@ html[data-theme="dark"] .usuarios-page .users-advanced-grid :is(select,input[typ
     if (botonBusqueda && filtrosUsuarios) {
         var abiertos = false;
         try { abiertos = sessionStorage.getItem('usuarios-filtros-abiertos') === '1'; } catch (error) {}
+        if (new URLSearchParams(location.search).get('q')) abiertos = true;
         function mostrarFiltros(mostrar) {
             filtrosUsuarios.hidden = !mostrar;
             botonBusqueda.setAttribute('aria-expanded', String(mostrar));
             botonBusqueda.setAttribute('aria-label', mostrar ? 'Ocultar búsqueda y filtros' : 'Mostrar búsqueda y filtros');
             try { sessionStorage.setItem('usuarios-filtros-abiertos', mostrar ? '1' : '0'); } catch (error) {}
         }
-        mostrarFiltros(abiertos);
+        mostrarFiltros(abiertos, false);
         botonBusqueda.hidden = false;
-        botonBusqueda.addEventListener('click', function () { mostrarFiltros(filtrosUsuarios.hidden); });
+        botonBusqueda.addEventListener('click', function () { var abrir = filtrosUsuarios.hidden; mostrarFiltros(abrir); if (abrir) filtrosUsuarios.querySelector('input[type="search"]').focus(); });
+        var avanzado = document.querySelector('[data-users-advanced-toggle]');
+        if (avanzado) avanzado.addEventListener('click', function () { if (filtrosUsuarios.hidden) mostrarFiltros(true); });
     }
     var barra = document.querySelector('.users-tabs-bar');
     if (!barra) return;
@@ -1696,6 +1702,72 @@ html[data-theme="dark"] .usuarios-page .users-advanced-grid :is(select,input[typ
                 });
             }).catch(function () {});
     }, 25000);
+})();
+</script>
+<style>
+#usuariosMasivo:not([hidden]) { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:14px 16px; margin:12px 0; border:1px solid #d5dfed; border-radius:12px; background:#fff; }
+.usuarios-page .users-command-panel { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px 12px; align-items:center; padding:10px 12px; }
+.usuarios-page .users-command-panel .users-command-top,
+.usuarios-page .users-command-panel .table-toolbar { display:contents; }
+.usuarios-page .users-command-panel .users-tabs-bar { grid-column:1; grid-row:1; display:flex; flex-wrap:nowrap; min-width:0; overflow-x:auto; padding:0 0 4px; border:0 !important; }
+.usuarios-page .users-command-panel .users-tabs-bar .tab-pill { flex:0 0 auto; }
+.usuarios-page .users-command-panel .users-search-row { position:absolute; z-index:35; top:calc(100% + 8px); right:12px; width:min(340px,calc(100vw - 48px)); box-sizing:border-box; padding:10px; border:1px solid #b8c9df; border-radius:12px; background:#fff; box-shadow:0 14px 32px rgba(15,23,42,.24); }
+.usuarios-page .users-command-panel .users-search-row .search-field { flex:1 1 auto; max-width:none; }
+.usuarios-page .users-command-panel .users-command-actions { grid-column:2; grid-row:1; margin:0; }
+.usuarios-page .users-command-panel .users-advanced { grid-column:1 / -1; grid-row:3; }
+.usuarios-page .users-command-panel .toolbar-count,
+.usuarios-page .users-command-panel [data-users-loading] { grid-column:1 / -1; grid-row:4; margin-top:0; }
+@media(max-width:760px) {
+    .usuarios-page .users-command-panel .users-tabs-bar { grid-column:1 / -1; }
+    .usuarios-page .users-command-panel .users-search-row { grid-column:1 / -1; flex-wrap:wrap; }
+    .usuarios-page .users-command-panel .users-search-row .search-field { flex:1 1 220px; }
+    .usuarios-page .users-command-panel .users-command-actions { grid-column:1 / -1; grid-row:3; justify-content:flex-start; flex-wrap:wrap; }
+    .usuarios-page .users-command-panel .users-advanced { grid-row:4; }
+    .usuarios-page .users-command-panel .toolbar-count,.usuarios-page .users-command-panel [data-users-loading] { grid-row:5; }
+}
+.usuarios-page .users-command-panel :is(#usuariosSeleccionar, .users-new-button, .users-search-row [data-users-advanced-toggle]) { min-height:36px; height:36px; padding:0 10px; gap:5px; border-radius:8px; font-size:12px; line-height:1.2; white-space:nowrap; }
+.usuarios-page .users-command-panel .users-command-actions .users-filter-button { min-height:36px; height:36px; padding:0 10px; gap:5px; font-size:12px; border-color:var(--dogger-red); color:var(--dogger-red); }
+.usuarios-page .users-command-panel .users-search-toggle { width:36px; height:36px; flex:none; background:#e8f0fd; color:#164fa9; border-color:#9bb9e9; }
+.usuarios-page .users-command-panel .users-search-toggle:hover,.usuarios-page .users-command-panel .users-search-toggle[aria-expanded="true"] { background:#d5e5ff; color:#123e85; border-color:#2868c7; }
+html[data-theme="dark"] .usuarios-page .users-command-panel .users-search-toggle { background:#33465f; color:#f1f5f9; border-color:#8aa0bb; }
+html[data-theme="dark"] .usuarios-page .users-command-panel .users-search-toggle:hover,html[data-theme="dark"] .usuarios-page .users-command-panel .users-search-toggle[aria-expanded="true"] { background:#46617f; border-color:#c3d4e7; }
+html[data-theme="dark"] .usuarios-page .users-command-panel .users-search-row { background:#172233; border-color:#6b809d; box-shadow:0 14px 32px rgba(0,0,0,.55); }
+html[data-theme="dark"] .usuarios-page .users-command-panel .users-command-actions .users-filter-button { background:#1d2633; color:#f1f5f9; border-color:#59677b; }
+.usuarios-page .users-command-panel :is(.users-new-button, .users-search-row [data-users-advanced-toggle]) .icon { width:15px; height:15px; }
+#usuariosMasivo label { display:flex; gap:8px; align-items:center; }
+#usuariosMasivo input,.usuarios-seleccion { width:17px; height:17px; accent-color:var(--sb-accent,#2563eb); flex:none; cursor:pointer; }
+html[data-theme="dark"] #usuariosMasivo:not([hidden]) { background:#1b2431; border-color:#46566d; }
+</style>
+<script>
+(function () {
+    var form = document.getElementById('usuariosMasivo'), toggle = document.getElementById('usuariosSeleccionar');
+    var all = document.getElementById('usuariosTodos'), count = document.getElementById('usuariosSeleccionados');
+    function boxes() { return Array.from(document.querySelectorAll('#tablaUsuarios .usuarios-seleccion')); }
+    function update() {
+        var items = boxes(), selected = items.filter(function (item) { return item.checked; }).length;
+        count.textContent = selected + ' seleccionadas';
+        all.checked = items.length > 0 && selected === items.length;
+        all.indeterminate = selected > 0 && selected < items.length;
+        form.querySelectorAll('button[name="accion"]').forEach(function (button) { button.disabled = !selected; });
+    }
+    toggle.addEventListener('click', function () {
+        var opening = form.hidden;
+        form.hidden = !opening;
+        toggle.textContent = opening ? 'Cancelar selección' : 'Seleccionar cuentas';
+        boxes().forEach(function (item) { item.hidden = !opening; item.checked = false; });
+        update();
+    });
+    all.addEventListener('change', function () { boxes().forEach(function (item) { item.checked = all.checked; }); update(); });
+    document.addEventListener('change', function (event) { if (event.target.matches('.usuarios-seleccion')) update(); });
+    document.addEventListener('dogger:tabla-actualizada', function () {
+        boxes().forEach(function (item) { item.hidden = form.hidden; item.checked = false; }); update();
+    });
+    form.addEventListener('submit', function (event) {
+        var action = event.submitter && event.submitter.value, total = boxes().filter(function (item) { return item.checked; }).length;
+        if (!total || !action) { event.preventDefault(); return; }
+        var message = action === 'eliminar' ? '¿Eliminar definitivamente ' + total + ' cuenta(s)? Los tickets asignados quedarán sin técnico.' : '¿Desactivar ' + total + ' cuenta(s)? No podrán iniciar sesión.';
+        if (!window.confirm(message)) event.preventDefault();
+    });
 })();
 </script>
 {% endblock %}

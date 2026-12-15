@@ -7,6 +7,7 @@ from django.db.models import QuerySet
 from django.test import TransactionTestCase
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
+from django.urls import reverse
 
 from apps.tickets.models import Categoria, SecuenciaConsecutivo, Ticket, TicketAjusteANS, TicketTransicionANS
 from apps.tickets.test_helpers import crear_ticket_prueba
@@ -35,6 +36,19 @@ class HistorialANSPersistidoTest(TransactionTestCase):
         with self.assertNumQueries(0):
             obtenido = _agrupar_vencidos(tickets, dimension, resultados=resultados)
         self.assertEqual(obtenido, esperado)
+
+    def test_filtro_ans_panel_coincide_con_tabla_y_paginacion(self):
+        from types import SimpleNamespace
+        otro = crear_ticket_prueba(titulo='Otro ANS', descripcion='Prueba', solicitante_nombre='Prueba')
+        self.client.force_login(self.actor)
+        def resultados(tickets):
+            return timezone.now(), {t.pk: (SimpleNamespace(estado='vencido' if t.pk == self.ticket.pk else 'vigente'), None) for t in tickets}
+        with patch('apps.tickets.views._dashboard_evaluacion_ans', side_effect=resultados):
+            respuesta = self.client.get(reverse('tickets:lista'), {'ans': 'vencidos'})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, self.ticket.codigo)
+        self.assertNotContains(respuesta, otro.codigo)
+        self.assertEqual(respuesta.context['page_obj'].paginator.count, 1)
 
     def test_lote_ambos_modos_equivale_a_evaluaciones_separadas(self):
         tickets = [self.ticket, crear_ticket_prueba(titulo="Provisional", solicitante_nombre="Prueba")]

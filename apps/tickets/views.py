@@ -16,7 +16,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.db.models import CharField, Count, Exists, F, Min, OuterRef, Prefetch, Q, Subquery, Value
 from django.db.models.functions import Coalesce
-from django.http import FileResponse, Http404, JsonResponse
+from django.http import FileResponse, Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render, reverse
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -1185,6 +1185,7 @@ def _reportes_filtros(request):
     prioridad = request.GET.get("prioridad", "").strip()
     tecnico = request.GET.get("tecnico", "").strip()
     usuario = request.GET.get("usuario", "").strip()
+    estado = request.GET.get("estado", "").strip()
 
     if desde:
         qs = qs.filter(fecha_creacion__date__gte=desde)
@@ -1200,6 +1201,10 @@ def _reportes_filtros(request):
         qs = qs.filter(
             Q(solicitante_email__icontains=usuario) | Q(solicitante_nombre__icontains=usuario)
         )
+    if estado in dict(Ticket.Estado.choices):
+        qs = _filtrar_estado(qs, estado)
+    else:
+        estado = ""
 
     trozos = []
     if desde:
@@ -1218,6 +1223,8 @@ def _reportes_filtros(request):
             trozos.append(f"técnico {nombre_tec}")
     if usuario:
         trozos.append(f"usuario «{usuario}»")
+    if estado:
+        trozos.append(f"estado {dict(Ticket.Estado.choices).get(estado, estado)}")
 
     return {
         "desde": desde,
@@ -1226,6 +1233,7 @@ def _reportes_filtros(request):
         "prioridad": prioridad,
         "tecnico": tecnico,
         "usuario": usuario,
+        "estado": estado,
         "filtros_txt": ", ".join(trozos) or "Sin filtros",
     }, qs
 
@@ -1563,6 +1571,8 @@ def reportes(request):
             "sugerencias_personas": json.dumps(personas),
             "filtro_persona": filtro_persona,
             "prioridad_choices": Ticket.Prioridad.choices,
+            "estado_choices": Ticket.Estado.choices,
+            "filtros_tecnicos": User.objects.filter(rol__in=["admin", "tecnico"], activo=True).order_by("nombre"),
             "querystring": request.GET.urlencode(),
             "total_tecnicos": sum(1 for tecnico in tecnicos if not tecnico["sin_asignar"]),
             "reportes_glpi_base": reportes_glpi_base,
@@ -1630,9 +1640,43 @@ def exportar_reportes(request):
         for r in usuarios
     ]
     seccion = request.GET.get("seccion", "completo")
-    if seccion not in {"completo", "tecnicos", "usuarios"}:
+    if seccion not in {"completo", "tecnicos", "usuarios", "tickets", "categorias", "ans", "comparativo"}:
         seccion = "completo"
-    return generar_excel_reportes(kpi_rows, tec_rows, usu_rows, tickets, f["filtros_txt"], seccion=seccion)
+    contenido = None
+    if request.GET.get("configurar") == "1":
+        permitidos = {"resumen", "graficos", "detalle"}
+        if seccion in {"completo", "categorias"}:
+            permitidos.add("categorias")
+        if seccion in {"completo", "ans"}:
+            permitidos.add("ans")
+        if seccion == "comparativo":
+            permitidos.add("comparativo")
+        if seccion in {"completo", "tecnicos"}:
+            permitidos.add("tecnicos")
+        if seccion in {"completo", "usuarios"}:
+            permitidos.add("usuarios")
+        contenido = set(request.GET.getlist("contenido")) & permitidos
+        if not contenido:
+            return HttpResponseBadRequest("Selecciona al menos un contenido disponible para el reporte.")
+    comparativo = None
+    if contenido and "comparativo" in contenido:
+        if not f["desde"] or not f["hasta"] or f["hasta"] < f["desde"]:
+            return HttpResponseBadRequest("El comparativo requiere un rango de fechas válido.")
+        from types import SimpleNamespace
+        dias = (f["hasta"] - f["desde"]).days + 1
+        anterior_hasta = f["desde"] - timedelta(days=1)
+        anterior_desde = anterior_hasta - timedelta(days=dias - 1)
+        parametros = request.GET.copy()
+        parametros["desde"] = anterior_desde.isoformat()
+        parametros["hasta"] = anterior_hasta.isoformat()
+        _, qs_anterior = _reportes_filtros(SimpleNamespace(GET=parametros))
+        previo = _reportes_metricas_kpis(list(qs_anterior))
+        comparativo = [(nombre, previo[clave], kpis[clave]) for nombre, clave in (("Tickets", "total"), ("Abiertos", "abiertos"), ("En progreso", "en_progreso"), ("Resueltos", "resueltos"), ("Cerrados", "cerrados"), ("Vencidos ANS", "vencidos"))]
+    if request.GET.get("formato", "excel") == "pdf":
+        from .reportes_pdf import generar_pdf_reportes
+        seleccion = contenido if contenido is not None else {"resumen", "graficos", "detalle"} | ({"tecnicos"} if seccion in {"completo", "tecnicos"} else set()) | ({"usuarios"} if seccion in {"completo", "usuarios"} else set())
+        return generar_pdf_reportes(kpi_rows, tec_rows, usu_rows, tickets, f["filtros_txt"], seccion, seleccion, comparativo, request.user.nombre or request.user.email)
+    return generar_excel_reportes(kpi_rows, tec_rows, usu_rows, tickets, f["filtros_txt"], seccion=seccion, contenido=contenido, comparativo=comparativo)
 
 
 @staff_required
@@ -2586,6 +2630,38 @@ def usuario_guardar(request):
         _aplicar_usuario_panel(instancia, form, password=password or None)
         messages.success(request, f"Cuenta '{instancia.nombre}' actualizada.")
     return redirect("tickets:usuarios")
+
+
+@admin_required
+@require_POST
+@escritura_coordinada
+def usuarios_accion_masiva(request):
+    accion = request.POST.get('accion')
+    valores = request.POST.getlist('usuarios')
+    if accion not in ('desactivar', 'eliminar') or not valores or len(valores) > 200 or any(not v.isdigit() for v in valores):
+        messages.error(request, 'Selecciona entre 1 y 200 cuentas y una acción válida.')
+        return redirect('tickets:usuarios')
+    ids = {int(v) for v in valores}
+    with transaction.atomic():
+        usuarios = list(User.objects.select_for_update().filter(pk__in=ids).order_by('pk'))
+        if len(usuarios) != len(ids) or request.user.pk in ids:
+            messages.error(request, 'La selección contiene cuentas inexistentes o tu propia cuenta; no se aplicaron cambios.')
+            return redirect('tickets:usuarios')
+        admins = User.objects.select_for_update().filter(rol='admin', activo=True)
+        if not admins.exclude(pk__in=ids).exists():
+            messages.error(request, 'Debe conservarse al menos un administrador activo; no se aplicaron cambios.')
+            return redirect('tickets:usuarios')
+        if accion == 'desactivar':
+            for usuario in usuarios:
+                if usuario.activo or usuario.is_active:
+                    usuario.activo = usuario.is_active = False
+                    usuario.save(update_fields=['activo', 'is_active'])
+            messages.success(request, f'{len(usuarios)} cuenta(s) seleccionada(s) desactivadas.')
+        else:
+            for usuario in usuarios:
+                usuario.delete()
+            messages.success(request, f'{len(usuarios)} cuenta(s) eliminadas. Sus tickets asignados quedan sin técnico.')
+    return redirect('tickets:usuarios')
 
 
 @admin_required
@@ -5041,6 +5117,16 @@ def lista_tickets(request):
             condicion = Q(codigo__iexact=q.upper()) | Q(titulo__icontains=q) | Q(solicitante_nombre__icontains=q)
         qs = qs.filter(condicion)
 
+    ans_filtro = request.GET.get('ans', '')
+    if ans_filtro not in ('dentro', 'vencidos', 'proximos', 'sin'):
+        ans_filtro = ''
+    if ans_filtro:
+        candidatos = list(qs)
+        _, resultados = _dashboard_evaluacion_ans(candidatos)
+        grupos = {'dentro': ('vigente', 'cumplido'), 'proximos': ('por_vencer',), 'sin': ('sin_informacion',)}
+        ids = [t.pk for t in candidatos if (resultados[t.pk][0].estado not in ('vigente', 'cumplido', 'por_vencer', 'sin_informacion') if ans_filtro == 'vencidos' else resultados[t.pk][0].estado in grupos[ans_filtro])]
+        qs = qs.filter(pk__in=ids)
+
     # La bandeja prioriza densidad legible: cinco filas como valor inicial.
     pp_lista = _resolve_per_page(request, "per_page", 5)
     if (q or sv in ("vencen-hoy", "vencidas")) and "per_page" not in request.GET:
@@ -5053,7 +5139,7 @@ def lista_tickets(request):
         per_page_default=pp_lista,
     )
 
-    filtros_activos = any([estado, prioridad, categoria, tecnico, q, solicitante_email, zona, sv != "todas", rango, mias])
+    filtros_activos = any([estado, prioridad, categoria, tecnico, q, solicitante_email, zona, sv != "todas", rango, mias, ans_filtro, punto_dashboard])
     tickets = _adjuntar_solicitantes(page_obj.object_list)
     if sv in ("vencen-hoy", "vencidas"):
         tickets = list(tickets)
@@ -5103,6 +5189,8 @@ def lista_tickets(request):
             "rangos_mis": rangos_mis,
             "rango": rango,
             "mias": mias,
+            "ans_filtro": ans_filtro,
+            "punto_dashboard": punto_dashboard,
             "stats": stats,
             "ticket_kpi_historico": kpi_historico,
             "ticket_kpi_urls": kpi_urls,
@@ -5436,7 +5524,9 @@ def purgar_ticket(request, pk):
     for adj in ticket.adjuntos.all():
         if adj.archivo:
             adj.archivo.delete(save=False)
-    ticket.delete()
+    with transaction.atomic():
+        ticket.decisiones_autoasignacion.update(ticket_codigo=codigo)
+        ticket.delete()
     mensaje = f"Ticket {codigo} eliminado definitivamente."
     if es_dueno:
         # El interruptor "borrar también en GLPI" es del staff: el solicitante
