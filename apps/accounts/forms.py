@@ -87,6 +87,8 @@ class UserRegisterForm(forms.Form):
             raise forms.ValidationError(EMAIL_STRICT_MSG)
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("Este correo ya está registrado. Intenta iniciar sesión.")
+        from .validacion_correo import validar_dominio_correo
+        validar_dominio_correo(email)
         return email
 
     def clean(self):

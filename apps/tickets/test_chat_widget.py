@@ -334,6 +334,21 @@ class ChatWidgetTest(TestCase):
             with self.subTest(funcion=entry[0]):
                 self.assertIsNotNone(resolve(reverse(entry[5])))
 
+    def test_nuevas_rutas_busqueda_respetan_roles_y_restricciones(self):
+        from apps.tickets.search_registry import buscar_funciones
+        consultas = [('bakups', 'backups', 'tickets:backups'),
+                     ('copias de seguridad', 'backups', 'tickets:backups'),
+                     ('autoasignacion', 'autoasignacion', 'tickets:configuracion_autoasignacion'),
+                     ('reportes avanzados', 'reportes-avanzados', 'tickets:reportes')]
+        for consulta, clave, destino in consultas:
+            resultados = buscar_funciones(self.admin, consulta)
+            self.assertTrue(any(item['id'] == clave and item['url'] == reverse(destino) for item in resultados), consulta)
+            for otro in (self.tec, self.usuario, self.obs):
+                self.assertNotIn(clave, {item['id'] for item in buscar_funciones(otro, consulta)})
+        self.admin.preferencias_notificaciones = {'modulos_restringidos': ['backups', 'reportes']}
+        self.assertNotIn('backups', {item['id'] for item in buscar_funciones(self.admin, 'bakups')})
+        self.assertNotIn('reportes-avanzados', {item['id'] for item in buscar_funciones(self.admin, 'reportes avanzados')})
+
     def test_buscador_ajustes_horario_e_inactividad_solo_admin(self):
         from apps.tickets.search_registry import buscar_funciones
 

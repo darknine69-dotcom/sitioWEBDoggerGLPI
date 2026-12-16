@@ -2,9 +2,10 @@
 from difflib import SequenceMatcher
 import unicodedata
 
-from django.urls import reverse
+from django.urls import resolve, reverse
 
 from apps.accounts.atajos import CATALOGO
+from apps.accounts.modulos import modulo_ruta, restringidos
 
 ALL = ("admin", "tecnico", "usuario", "observador")
 STAFF = ("admin", "tecnico")
@@ -32,6 +33,10 @@ REGISTRY = (
     ("glpi", "Configuración GLPI", "Ajustar la integración GLPI", "configuracion integracion conexion", "Configuraciones", "accounts:ajustes", "glpi", "i-settings", ("admin",)),
     ("usuarios-admin", "Administrar usuarios", "Gestionar cuentas, roles y acceso", "crear cuenta editar usuario cambiar rol bloquear desactivar usuario accesos permisos", "Usuarios y permisos", "tickets:usuarios", "", "i-users", ("admin",)),
     ("reportes", "Consultar reportes", "Abrir reportes y opciones de exportación", "descargar reporte estadistica exportar", "Páginas y módulos", "tickets:reportes", "", "i-chart", ("admin",)),
+    ("backups", "Copias de seguridad", "Consultar, generar y descargar respaldos", "backups backup bakups bakup respaldo copias seguridad restauracion recuperar base datos historial copia", "Páginas y módulos", "tickets:backups", "", "i-folder", ("admin",)),
+    ("programacion-backups", "Programación de backups", "Abrir la configuración de copias y automatización", "programar backup bakup backups cron automatico copias seguridad", "Configuraciones", "tickets:backups", "", "i-clock", ("admin",)),
+    ("autoasignacion", "Configuración de autoasignación", "Consultar reglas, capacidad y cobertura de técnicos", "autoasignacion asignacion automatica tecnico categorias capacidad cobertura reglas", "Configuraciones", "tickets:configuracion_autoasignacion", "", "i-settings", ("admin",)),
+    ("reportes-avanzados", "Reportes del sistema", "Configurar informes y descargar PDF o Excel", "reporte avanzado informes pdf excel descargar indicadores comparativo ans", "Páginas y módulos", "tickets:reportes", "", "i-chart", ("admin",)),
     ("categorias", "Categorías de soporte", "Consultar categorías y subcategorías", "categoria subcategoria soporte", "Páginas y módulos", "tickets:categorias_arbol", "", "i-folder", STAFF),
     ("crear-categoria", "Crear categoría", "Abrir el formulario de categoría", "agregar crear categoria configuracion ticket sla ans", "Acciones rápidas", "tickets:categorias_arbol", "buscar-crear-categoria", "i-folder", ("admin",)),
     ("reasignar-ticket", "Reasignar técnico", "Abrir la bandeja y seleccionar un ticket", "asignar cambiar tecnico responsable ticket", "Acciones rápidas", "tickets:lista", "", "i-user", STAFF),
@@ -69,7 +74,7 @@ def _normalizar(value):
 
 
 def buscar_funciones(user, query, current_path=""):
-    if not user.is_authenticated or not user.is_active or user.rol not in ALL:
+    if not user.is_authenticated or not user.is_active or not getattr(user, 'activo', True) or user.rol not in ALL:
         return []
     palabras = _normalizar(query).split()
     if not palabras:
@@ -82,12 +87,16 @@ def buscar_funciones(user, query, current_path=""):
         if route and key not in excluded:
             entries.append(("atajo-" + key, name, "Abrir " + name.lower(), name, "Páginas y módulos", route, "", icon, roles))
     output = []
+    modulos_restringidos = restringidos(user)
     for key, name, description, keywords, group, route, fragment, icon, roles in entries:
         if user.rol not in roles:
             continue
         if key == "atajo-crear" and not getattr(user, "puede_crear_tickets", True):
             continue
         target = reverse(route) + ("#" + fragment if fragment else "")
+        modulo = modulo_ruta(resolve(target.split('#', 1)[0]))
+        if modulo and modulo in modulos_restringidos:
+            continue
         haystack = _normalizar(" ".join((name, description, keywords, group)))
         tokens = haystack.split()
         if not all(word in haystack or (len(word) >= 5 and any(SequenceMatcher(None, word, token).ratio() >= .8 for token in tokens)) for word in palabras):
