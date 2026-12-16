@@ -9,9 +9,8 @@ from dotenv import load_dotenv
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
-load_dotenv(encoding="utf-8")
-
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env', override=False, encoding="utf-8")
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
 

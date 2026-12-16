@@ -1,5 +1,17 @@
 (function () {
     "use strict";
+    document.querySelectorAll('.topbar-titles h1 .h1-ico svg use').forEach(function (use) {
+        var reference = use.getAttribute('href') || use.getAttribute('xlink:href');
+        var symbol = reference && reference.charAt(0) === '#' && document.getElementById(reference.slice(1));
+        if (!symbol) return;
+        var svg = use.parentNode;
+        ['viewBox', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'].forEach(function (name) {
+            if (symbol.hasAttribute(name)) svg.setAttribute(name, symbol.getAttribute(name));
+        });
+        svg.dataset.headerIcon = reference.slice(2);
+        Array.from(symbol.children).forEach(function (child) { svg.appendChild(child.cloneNode(true)); });
+        use.remove();
+    });
     document.querySelectorAll("[data-page-clock]").forEach(function (contenedor) {
         var zona = contenedor.dataset.timeZone, fecha = contenedor.querySelector("[data-page-date]"), hora = contenedor.querySelector("[data-page-time]");
         function actualizar() {

@@ -226,6 +226,19 @@
     var currentEditPk = null;
     var imagenParaEliminar = null;
 
+    function mostrarResultadoEdicion(guardado) {
+        setAccion(guardado ? "#i-check-circle" : "#i-info", guardado ? "Cambios guardados" : "Edición cancelada");
+        accionPanel.innerHTML = '<div class="edit-result" role="status"><p>' +
+            (guardado ? 'La solicitud se actualizó correctamente.' : 'No se guardaron cambios en la solicitud.') +
+            '</p><button type="button" class="btn btn-primary btn-sm" id="edit-result-close">Entendido</button></div>';
+        currentEditPk = null;
+        document.getElementById("edit-result-close").addEventListener("click", function () {
+            if (guardado) window.location.reload();
+            else { accionModal.classList.remove("open"); document.body.style.overflow = ""; }
+        });
+        if (guardado) setTimeout(function () { window.location.reload(); }, 2500);
+    }
+
     function showEditar(pk, codigo) {
         currentEditPk = pk;
         imagenParaEliminar = null;
@@ -317,9 +330,7 @@
     /* Cancelar edición */
     document.addEventListener("click", function (e) {
         if (e.target.closest("#btn-edit-cancel")) {
-            accionPanel.innerHTML = '<p class="empty-hint">Edición cancelada. Selecciona otra acción.</p>';
-            setAccion("#i-ticket", "Acción de la solicitud");
-            currentEditPk = null;
+            mostrarResultadoEdicion(false);
         }
     });
 
@@ -344,7 +355,7 @@
         })
             .then(function (r) { return r.json().catch(function () { return { ok: false, error: "Respuesta no válida." }; }); })
             .then(function (res) {
-                if (res.ok) window.location.reload();
+                if (res.ok) mostrarResultadoEdicion(true);
                 else { errEl.textContent = res.error || "No se pudo guardar los cambios."; errEl.hidden = false; }
             })
             .catch(function () { errEl.textContent = "Error de conexión."; errEl.hidden = false; });
@@ -359,6 +370,9 @@
         )) {
             confirmarPanel.innerHTML =
                 '<div class="confirm-box">' +
+                '<button type="button" class="pv-confirm-close" id="btn-confirm-close" aria-label="Cerrar confirmación">&times;</button>' +
+                '<span class="pv-confirm-icon" aria-hidden="true"><svg class="icon"><use href="' + (esCerrar ? '#i-check-circle' : '#i-trash') + '"/></svg></span>' +
+                '<h3 class="pv-confirm-title">' + (esCerrar ? 'Cerrar solicitud' : 'Eliminar solicitud') + '</h3>' +
                 '<p>' + (esCerrar
                     ? '¿Confirmas que deseas cerrar la solicitud <strong>' + esc(codigo) + '</strong>?'
                     : '¿Seguro que deseas <strong>eliminar</strong> la solicitud <strong>' + esc(codigo) + '</strong>? Se podrá recuperar desde tu papelera.') + '</p>' +
@@ -373,6 +387,7 @@
             var confirmarSi = document.getElementById("btn-confirm-yes");
             var confirmarNo = document.getElementById("btn-confirm-no");
             var confirmarError = document.getElementById("confirm-error");
+            document.getElementById("btn-confirm-close").addEventListener("click", cerrarConfirmacion);
             var confirmarUrl = "/mi-panel/api/tickets/" + pk + (esCerrar ? "/cerrar/" : "/eliminar/");
             confirmarNo.addEventListener("click", cerrarConfirmacion);
             confirmarSi.addEventListener("click", function () {
@@ -437,10 +452,7 @@
     });
 
     /* Mantener el menú fuera del recorte de la tabla y dentro de la pantalla. */
-    var menusSolicitud = document.querySelectorAll(".pv-row-menu");
-    menusSolicitud.forEach(function (menu) {
-        menu._panelSolicitud = menu.querySelector(".pv-row-menu-popover");
-    });
+    function menusSolicitud() { return document.querySelectorAll(".pv-row-menu"); }
     function colocarMenu(menu) {
         if (!menu.open) return;
         var boton = menu.querySelector("summary"), panel = menu._panelSolicitud;
@@ -453,10 +465,12 @@
         panel.style.left = izquierda + "px";
         panel.style.top = Math.max(margen, abajo + alto <= window.innerHeight - margen ? abajo : arriba) + "px";
     }
-    menusSolicitud.forEach(function (menu) {
-        menu.addEventListener("toggle", function () {
-            var panel = menu._panelSolicitud;
+    document.addEventListener("toggle", function (event) {
+            var menu = event.target;
+            if (!menu.matches || !menu.matches(".pv-row-menu")) return;
+            var panel = menu._panelSolicitud || menu.querySelector(".pv-row-menu-popover");
             if (!panel) return;
+            menu._panelSolicitud = panel;
             if (!menu.open) {
                 panel.classList.remove("pv-menu-flotante");
                 panel.style.left = "";
@@ -464,20 +478,19 @@
                 menu.appendChild(panel);
                 return;
             }
-            menusSolicitud.forEach(function (otro) { if (otro !== menu) otro.open = false; });
+            menusSolicitud().forEach(function (otro) { if (otro !== menu) otro.open = false; });
             panel.classList.add("pv-menu-flotante");
             document.body.appendChild(panel);
             colocarMenu(menu);
-        });
-    });
-    window.addEventListener("resize", function () { menusSolicitud.forEach(colocarMenu); });
-    document.addEventListener("scroll", function () { menusSolicitud.forEach(colocarMenu); }, true);
+    }, true);
+    window.addEventListener("resize", function () { menusSolicitud().forEach(colocarMenu); });
+    document.addEventListener("scroll", function () { menusSolicitud().forEach(colocarMenu); }, true);
     document.addEventListener("click", function (e) {
-        menusSolicitud.forEach(function (menu) { if (menu.open && !menu.contains(e.target) && !menu._panelSolicitud.contains(e.target)) menu.open = false; });
+        menusSolicitud().forEach(function (menu) { if (menu.open && !menu.contains(e.target) && menu._panelSolicitud && !menu._panelSolicitud.contains(e.target)) menu.open = false; });
     });
     document.addEventListener("keydown", function (e) {
         if (e.key !== "Escape") return;
-        menusSolicitud.forEach(function (menu) {
+        menusSolicitud().forEach(function (menu) {
             if (menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
         });
     });
@@ -489,7 +502,7 @@
         var accion = btn.getAttribute("data-action");
         var pk = btn.getAttribute("data-pk");
         var codigo = btn.getAttribute("data-codigo") || "";
-        menusSolicitud.forEach(function (menu) {
+        menusSolicitud().forEach(function (menu) {
             if (menu.open && menu._panelSolicitud && menu._panelSolicitud.contains(btn)) menu.open = false;
         });
         e.preventDefault();

@@ -1426,16 +1426,8 @@ if (data.festivos[fecha]) nota = "Festivo: " + data.festivos[fecha];
             var abierto = document.querySelector(".prog-modal.open");
             if (abierto && !document.querySelector(".prog-confirm-overlay")) solicitarCierre(abierto);
         });
-        document.addEventListener("keydown", function (event) {
-            if (event.key !== "Tab" || selectorAbierto || document.querySelector(".prog-confirm-overlay")) return;
-            var modal = document.querySelector("#modalEvento.open, #modalDisp.open");
-            if (!modal) return;
-            var elementos = Array.from(modal.querySelectorAll('button:not([disabled]),input:not([type="hidden"]):not([disabled]):not(.prog-select-native),textarea:not([disabled]),select:not(.prog-select-native):not([disabled]),a[href]')).filter(function (el) { return el.getClientRects().length && !el.closest("[hidden]"); });
-            if (!elementos.length) return;
-            var primero = elementos[0], ultimo = elementos[elementos.length - 1];
-            if (event.shiftKey && document.activeElement === primero) { event.preventDefault(); ultimo.focus(); }
-            else if (!event.shiftKey && document.activeElement === ultimo) { event.preventDefault(); primero.focus(); }
-        });
+        // El foco y el Tab de estas ventanas los maneja dogger.js para todas
+        // las `.modal-overlay`; aquí solo queda el Escape con validación.
 
         $("evFechaShow").addEventListener("change", function () { $("evFecha").value = this.value; });
 

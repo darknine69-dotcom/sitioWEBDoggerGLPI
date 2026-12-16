@@ -1,0 +1,2690 @@
+[
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 60,
+      "bottom": 633,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2978
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 1920,
+    "tema": "light",
+    "archivo": "antes-admin-1920-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 60,
+      "bottom": 633,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2977
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 1920,
+    "tema": "dark",
+    "archivo": "antes-admin-1920-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 60,
+      "bottom": 633,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2978
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 1440,
+    "tema": "light",
+    "archivo": "antes-admin-1440-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 60,
+      "bottom": 633,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2977
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 1440,
+    "tema": "dark",
+    "archivo": "antes-admin-1440-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 60,
+      "bottom": 633,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 3009
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 1366,
+    "tema": "light",
+    "archivo": "antes-admin-1366-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 60,
+      "bottom": 633,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 3008
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 1366,
+    "tema": "dark",
+    "archivo": "antes-admin-1366-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 51,
+      "bottom": 624,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3499
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 1024,
+    "tema": "light",
+    "archivo": "antes-admin-1024-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 51,
+      "bottom": 624,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3498
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 1024,
+    "tema": "dark",
+    "archivo": "antes-admin-1024-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 51,
+      "bottom": 624,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 4752
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 768,
+    "tema": "light",
+    "archivo": "antes-admin-768-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 51,
+      "bottom": 624,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 4748
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 768,
+    "tema": "dark",
+    "archivo": "antes-admin-768-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 51,
+      "bottom": 624,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 6302
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 390,
+    "tema": "light",
+    "archivo": "antes-admin-390-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 51,
+      "bottom": 624,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 6297
+    },
+    "version": "antes",
+    "role": "admin",
+    "width": 390,
+    "tema": "dark",
+    "archivo": "antes-admin-390-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 1680
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 1920,
+    "tema": "light",
+    "archivo": "antes-tecnico-1920-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 1678
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 1920,
+    "tema": "dark",
+    "archivo": "antes-tecnico-1920-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 1680
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 1440,
+    "tema": "light",
+    "archivo": "antes-tecnico-1440-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 1678
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 1440,
+    "tema": "dark",
+    "archivo": "antes-tecnico-1440-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 1696
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 1366,
+    "tema": "light",
+    "archivo": "antes-tecnico-1366-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 1694
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 1366,
+    "tema": "dark",
+    "archivo": "antes-tecnico-1366-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 1982
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 1024,
+    "tema": "light",
+    "archivo": "antes-tecnico-1024-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 1979
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 1024,
+    "tema": "dark",
+    "archivo": "antes-tecnico-1024-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 2273
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 768,
+    "tema": "light",
+    "archivo": "antes-tecnico-768-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 2270
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 768,
+    "tema": "dark",
+    "archivo": "antes-tecnico-768-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 3012
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 390,
+    "tema": "light",
+    "archivo": "antes-tecnico-390-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 3009
+    },
+    "version": "antes",
+    "role": "tecnico",
+    "width": 390,
+    "tema": "dark",
+    "archivo": "antes-tecnico-390-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 54,
+      "bottom": 637.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2851
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 1920,
+    "tema": "light",
+    "archivo": "antes-observador-1920-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 54,
+      "bottom": 637.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2848
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 1920,
+    "tema": "dark",
+    "archivo": "antes-observador-1920-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 54,
+      "bottom": 637.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2969
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 1440,
+    "tema": "light",
+    "archivo": "antes-observador-1440-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 54,
+      "bottom": 637.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2966
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 1440,
+    "tema": "dark",
+    "archivo": "antes-observador-1440-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 54,
+      "bottom": 637.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 3007
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 1366,
+    "tema": "light",
+    "archivo": "antes-observador-1366-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 54,
+      "bottom": 637.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 3004
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 1366,
+    "tema": "dark",
+    "archivo": "antes-observador-1366-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 45,
+      "bottom": 628.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3569
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 1024,
+    "tema": "light",
+    "archivo": "antes-observador-1024-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 45,
+      "bottom": 628.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3566
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 1024,
+    "tema": "dark",
+    "archivo": "antes-observador-1024-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 45,
+      "bottom": 628.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 4145
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 768,
+    "tema": "light",
+    "archivo": "antes-observador-768-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 45,
+      "bottom": 628.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 4142
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 768,
+    "tema": "dark",
+    "archivo": "antes-observador-768-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 45,
+      "bottom": 628.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 6087
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 390,
+    "tema": "light",
+    "archivo": "antes-observador-390-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 45,
+      "bottom": 628.09375,
+      "width": 300,
+      "height": 583.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 6080
+    },
+    "version": "antes",
+    "role": "observador",
+    "width": 390,
+    "tema": "dark",
+    "archivo": "antes-observador-390-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2180
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 1920,
+    "tema": "light",
+    "archivo": "antes-usuario-1920-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2182
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 1920,
+    "tema": "dark",
+    "archivo": "antes-usuario-1920-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2188
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 1440,
+    "tema": "light",
+    "archivo": "antes-usuario-1440-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2192
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 1440,
+    "tema": "dark",
+    "archivo": "antes-usuario-1440-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 2188
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 1366,
+    "tema": "light",
+    "archivo": "antes-usuario-1366-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 54,
+      "bottom": 627,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 2192
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 1366,
+    "tema": "dark",
+    "archivo": "antes-usuario-1366-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3118
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 1024,
+    "tema": "light",
+    "archivo": "antes-usuario-1024-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3121
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 1024,
+    "tema": "dark",
+    "archivo": "antes-usuario-1024-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 3644
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 768,
+    "tema": "light",
+    "archivo": "antes-usuario-768-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 3645
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 768,
+    "tema": "dark",
+    "archivo": "antes-usuario-768-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 4974
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 390,
+    "tema": "light",
+    "archivo": "antes-usuario-390-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "false",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 45,
+      "bottom": 618,
+      "width": 300,
+      "height": 573,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 4979
+    },
+    "version": "antes",
+    "role": "usuario",
+    "width": 390,
+    "tema": "dark",
+    "archivo": "antes-usuario-390-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2926
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 1920,
+    "tema": "light",
+    "archivo": "despues-admin-1920-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2925
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 1920,
+    "tema": "dark",
+    "archivo": "despues-admin-1920-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2926
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 1440,
+    "tema": "light",
+    "archivo": "despues-admin-1440-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2925
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 1440,
+    "tema": "dark",
+    "archivo": "despues-admin-1440-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 2957
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 1366,
+    "tema": "light",
+    "archivo": "despues-admin-1366-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 2956
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 1366,
+    "tema": "dark",
+    "archivo": "despues-admin-1366-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3488
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 1024,
+    "tema": "light",
+    "archivo": "despues-admin-1024-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3487
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 1024,
+    "tema": "dark",
+    "archivo": "despues-admin-1024-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 4673
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 768,
+    "tema": "light",
+    "archivo": "despues-admin-768-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 4669
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 768,
+    "tema": "dark",
+    "archivo": "despues-admin-768-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 6164
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 390,
+    "tema": "light",
+    "archivo": "despues-admin-390-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 6159
+    },
+    "version": "despues",
+    "role": "admin",
+    "width": 390,
+    "tema": "dark",
+    "archivo": "despues-admin-390-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 1664
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 1920,
+    "tema": "light",
+    "archivo": "despues-tecnico-1920-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 1662
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 1920,
+    "tema": "dark",
+    "archivo": "despues-tecnico-1920-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 1664
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 1440,
+    "tema": "light",
+    "archivo": "despues-tecnico-1440-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 1662
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 1440,
+    "tema": "dark",
+    "archivo": "despues-tecnico-1440-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 1679
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 1366,
+    "tema": "light",
+    "archivo": "despues-tecnico-1366-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 1677
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 1366,
+    "tema": "dark",
+    "archivo": "despues-tecnico-1366-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 1954
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 1024,
+    "tema": "light",
+    "archivo": "despues-tecnico-1024-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 1951
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 1024,
+    "tema": "dark",
+    "archivo": "despues-tecnico-1024-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 2245
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 768,
+    "tema": "light",
+    "archivo": "despues-tecnico-768-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 2242
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 768,
+    "tema": "dark",
+    "archivo": "despues-tecnico-768-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 2959
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 390,
+    "tema": "light",
+    "archivo": "despues-tecnico-390-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 2956
+    },
+    "version": "despues",
+    "role": "tecnico",
+    "width": 390,
+    "tema": "dark",
+    "archivo": "despues-tecnico-390-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 60,
+      "bottom": 647.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2844
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 1920,
+    "tema": "light",
+    "archivo": "despues-observador-1920-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 60,
+      "bottom": 647.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2841
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 1920,
+    "tema": "dark",
+    "archivo": "despues-observador-1920-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 60,
+      "bottom": 647.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2944
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 1440,
+    "tema": "light",
+    "archivo": "despues-observador-1440-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 60,
+      "bottom": 647.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2941
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 1440,
+    "tema": "dark",
+    "archivo": "despues-observador-1440-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 60,
+      "bottom": 647.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 2986
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 1366,
+    "tema": "light",
+    "archivo": "despues-observador-1366-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 60,
+      "bottom": 647.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 2983
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 1366,
+    "tema": "dark",
+    "archivo": "despues-observador-1366-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 51,
+      "bottom": 638.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3556
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 1024,
+    "tema": "light",
+    "archivo": "despues-observador-1024-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 51,
+      "bottom": 638.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3553
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 1024,
+    "tema": "dark",
+    "archivo": "despues-observador-1024-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 51,
+      "bottom": 638.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 4124
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 768,
+    "tema": "light",
+    "archivo": "despues-observador-768-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 51,
+      "bottom": 638.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 4121
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 768,
+    "tema": "dark",
+    "archivo": "despues-observador-768-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 51,
+      "bottom": 638.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 6064
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 390,
+    "tema": "light",
+    "archivo": "despues-observador-390-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 51,
+      "bottom": 638.09375,
+      "width": 300,
+      "height": 587.09375,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 6057
+    },
+    "version": "despues",
+    "role": "observador",
+    "width": 390,
+    "tema": "dark",
+    "archivo": "despues-observador-390-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2180
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 1920,
+    "tema": "light",
+    "archivo": "despues-usuario-1920-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1920,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1596,
+      "right": 1896,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1920,
+      "height": 2182
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 1920,
+    "tema": "dark",
+    "archivo": "despues-usuario-1920-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2188
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 1440,
+    "tema": "light",
+    "archivo": "despues-usuario-1440-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1116,
+      "right": 1416,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1440,
+      "height": 2192
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 1440,
+    "tema": "dark",
+    "archivo": "despues-usuario-1440-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 2188
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 1366,
+    "tema": "light",
+    "archivo": "despues-usuario-1366-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1366,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 1042,
+      "right": 1342,
+      "top": 60,
+      "bottom": 637,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1366,
+      "height": 2192
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 1366,
+    "tema": "dark",
+    "archivo": "despues-usuario-1366-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3122
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 1024,
+    "tema": "light",
+    "archivo": "despues-usuario-1024-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      1024,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 708,
+      "right": 1008,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 1024,
+      "height": 3125
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 1024,
+    "tema": "dark",
+    "archivo": "despues-usuario-1024-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 3648
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 768,
+    "tema": "light",
+    "archivo": "despues-usuario-768-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      768,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 452,
+      "right": 752,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 768,
+      "height": 3649
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 768,
+    "tema": "dark",
+    "archivo": "despues-usuario-768-dark.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 4974
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 390,
+    "tema": "light",
+    "archivo": "despues-usuario-390-light.png",
+    "js_errors": []
+  },
+  {
+    "viewport": [
+      390,
+      900
+    ],
+    "opened": "true",
+    "menu": {
+      "left": 82,
+      "right": 382,
+      "top": 51,
+      "bottom": 628,
+      "width": 300,
+      "height": 577,
+      "scroll": false
+    },
+    "overflow": false,
+    "fonts": "loaded",
+    "imagen": {
+      "width": 390,
+      "height": 4979
+    },
+    "version": "despues",
+    "role": "usuario",
+    "width": 390,
+    "tema": "dark",
+    "archivo": "despues-usuario-390-dark.png",
+    "js_errors": []
+  }
+]

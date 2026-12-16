@@ -6,16 +6,18 @@ from zoneinfo import ZoneInfo
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.management import call_command, CommandError
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 
 from apps.notificaciones.resumen_semanal import enviar_resumen, periodo_semanal
-from apps.tickets.models import Ticket
+from apps.tickets.models import SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", DEFAULT_FROM_EMAIL="test@example.invalid")
-class ResumenSemanalTests(TestCase):
+class ResumenSemanalTests(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.usuario = get_user_model().objects.create_user(email="uno@example.com", nombre="Uno", password="clave", rol="usuario")
         self.ahora = datetime(2026, 11, 9, 8, 0, tzinfo=ZoneInfo("America/Bogota"))
 
@@ -32,7 +34,7 @@ class ResumenSemanalTests(TestCase):
     def test_resumen_se_guarda_y_no_se_duplica(self):
         self.client.force_login(self.usuario)
         self.assertEqual(self.client.post(reverse("accounts:preferencias_correo"), {"clave": "correo_resumen", "valor": "1"}).status_code, 200)
-        ticket = Ticket.objects.create(titulo="Propio", descripcion="Prueba", solicitante_nombre="Uno", solicitante_email=self.usuario.email)
+        ticket = crear_ticket_prueba(titulo="Propio", descripcion="Prueba", solicitante_nombre="Uno", solicitante_email=self.usuario.email)
         Ticket.objects.filter(pk=ticket.pk).update(fecha_creacion=datetime(2026, 11, 3, 12, tzinfo=ZoneInfo("America/Bogota")))
         mail.outbox.clear()
         self.assertEqual(enviar_resumen(self.usuario.pk, self.ahora), "enviado")

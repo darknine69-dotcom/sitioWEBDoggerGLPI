@@ -36,7 +36,7 @@
             .finally(function () { if (actual === secuencia) { region.removeAttribute("aria-busy"); if (estado && estado.textContent === 'Actualizando resultados…') estado.hidden = true; } });
     }
     var advanced = form.querySelector('#usuariosAvanzados');
-    var toggle = form.querySelector('[data-users-advanced-toggle]');
+    var toggle = document.querySelector('[data-users-advanced-toggle]');
     var chips = form.querySelector('[data-users-active-filters]');
     var count = form.querySelector('[data-users-filter-count]');
     var rolTab = form.querySelector('input[name="rol"]');

@@ -1,0 +1,10 @@
+{
+  "id": "20261207T175510Z-59a18a10",
+  "commit_base": "c469098e284988e7cb3abe27dfa6ff527de19074",
+  "sha256_diff": "3ae051018037071386732a5f98bb138caab9c862fa02224aadcf16ec94a3a60e",
+  "inicio_utc": "2026-12-07T17:55:10.266999+00:00",
+  "estado": "terminado",
+  "salida": 0,
+  "fin_utc": "2026-12-07T19:29:53.175180+00:00",
+  "duracion_segundos": 5682.85
+}

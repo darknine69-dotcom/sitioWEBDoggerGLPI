@@ -7,17 +7,22 @@ from django.core.mail import send_mail
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import connection, transaction
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
 
 from apps.accounts.models import ResetPasswordToken, Usuario
-from apps.tickets.models import TareaDiferida, Ticket
+from apps.tickets.models import SecuenciaConsecutivo, TareaDiferida, Ticket
+from apps.tickets.services.consecutivos import crear_ticket_con_reserva
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.services.cola_durable import encolar, procesar_una
 from apps.tickets.services.fondo import en_fondo
 from apps.tickets.services.glpi_client import sync_followup_to_glpi
 
 
-class ColaDurableTest(TestCase):
+class ColaDurableTest(TransactionTestCase):
+    def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
+
     def test_lote_real_procesa_dos_correos_una_sola_vez(self):
         primera, segunda = self._correo(), self._correo()
         with patch("apps.tickets.services.cola_durable.send_mail", return_value=1) as enviar:
@@ -65,7 +70,7 @@ class ColaDurableTest(TestCase):
         from apps.tickets.notifications import notificar_ticket_creado
 
         tecnico = Usuario.objects.create_user(email="tecnico@example.invalid", password="x", nombre="Técnico", rol=Usuario.Rol.TECNICO)
-        ticket = Ticket.objects.create(titulo="Caso", descripcion="Prueba", solicitante_nombre="Persona",
+        ticket = crear_ticket_prueba(titulo="Caso", descripcion="Prueba", solicitante_nombre="Persona",
                                        solicitante_email="persona@example.invalid", tecnico_asignado=tecnico)
         with patch("apps.tickets.services.fondo.en_pruebas", return_value=False), patch("django.core.mail.backends.locmem.EmailBackend.send_messages") as enviar:
             notificar_ticket_creado(ticket)
@@ -77,14 +82,12 @@ class ColaDurableTest(TestCase):
         from apps.tickets.notifications import notificar_ticket_creado
 
         with patch("apps.tickets.services.fondo.en_pruebas", return_value=False):
-            try:
-                with transaction.atomic():
-                    ticket = Ticket.objects.create(titulo="Caso rollback", descripcion="Prueba", solicitante_nombre="Persona", solicitante_email="persona@example.invalid")
+            with self.assertRaisesRegex(ValueError, "provocar rollback"):
+                ticket = Ticket(titulo="Caso rollback", descripcion="Prueba", solicitante_nombre="Persona", solicitante_email="persona@example.invalid")
+                with crear_ticket_con_reserva(ticket):
                     notificar_ticket_creado(ticket)
                     self.assertTrue(TareaDiferida.objects.filter(tipo="correo").exists())
                     raise ValueError("provocar rollback")
-            except ValueError:
-                pass
         self.assertFalse(Ticket.objects.filter(titulo="Caso rollback").exists())
         self.assertFalse(TareaDiferida.objects.filter(tipo="correo").exists())
 
@@ -143,7 +146,7 @@ class ColaDurableTest(TestCase):
         self.assertEqual(json.loads(tarea.datos)["texto"], "Texto")
 
     def test_seguimiento_glpi_usa_ticket_existente(self):
-        ticket = Ticket.objects.create(titulo="Caso", descripcion="Detalle", solicitante_nombre="A", solicitante_email="a@example.test")
+        ticket = crear_ticket_prueba(titulo="Caso", descripcion="Detalle", solicitante_nombre="A", solicitante_email="a@example.test")
         tarea = encolar(sync_followup_to_glpi, (ticket, "Seguimiento"), {})
         with patch("apps.tickets.services.cola_durable.sync_followup_to_glpi", return_value=True) as enviar:
             procesar_una()

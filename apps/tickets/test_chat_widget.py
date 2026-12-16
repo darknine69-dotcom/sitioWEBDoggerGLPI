@@ -2,15 +2,17 @@
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 
 from apps.accounts.models import Usuario
 from apps.notificaciones.models import Notificacion
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.models import (
     ElementoMiLista,
     ObservadorPunto,
     Punto,
+    SecuenciaConsecutivo,
     Ticket,
     TicketComentario,
 )
@@ -20,8 +22,9 @@ from apps.tickets.models import (
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class ChatWidgetTest(TestCase):
+class ChatWidgetTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.usuario = Usuario.objects.create_user(
             email="ana@x.com", password="x", nombre="Ana", rol=Usuario.Rol.USUARIO
         )
@@ -36,12 +39,12 @@ class ChatWidgetTest(TestCase):
         )
         punto = Punto.objects.create(nombre="Zona Uno")
         ObservadorPunto.objects.create(observador=self.obs, punto=punto)
-        self.ticket = Ticket.objects.create(
+        self.ticket = crear_ticket_prueba(
             titulo="T", descripcion="d", solicitante_nombre="Ana",
             solicitante_email="ana@x.com", solicitante_punto="Zona Uno",
             tecnico_asignado=self.tec,
         )
-        self.ajeno = Ticket.objects.create(
+        self.ajeno = crear_ticket_prueba(
             titulo="Otro", descripcion="d", solicitante_nombre="Otro",
             solicitante_email="otro@x.com", solicitante_punto="Zona Ajena",
         )
@@ -156,12 +159,15 @@ class ChatWidgetTest(TestCase):
         r = self.client.get(url)
         self.assertEqual(r.status_code, 200)
         self.assertIn("attachment", r.get("Content-Disposition", ""))
+        r.close()
         otro = Usuario.objects.create_user(
             email="otro2@x.com", password="x", nombre="Otro", rol=Usuario.Rol.USUARIO)
         self.client.force_login(otro)  # ajeno
         self.assertEqual(self.client.get(url).status_code, 404)
         self.client.force_login(self.tec)  # staff sí
-        self.assertEqual(self.client.get(url).status_code, 200)
+        respuesta_staff = self.client.get(url)
+        self.assertEqual(respuesta_staff.status_code, 200)
+        respuesta_staff.close()
 
     def test_observador_solo_su_alcance(self):
         self.client.force_login(self.obs)
@@ -186,7 +192,7 @@ class ChatWidgetTest(TestCase):
             tipo=ElementoMiLista.TIPO_USUARIO,
             usuario=self.usuario,
         )
-        ticket_fuera_de_punto = Ticket.objects.create(
+        ticket_fuera_de_punto = crear_ticket_prueba(
             titulo="Cuenta asociada", descripcion="d", solicitante_nombre="Ana",
             solicitante_email=self.usuario.email, solicitante_punto="Zona Ajena",
         )

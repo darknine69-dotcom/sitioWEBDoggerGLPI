@@ -1,0 +1,307 @@
+Creating test database for alias 'default'...
+System check identified some issues:
+
+WARNINGS:
+tickets.ElementoMiLista: (models.W036) MySQL does not support unique constraints with conditions.
+	HINT: A constraint won't be created. Silence this warning if you don't care about it.
+tickets.ElementoMiLista: (models.W036) MySQL does not support unique constraints with conditions.
+	HINT: A constraint won't be created. Silence this warning if you don't care about it.
+tickets.ElementoMiLista: (models.W036) MySQL does not support unique constraints with conditions.
+	HINT: A constraint won't be created. Silence this warning if you don't care about it.
+tickets.Ticket: (models.W036) MySQL does not support unique constraints with conditions.
+	HINT: A constraint won't be created. Silence this warning if you don't care about it.
+
+System check identified 4 issues (0 silenced).
+.EE
+======================================================================
+ERROR: test_creaciones_concurrentes (apps.tickets.test_mysql_consecutivos_aislado.ConcurrenciaMySQLAisladaTest.test_creaciones_concurrentes) (cantidad=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\mysql\base.py", line 76, in execute
+    return self.cursor.execute(query, args)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+    ~~~~~~~~~~^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 581, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 857, in _read_query_result
+    result.read()
+    ~~~~~~~~~~~^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 1290, in read
+    first_packet = self.connection._read_packet()
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 810, in _read_packet
+    packet.raise_for_error()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.IntegrityError: (1062, "Duplicate entry '1' for key 'ticket_consecutivo_global_unico'")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\test_mysql_consecutivos_aislado.py", line 40, in test_creaciones_concurrentes
+    resultados = list(ejecutor.map(crear, range(cantidad)))
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\_base.py", line 639, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\_base.py", line 311, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\test_mysql_consecutivos_aislado.py", line 31, in crear
+    with crear_ticket_con_reserva(ticket):
+         ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\services\consecutivos.py", line 111, in crear_ticket_con_reserva
+    ticket._insertar_desde_servicio(capacidad, using=using)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\models.py", line 432, in _insertar_desde_servicio
+    self._guardar_compatibilidad(**kwargs)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\models.py", line 471, in _guardar_compatibilidad
+    super().save(*args, **kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\base.py", line 902, in save
+    self.save_base(
+    ~~~~~~~~~~~~~~^
+        using=using,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        update_fields=update_fields,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\models.py", line 418, in save_base
+    return super().save_base(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\base.py", line 1008, in save_base
+    updated = self._save_table(
+        raw,
+    ...<4 lines>...
+        update_fields,
+    )
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+        cls._base_manager, using, fields, returning_fields, raw
+    )
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\base.py", line 1210, in _do_insert
+    return manager._insert(
+           ~~~~~~~~~~~~~~~^
+        [self],
+        ^^^^^^^
+    ...<3 lines>...
+        raw=raw,
+        ^^^^^^^^
+    )
+    ^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\query.py", line 1873, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1882, in execute_sql
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\mysql\base.py", line 76, in execute
+    return self.cursor.execute(query, args)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+    ~~~~~~~~~~^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 581, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 857, in _read_query_result
+    result.read()
+    ~~~~~~~~~~~^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 1290, in read
+    first_packet = self.connection._read_packet()
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 810, in _read_packet
+    packet.raise_for_error()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+django.db.utils.IntegrityError: (1062, "Duplicate entry '1' for key 'ticket_consecutivo_global_unico'")
+
+======================================================================
+ERROR: test_rollback_y_eliminacion_no_reutilizan (apps.tickets.test_mysql_consecutivos_aislado.ConcurrenciaMySQLAisladaTest.test_rollback_y_eliminacion_no_reutilizan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\mysql\base.py", line 76, in execute
+    return self.cursor.execute(query, args)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+    ~~~~~~~~~~^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 581, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 857, in _read_query_result
+    result.read()
+    ~~~~~~~~~~~^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 1290, in read
+    first_packet = self.connection._read_packet()
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 810, in _read_packet
+    packet.raise_for_error()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.IntegrityError: (1062, "Duplicate entry 'DG-XX-0001' for key 'codigo'")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\test_mysql_consecutivos_aislado.py", line 49, in test_rollback_y_eliminacion_no_reutilizan
+    with crear_ticket_con_reserva(temporal):
+         ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\services\consecutivos.py", line 111, in crear_ticket_con_reserva
+    ticket._insertar_desde_servicio(capacidad, using=using)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\models.py", line 432, in _insertar_desde_servicio
+    self._guardar_compatibilidad(**kwargs)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\models.py", line 471, in _guardar_compatibilidad
+    super().save(*args, **kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\base.py", line 902, in save
+    self.save_base(
+    ~~~~~~~~~~~~~~^
+        using=using,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        update_fields=update_fields,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\models.py", line 418, in save_base
+    return super().save_base(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\base.py", line 1008, in save_base
+    updated = self._save_table(
+        raw,
+    ...<4 lines>...
+        update_fields,
+    )
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+        cls._base_manager, using, fields, returning_fields, raw
+    )
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\base.py", line 1210, in _do_insert
+    return manager._insert(
+           ~~~~~~~~~~~~~~~^
+        [self],
+        ^^^^^^^
+    ...<3 lines>...
+        raw=raw,
+        ^^^^^^^^
+    )
+    ^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\query.py", line 1873, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1882, in execute_sql
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\django\db\backends\mysql\base.py", line 76, in execute
+    return self.cursor.execute(query, args)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+    ~~~~~~~~~~^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 581, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 857, in _read_query_result
+    result.read()
+    ~~~~~~~~~~~^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 1290, in read
+    first_packet = self.connection._read_packet()
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\connections.py", line 810, in _read_packet
+    packet.raise_for_error()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\.venv\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+django.db.utils.IntegrityError: (1062, "Duplicate entry 'DG-XX-0001' for key 'codigo'")
+
+----------------------------------------------------------------------
+Ran 3 tests in 14.093s
+
+FAILED (errors=2)
+Destroying test database for alias 'default'...

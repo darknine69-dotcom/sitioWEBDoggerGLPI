@@ -9,15 +9,17 @@ from django.contrib.auth import get_user_model
 from io import StringIO
 from django.urls import reverse
 
-from apps.tickets.models import Categoria, Ticket
+from apps.tickets.models import Categoria, SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.services.transiciones_ans import cambiar_estado_ans, crear_tickets_ans, ajustar_plazo_ans, EstadoTicketModificado
 from django.core.exceptions import PermissionDenied
 
 
-class PersistenciaANSFase2Test(TestCase):
+class PersistenciaANSFase2Test(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.categoria = Categoria.objects.create(grupo="Test", nombre="Original", ans_horas=8)
-        self.ticket = Ticket.objects.create(titulo="Test", descripcion="Test", solicitante_nombre="Test",
+        self.ticket = crear_ticket_prueba(titulo="Test", descripcion="Test", solicitante_nombre="Test",
                                             categoria=self.categoria, prioridad="alta")
 
     def test_instantanea_no_cambia_al_editar_categoria_o_prioridad(self):

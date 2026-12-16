@@ -1,0 +1,386 @@
+[
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1920,
+    "viewport": 1920,
+    "height": 1654,
+    "fonts": "loaded",
+    "image_size": [
+      1920,
+      1654
+    ],
+    "version": "antes",
+    "width": 1920,
+    "theme": "light",
+    "file": "antes-1920-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1920,
+    "viewport": 1920,
+    "height": 1654,
+    "fonts": "loaded",
+    "image_size": [
+      1920,
+      1654
+    ],
+    "version": "antes",
+    "width": 1920,
+    "theme": "dark",
+    "file": "antes-1920-dark.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1440,
+    "viewport": 1440,
+    "height": 1654,
+    "fonts": "loaded",
+    "image_size": [
+      1440,
+      1654
+    ],
+    "version": "antes",
+    "width": 1440,
+    "theme": "light",
+    "file": "antes-1440-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1440,
+    "viewport": 1440,
+    "height": 1654,
+    "fonts": "loaded",
+    "image_size": [
+      1440,
+      1654
+    ],
+    "version": "antes",
+    "width": 1440,
+    "theme": "dark",
+    "file": "antes-1440-dark.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1366,
+    "viewport": 1366,
+    "height": 1654,
+    "fonts": "loaded",
+    "image_size": [
+      1366,
+      1654
+    ],
+    "version": "antes",
+    "width": 1366,
+    "theme": "light",
+    "file": "antes-1366-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1366,
+    "viewport": 1366,
+    "height": 1654,
+    "fonts": "loaded",
+    "image_size": [
+      1366,
+      1654
+    ],
+    "version": "antes",
+    "width": 1366,
+    "theme": "dark",
+    "file": "antes-1366-dark.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1024,
+    "viewport": 1024,
+    "height": 1864,
+    "fonts": "loaded",
+    "image_size": [
+      1024,
+      1864
+    ],
+    "version": "antes",
+    "width": 1024,
+    "theme": "light",
+    "file": "antes-1024-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1024,
+    "viewport": 1024,
+    "height": 1864,
+    "fonts": "loaded",
+    "image_size": [
+      1024,
+      1864
+    ],
+    "version": "antes",
+    "width": 1024,
+    "theme": "dark",
+    "file": "antes-1024-dark.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 768,
+    "viewport": 768,
+    "height": 2340,
+    "fonts": "loaded",
+    "image_size": [
+      768,
+      2340
+    ],
+    "version": "antes",
+    "width": 768,
+    "theme": "light",
+    "file": "antes-768-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 768,
+    "viewport": 768,
+    "height": 2340,
+    "fonts": "loaded",
+    "image_size": [
+      768,
+      2340
+    ],
+    "version": "antes",
+    "width": 768,
+    "theme": "dark",
+    "file": "antes-768-dark.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 390,
+    "viewport": 390,
+    "height": 3465,
+    "fonts": "loaded",
+    "image_size": [
+      390,
+      3465
+    ],
+    "version": "antes",
+    "width": 390,
+    "theme": "light",
+    "file": "antes-390-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 390,
+    "viewport": 390,
+    "height": 3465,
+    "fonts": "loaded",
+    "image_size": [
+      390,
+      3465
+    ],
+    "version": "antes",
+    "width": 390,
+    "theme": "dark",
+    "file": "antes-390-dark.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1920,
+    "viewport": 1920,
+    "height": 1650,
+    "fonts": "loaded",
+    "image_size": [
+      1920,
+      1650
+    ],
+    "version": "despues",
+    "width": 1920,
+    "theme": "light",
+    "file": "despues-1920-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1920,
+    "viewport": 1920,
+    "height": 1650,
+    "fonts": "loaded",
+    "image_size": [
+      1920,
+      1650
+    ],
+    "version": "despues",
+    "width": 1920,
+    "theme": "dark",
+    "file": "despues-1920-dark.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1440,
+    "viewport": 1440,
+    "height": 1650,
+    "fonts": "loaded",
+    "image_size": [
+      1440,
+      1650
+    ],
+    "version": "despues",
+    "width": 1440,
+    "theme": "light",
+    "file": "despues-1440-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1440,
+    "viewport": 1440,
+    "height": 1650,
+    "fonts": "loaded",
+    "image_size": [
+      1440,
+      1650
+    ],
+    "version": "despues",
+    "width": 1440,
+    "theme": "dark",
+    "file": "despues-1440-dark.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1366,
+    "viewport": 1366,
+    "height": 1650,
+    "fonts": "loaded",
+    "image_size": [
+      1366,
+      1650
+    ],
+    "version": "despues",
+    "width": 1366,
+    "theme": "light",
+    "file": "despues-1366-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1366,
+    "viewport": 1366,
+    "height": 1650,
+    "fonts": "loaded",
+    "image_size": [
+      1366,
+      1650
+    ],
+    "version": "despues",
+    "width": 1366,
+    "theme": "dark",
+    "file": "despues-1366-dark.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1024,
+    "viewport": 1024,
+    "height": 1850,
+    "fonts": "loaded",
+    "image_size": [
+      1024,
+      1850
+    ],
+    "version": "despues",
+    "width": 1024,
+    "theme": "light",
+    "file": "despues-1024-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 1024,
+    "viewport": 1024,
+    "height": 1850,
+    "fonts": "loaded",
+    "image_size": [
+      1024,
+      1850
+    ],
+    "version": "despues",
+    "width": 1024,
+    "theme": "dark",
+    "file": "despues-1024-dark.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 768,
+    "viewport": 768,
+    "height": 2345,
+    "fonts": "loaded",
+    "image_size": [
+      768,
+      2345
+    ],
+    "version": "despues",
+    "width": 768,
+    "theme": "light",
+    "file": "despues-768-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 768,
+    "viewport": 768,
+    "height": 2345,
+    "fonts": "loaded",
+    "image_size": [
+      768,
+      2345
+    ],
+    "version": "despues",
+    "width": 768,
+    "theme": "dark",
+    "file": "despues-768-dark.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 390,
+    "viewport": 390,
+    "height": 3485,
+    "fonts": "loaded",
+    "image_size": [
+      390,
+      3485
+    ],
+    "version": "despues",
+    "width": 390,
+    "theme": "light",
+    "file": "despues-390-light.png"
+  },
+  {
+    "title": "Dogger \u00b7 Monitoreo del t\u00e9cnico",
+    "path": "/panel/tecnico/monitoreo/",
+    "documentWidth": 390,
+    "viewport": 390,
+    "height": 3485,
+    "fonts": "loaded",
+    "image_size": [
+      390,
+      3485
+    ],
+    "version": "despues",
+    "width": 390,
+    "theme": "dark",
+    "file": "despues-390-dark.png"
+  }
+]

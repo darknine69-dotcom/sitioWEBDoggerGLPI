@@ -5,11 +5,11 @@ superior y lista quién está en la mesa.
 La lista en sí vive en _lista_tecnicos.html, que el detalle de un ticket
 incluye directamente en la página (sin modal) y con `voto_ticket`.
 {% endcomment %}
-<div class="modal-overlay" id="modalTecnicos">
+<div class="modal-overlay" id="modalTecnicos" role="dialog" aria-modal="true" aria-labelledby="tecnicosTitulo">
     <div class="modal-box modal-box-wide modal-box-tecnicos">
         <div class="modal-head">
             <div class="modal-head-titles">
-                <h3>Técnicos activos</h3>
+                <h3 id="tecnicosTitulo">Técnicos activos</h3>
                 <p class="modal-note">
                     {% if voto_ticket %}
                     {% if ticket.fue_resuelto %}

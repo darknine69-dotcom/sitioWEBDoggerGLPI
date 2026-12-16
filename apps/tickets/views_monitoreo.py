@@ -1578,4 +1578,7 @@ def monitoreo_auditoria_exportar(request):
         MonitoreoAuditoria.objects.select_related("actor", "observador")
         .order_by("-fecha", "-id")[:2000]
     )
+    if request.GET.get("formato") == "pdf":
+        from .reportes_pdf import generar_pdf_auditoria
+        return generar_pdf_auditoria(filas, request.user.nombre or request.user.email)
     return _xlsx_auditoria(filas)

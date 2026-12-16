@@ -1,15 +1,17 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TransactionTestCase
 from django.urls import reverse
 from django.db import connection
 from unittest.mock import patch
 
-from apps.tickets.models import Categoria, ConfiguracionAutoasignacion, PerfilAutoasignacion, Punto, Ticket
+from apps.tickets.models import Categoria, ConfiguracionAutoasignacion, PerfilAutoasignacion, Punto, SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.services.autoasignacion_transaccional import asignar_ticket
 
 
-class PantallaAutoasignacionTests(TestCase):
+class PantallaAutoasignacionTests(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         usuarios = get_user_model().objects
         self.superusuario = usuarios.create_user("root@example.com", "Root", "clave", rol="admin", is_superuser=True, is_staff=True)
         self.admin = usuarios.create_user("admin@example.com", "Admin", "clave", rol="admin")
@@ -175,8 +177,8 @@ class PantallaAutoasignacionTests(TestCase):
         ConfiguracionAutoasignacion.objects.create(pk=1, peso_urgente=5, peso_alta=3)
         perfil = PerfilAutoasignacion.objects.create(tecnico=self.tecnico, habilitado=True, capacidad=20)
         perfil.puntos_cobertura.add(self.punto)
-        Ticket.objects.create(titulo="Fallo de red", categoria=self.categoria, prioridad="urgente", tecnico_asignado=self.tecnico)
-        Ticket.objects.create(titulo="Otro fallo", categoria=self.categoria, prioridad="alta", tecnico_asignado=self.tecnico)
+        crear_ticket_prueba(titulo="Fallo de red", categoria=self.categoria, prioridad="urgente", tecnico_asignado=self.tecnico)
+        crear_ticket_prueba(titulo="Otro fallo", categoria=self.categoria, prioridad="alta", tecnico_asignado=self.tecnico)
         respuesta = self.client.get(self.url)
         self.assertContains(respuesta, "Norte")
         self.assertEqual(respuesta.context["perfiles"][0].carga_actual, 8)
@@ -185,7 +187,7 @@ class PantallaAutoasignacionTests(TestCase):
     def test_estados_del_motor_controlan_asignacion(self):
         config = ConfiguracionAutoasignacion.objects.create(pk=1, activa=False)
         PerfilAutoasignacion.objects.create(tecnico=self.tecnico, habilitado=True, cobertura_general=True, capacidad=20)
-        ticket = Ticket.objects.create(titulo="Prueba", categoria=self.categoria, prioridad="alta")
+        ticket = crear_ticket_prueba(titulo="Prueba", categoria=self.categoria, prioridad="alta")
         with patch.object(connection.features, "has_select_for_update", True), patch.object(connection.ops, "for_update_sql", return_value=""):
             self.assertIsNone(asignar_ticket(ticket.pk))
             config.activa = True

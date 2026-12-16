@@ -1,18 +1,20 @@
 """Permisos por cuenta: el admin otorga cerrar/eliminar (usuarios) y reabrir."""
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 
-from apps.tickets.models import Ticket
+from apps.tickets.models import SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 
 
 @override_settings(STORAGES={
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class PermisosRolesTest(TestCase):
+class PermisosRolesTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         User = get_user_model()
         self.admin = User.objects.create_user(
             email="adm@x.com", password="x", nombre="Adm", rol=User.Rol.ADMIN)
@@ -22,7 +24,7 @@ class PermisosRolesTest(TestCase):
             email="tec@x.com", password="x", nombre="Tec", rol=User.Rol.TECNICO)
 
     def _ticket(self, estado=Ticket.Estado.ABIERTO):
-        return Ticket.objects.create(
+        return crear_ticket_prueba(
             titulo="T", descripcion="d", solicitante_nombre="Ana",
             solicitante_email="ana@x.com", estado=estado,
             tecnico_asignado=self.tec,
@@ -175,7 +177,7 @@ class PermisosRolesTest(TestCase):
     def test_crear_y_responder_exigen_permiso(self):
         from apps.tickets.models import Ticket
 
-        ticket = Ticket.objects.create(
+        ticket = crear_ticket_prueba(
             titulo="T", descripcion="d", solicitante_nombre="Ana",
             solicitante_email="ana@x.com", tecnico_asignado=self.tec,
         )
@@ -204,7 +206,7 @@ class PermisosRolesTest(TestCase):
         cfg = ConfigSitio.cargar()
         cfg.whatsapp_activo = False
         cfg.save()
-        ticket = Ticket.objects.create(
+        ticket = crear_ticket_prueba(
             titulo="T", descripcion="d", solicitante_nombre="Ana",
             solicitante_email="ana@x.com",
         )
@@ -275,7 +277,7 @@ class PermisosRolesTest(TestCase):
         cfg.save()
         from apps.tickets.models import Ticket
 
-        ticket = Ticket.objects.create(
+        ticket = crear_ticket_prueba(
             titulo="T", descripcion="d", solicitante_nombre="Ana",
             solicitante_email="ana@x.com",
         )

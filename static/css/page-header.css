@@ -8,6 +8,30 @@
 .topbar-titles .dogger-page-section { order:-1; margin-bottom:2px; color:#dc2626; font-size:10px; font-weight:700; letter-spacing:.1em; }
 .topbar-titles h1 { margin:0; color:#111b35; font-size:24px; font-weight:700; line-height:1.1; }
 .topbar-titles h1 .h1-ico { position:absolute; left:0; top:50%; display:grid; place-items:center; width:48px; height:48px; margin:0; border-radius:12px; transform:translateY(-50%); }.topbar-titles h1 .h1-ico .icon { width:22px; height:22px; }
+.header-layers .layer-top { animation:header-layer-top 3s ease-in-out infinite; }
+.header-layers .layer-middle { animation:header-layer-middle 3s ease-in-out infinite; }
+@keyframes header-layer-top { 0%, 100% { transform:translateY(0); } 45%, 60% { transform:translateY(-3px); } }
+@keyframes header-layer-middle { 0%, 100% { transform:translateY(0); } 45%, 60% { transform:translateY(-1px); } }
+@media (prefers-reduced-motion:reduce) { .header-layers .layer-top, .header-layers .layer-middle { animation:none; } }
+/* Cada símbolo anima una parte asociada a su función. */
+.topbar-titles .h1-ico [data-header-icon] > * { transform-box:view-box; }
+.topbar-titles .h1-ico [data-header-icon="layers"] path:first-child { animation:header-layer-top 3s ease-in-out infinite; }
+.topbar-titles .h1-ico [data-header-icon="layers"] path:nth-child(2) { animation:header-layer-middle 3s ease-in-out infinite; }
+.topbar-titles .h1-ico [data-header-icon="clock"] polyline { transform-origin:12px 12px; animation:header-clock 6s linear infinite; }
+.topbar-titles .h1-ico [data-header-icon="settings"] path { transform-origin:12px 12px; animation:header-clock 8s linear infinite; }
+.topbar-titles .h1-ico [data-header-icon="chart"] line { transform-origin:center bottom; animation:header-bars 2.8s ease-in-out infinite; }
+.topbar-titles .h1-ico [data-header-icon="chart"] line:nth-child(2) { animation-delay:.2s; }
+.topbar-titles .h1-ico [data-header-icon="chart"] line:nth-child(3) { animation-delay:.4s; }
+.topbar-titles .h1-ico [data-header-icon="eye"] circle, .topbar-titles .h1-ico [data-header-icon="map-pin"] circle { transform-origin:center; animation:header-pulse 3s ease-in-out infinite; }
+.topbar-titles .h1-ico [data-header-icon="trash"] > :first-child { transform-origin:5px 6px; animation:header-lid 3s ease-in-out infinite; }
+.topbar-titles .h1-ico [data-header-icon="search"], .topbar-titles .h1-ico [data-header-icon="wrench"], .topbar-titles .h1-ico [data-header-icon="edit"] { transform-origin:center; animation:header-action 3s ease-in-out infinite; }
+.topbar-titles .h1-ico [data-header-icon="folder"], .topbar-titles .h1-ico [data-header-icon="book"], .topbar-titles .h1-ico [data-header-icon="ticket"], .topbar-titles .h1-ico [data-header-icon="calendar"], .topbar-titles .h1-ico [data-header-icon="inbox"], .topbar-titles .h1-ico [data-header-icon="plus"], .topbar-titles .h1-ico [data-header-icon="users"], .topbar-titles .h1-ico [data-header-icon="user"], .topbar-titles .h1-ico [data-header-icon="help"], .topbar-titles .h1-ico [data-header-icon="lock"] { transform-origin:center; animation:header-pulse 3s ease-in-out infinite; }
+@keyframes header-clock { to { transform:rotate(360deg); } }
+@keyframes header-bars { 0%, 100% { transform:scaleY(1); } 50% { transform:scaleY(.65); } }
+@keyframes header-pulse { 0%, 100% { transform:scale(1); } 50% { transform:scale(1.1); } }
+@keyframes header-lid { 0%, 100% { transform:rotate(0); } 45%, 60% { transform:rotate(-18deg); } }
+@keyframes header-action { 0%, 100% { transform:rotate(0); } 40% { transform:rotate(-10deg); } 60% { transform:rotate(8deg); } }
+@media (prefers-reduced-motion:reduce) { .topbar-titles .h1-ico [data-header-icon], .topbar-titles .h1-ico [data-header-icon] > * { animation:none !important; } }
 .topbar-titles .dogger-page-description { margin:2px 0 0; color:#64748b; font-size:13px; line-height:1.25; }
 .dogger-page-breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:3px; color:#64748b; font-size:12px; line-height:1.2; }.dogger-crumb-root { display:inline-flex; align-items:center; gap:5px; }.dogger-crumb-root .icon { width:14px; height:14px; flex:none; }
 .dogger-page-breadcrumb .dogger-crumb-icon { width:14px; height:14px; flex:none; }.dogger-page-breadcrumb a { color:#526985; text-decoration:none; }.dogger-page-breadcrumb a:hover { color:#dc2626; text-decoration:underline; }.dogger-page-breadcrumb [aria-current=page] { color:#dc2626; font-weight:700; overflow-wrap:anywhere; }

@@ -92,6 +92,7 @@ urlpatterns = [
     path("panel/monitoreo/auditoria/exportar/", views_monitoreo.monitoreo_auditoria_exportar, name="monitoreo_auditoria_exportar"),
     path("panel/usuarios/estado.json", views.usuarios_estado_api, name="usuarios_estado"),
     path("panel/usuarios/guardar/", views.usuario_guardar, name="usuario_guardar"),
+    path("panel/usuarios/accion-masiva/", views.usuarios_accion_masiva, name="usuarios_accion_masiva"),
     path("panel/usuarios/<int:pk>/ficha/", views.usuario_ficha_api, name="usuario_ficha"),
     path("panel/usuarios/<int:pk>/toggle/", views.usuario_toggle, name="usuario_toggle"),
     path("panel/usuarios/<int:pk>/eliminar/", views.usuario_eliminar, name="usuario_eliminar"),

@@ -2,19 +2,21 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.db import connection
-from django.test import TestCase
+from django.test import TransactionTestCase
 from django.test import RequestFactory
 
-from apps.tickets.models import Categoria, ConfiguracionAutoasignacion, DecisionAutoasignacion, PerfilAutoasignacion, Punto, Ticket
+from apps.tickets.models import Categoria, ConfiguracionAutoasignacion, DecisionAutoasignacion, PerfilAutoasignacion, Punto, SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.services.autoasignacion_transaccional import BloqueoAsignacionNoDisponible, asignar_ticket, asignar_manual
 from apps.notificaciones.models import AlertaOperativa, HistorialAlerta, Notificacion
 
 
-class ServicioAsignacionTests(TestCase):
+class ServicioAsignacionTests(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.categoria = Categoria.objects.create(grupo="Pruebas", nombre="Red")
         self.tecnico = get_user_model().objects.create_user("tecnico@example.com", "Técnico", "clave", rol="tecnico")
-        self.ticket = Ticket.objects.create(titulo="Prueba", categoria=self.categoria, prioridad="alta")
+        self.ticket = crear_ticket_prueba(titulo="Prueba", categoria=self.categoria, prioridad="alta")
         ConfiguracionAutoasignacion.objects.create(pk=1, activa=True)
         PerfilAutoasignacion.objects.create(tecnico=self.tecnico, habilitado=True, cobertura_general=True, capacidad=10)
 
@@ -111,13 +113,13 @@ class ServicioAsignacionTests(TestCase):
         from apps.tickets.services.transiciones_ans import cambiar_estado_ans
         PerfilAutoasignacion.objects.filter(tecnico=self.tecnico).update(capacidad=3)
         asignar_manual(self.ticket.pk, self.tecnico)
-        nuevo = Ticket.objects.create(titulo="Otro", categoria=self.categoria, prioridad="alta")
+        nuevo = crear_ticket_prueba(titulo="Otro", categoria=self.categoria, prioridad="alta")
         with patch.object(connection.features, "has_select_for_update", True), patch.object(connection.ops, "for_update_sql", return_value=""):
             self.assertEqual(asignar_ticket(nuevo.pk).motivo, "capacidad_insuficiente")
             cambiar_estado_ans(self.ticket.pk, Ticket.Estado.CERRADO)
             self.assertEqual(asignar_ticket(nuevo.pk).candidato.pk, self.tecnico.pk)
             cambiar_estado_ans(self.ticket.pk, Ticket.Estado.ABIERTO)
-            tercero = Ticket.objects.create(titulo="Tercero", categoria=self.categoria, prioridad="alta")
+            tercero = crear_ticket_prueba(titulo="Tercero", categoria=self.categoria, prioridad="alta")
             self.assertEqual(asignar_ticket(tercero.pk).motivo, "capacidad_insuficiente")
 
     def test_cambiar_punto_no_sobrescribe_tecnico(self):
@@ -163,9 +165,8 @@ class ServicioAsignacionTests(TestCase):
         admin = get_user_model().objects.create_user("admin-alerta@example.com", "Admin", "clave", rol="admin")
         PerfilAutoasignacion.objects.filter(tecnico=self.tecnico).update(capacidad=2)
         with patch.object(connection.features, "has_select_for_update", True), patch.object(connection.ops, "for_update_sql", return_value=""):
-            with self.captureOnCommitCallbacks(execute=True):
-                asignar_ticket(self.ticket.pk)
-                asignar_ticket(self.ticket.pk)
+            asignar_ticket(self.ticket.pk)
+            asignar_ticket(self.ticket.pk)
         avisos = Notificacion.objects.filter(usuario=admin, clave=f"ticket:{self.ticket.pk}:nuevo:{admin.pk}")
         self.assertEqual(avisos.count(), 1)
         self.assertIn("capacidad", avisos.get().mensaje)

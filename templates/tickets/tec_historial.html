@@ -44,11 +44,140 @@
 .hist-page [data-hist-spark="registros"] .hist-spark { color:#d30934; }.hist-page [data-hist-spark="respuestas"] .hist-spark { color:#00a65c; }.hist-page [data-hist-spark="resueltos"] .hist-spark { color:#f12745; }
 .hist-spark-tip { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); padding:5px 8px; border:1px solid #e2e8f0; border-radius:7px; background:#fff; color:#172b4d; box-shadow:0 4px 12px #0f172a22; font-size:11px; white-space:nowrap; pointer-events:none; }.hist-spark-tip[hidden] { display:none; }
 .hist-page .dash-stat-value { z-index:3!important; }
+.hist-page .dash-stat[data-hist-spark] { height:214px !important; min-height:214px !important; }
+.hist-page .hist-spark { bottom:48px; height:40px; z-index:2; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] { height:220px !important; min-height:220px !important; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] .dash-stat-value { top:38px !important; font-size:32px !important; line-height:1.15 !important; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] .hist-spark { bottom:48px !important; height:40px !important; }
+.hist-page .hist-table th:first-child, .hist-page .hist-table td:first-child { min-width:180px; }
+.hist-page .hist-date { display:inline-flex; flex-wrap:wrap; gap:0 6px; line-height:1.45; }
+html[data-theme="dark"] .hist-page .table-card { background:#171a21 !important; border-color:#303640 !important; }
+html[data-theme="dark"] .hist-page .hist-table thead th { background:#242832 !important; color:#e2e8f0 !important; border-color:#343a45 !important; }
+html[data-theme="dark"] .hist-page .hist-table tbody td { background:#191c22 !important; color:#e2e8f0; border-color:#343a45 !important; }
+html[data-theme="dark"] .hist-page .hist-table tbody tr:nth-child(even) td { background:#202329 !important; }
+html[data-theme="dark"] .hist-page .hist-table tbody tr:hover td { background:#2b2e34 !important; }
+html[data-theme="dark"] .hist-page .hist-table .hist-cell-strong { color:#cbd5e1 !important; }
+html[data-theme="dark"] .hist-page .hist-busca input { background:#191c22; color:#f1f5f9; border-color:#343a45; }
+/* Historial: componentes existentes con una distribución compacta y legible. */
+.hist-page .hist-heading { margin:0 0 20px; }
+.hist-page .hist-heading h1 { margin:0 0 4px; color:#0f172a; font-size:1.375rem; font-weight:500; line-height:1.3; }
+.hist-page .hist-heading p { margin:0; color:#64748b; font-size:.8125rem; }
+body[data-role] .page.hist-page .dash-stat-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] { height:168px !important; min-height:168px !important; padding:16px !important; border:1px solid #e2e8f0 !important; border-radius:10px !important; background:#fff !important; box-shadow:0 2px 6px rgba(15,23,42,.05) !important; overflow:visible; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] .dash-stat-icon { position:absolute !important; top:16px !important; left:16px !important; width:44px !important; height:44px !important; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] .dash-stat-label { position:absolute !important; top:17px !important; left:76px !important; color:#64748b !important; font-size:.875rem !important; font-weight:500 !important; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] .dash-stat-value { position:absolute !important; top:30px !important; left:60px !important; color:#0f172a !important; font-size:2rem !important; font-weight:500 !important; line-height:1.1 !important; font-variant-numeric:tabular-nums; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] .dash-stat-hint { position:absolute !important; left:16px !important; bottom:14px !important; color:#64748b !important; font-size:.75rem !important; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] .hist-spark { left:16px; right:50px; bottom:38px !important; height:35px !important; }
+.hist-page .tabs-bar { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+.hist-page .hist-filtros { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px; margin:0 0 16px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; }
+.hist-page .hist-busca { flex:1 1 260px; min-width:0; }
+.hist-page .hist-busca input,.hist-page .hist-filtros select { height:42px; border:1px solid #dbe3ed; border-radius:8px; background:#fff; color:#0f172a; font-size:.8125rem; }
+.hist-page .hist-filtros select { padding:0 12px; }
+.hist-page .table-card { overflow:hidden; border:1px solid #e2e8f0; border-radius:10px; box-shadow:0 2px 6px rgba(15,23,42,.05); }
+.hist-page .table-card:has(+ .pagination-links) { border-radius:10px 10px 0 0; }
+.hist-page .hist-table thead th { padding:14px 16px; background:#f1f5f9; color:#475569; font-size:.75rem; font-weight:500; }
+.hist-page .hist-table tbody td { padding:14px 16px; border-bottom:1px solid #e2e8f0; font-size:.8125rem; line-height:1.5; }
+.hist-page > .pagination-links { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin:0; padding:14px 16px; border:1px solid #e2e8f0; border-top:0; border-radius:0 0 10px 10px; background:#fff; }
+.hist-page .pagination-info { margin-right:auto; color:#64748b; font-size:.75rem; }
+html[data-theme="dark"] .hist-page .hist-heading h1 { color:#f1f5f9; }
+html[data-theme="dark"] .hist-page .hist-heading p { color:#94a3b8; }
+html[data-theme="dark"] body[data-role] .page.hist-page .dash-stat[data-hist-spark] { background:#1e293b !important; border-color:#334155 !important; }
+html[data-theme="dark"] body[data-role] .page.hist-page .dash-stat[data-hist-spark] .dash-stat-value { color:#f1f5f9 !important; }
+html[data-theme="dark"] body[data-role] .page.hist-page .dash-stat[data-hist-spark] :is(.dash-stat-label,.dash-stat-hint) { color:#94a3b8 !important; }
+html[data-theme="dark"] .hist-page :is(.hist-filtros, .pagination-links) { background:#1e293b; border-color:#334155; }
+html[data-theme="dark"] .hist-page .hist-filtros :is(input,select) { background:#273548; border-color:#475569; color:#f1f5f9; }
+@media(max-width:900px) { body[data-role] .page.hist-page .dash-stat-row { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:560px) { body[data-role] .page.hist-page .dash-stat-row { grid-template-columns:1fr; } .hist-page .hist-busca { flex-basis:100%; } .hist-page .hist-filtros select { flex:1; min-width:0; } }
+/* Distribución compacta del centro de actividad. */
+.hist-page .hist-heading { display:flex; flex-direction:column; gap:4px; margin-bottom:18px; }
+.hist-vistas { display:flex; gap:8px; margin-bottom:12px; }
+.hist-vistas button { border:1px solid #cbd5e1; border-radius:20px; padding:8px 14px; background:transparent; color:inherit; cursor:pointer; }
+.hist-vistas button[aria-pressed="true"] { color:#fff; background:#dc2626; border-color:#dc2626; }
+.hist-linea { padding:16px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; }
+.hist-linea[hidden], .hist-page .table-card[hidden] { display:none !important; }
+.hist-evento { display:grid; grid-template-columns:145px 1fr; gap:12px; padding:12px; border-bottom:1px solid #e2e8f0; }
+html[data-theme="dark"] .hist-linea { background:#1e293b; border-color:#334155; }
+html[data-theme="dark"] .hist-evento { border-color:#334155; }
+@media(max-width:560px) { .hist-evento { grid-template-columns:1fr; } }
+body[data-role] .page.hist-page .dash-stat-row { grid-template-columns:repeat(3,minmax(0,1fr)); }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] { height:142px !important; min-height:142px !important; overflow:hidden; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] .dash-stat-value { top:24px !important; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] .hist-spark { left:76px; right:16px; bottom:32px !important; height:35px !important; opacity:.85; }
+body[data-role] .page.hist-page .dash-stat[data-hist-spark] .dash-stat-hint { bottom:10px !important; }
+.hist-page .hist-table { min-width:1600px; }
+.hist-page .hist-table tbody td { padding:10px 16px; }
+.hist-page .hist-filtros { margin-bottom:0; border-radius:10px 10px 0 0; }
+.hist-page .hist-filtros + .table-card { border-radius:0 0 10px 10px; }
+.hist-page .hist-filtros + .table-card:has(+ .pagination-links) { border-radius:0; }
+@media(max-width:900px) { body[data-role] .page.hist-page .dash-stat-row { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:560px) { body[data-role] .page.hist-page .dash-stat-row { grid-template-columns:1fr; } }
+/* Presentación de actividad: prioriza los datos de lectura inmediata. */
+body[data-role] .page.hist-page .dash-stat-row { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:14px !important; }
+.hist-page .hist-heading { position:relative; padding-left:46px; }
+.hist-page .hist-heading::before { content:'↺'; position:absolute; left:0; top:0; font-size:34px; line-height:1; color:#64748b; }
+.hist-page .hist-filtros { background:#f8fafc; }
+.hist-page .hist-table { min-width:1600px; table-layout:auto; }
+.hist-page .hist-table tbody tr { height:auto !important; min-height:0 !important; }
+.hist-page .hist-table tbody td { height:auto !important; padding:10px 14px !important; vertical-align:middle; font-weight:400; }
+.hist-page .hist-table tbody td:first-child { min-width:155px; }
+.hist-page .hist-table tbody td:nth-child(6) { min-width:220px; }
+.hist-page .hist-actividad { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:.75rem; font-weight:500; white-space:nowrap; }
+.hist-page .hist-actividad .icon { width:15px; height:15px; }
+.hist-page .hist-persona { display:inline-flex; align-items:center; gap:7px; }
+.hist-page .hist-persona-texto { display:flex; flex-direction:column; min-width:0; font-size:.75rem; line-height:1.35; overflow-wrap:anywhere; }
+.hist-page .hist-persona-texto small { color:#64748b; font-size:.6875rem; font-weight:400; }
+.hist-page .hist-dato { display:inline-flex; align-items:flex-start; gap:7px; }
+.hist-page .hist-dato .icon { width:15px; height:15px; flex:none; margin-top:2px; color:#64748b; }
+html[data-theme="dark"] .hist-page .hist-dato .icon { color:#94a3b8; }
+html[data-theme="dark"] .hist-page .hist-persona-texto small { color:#94a3b8; }
+.hist-page .hist-persona .icon { width:16px; height:16px; flex:none; color:#94a3b8; }
+.hist-page .hist-avatar { display:inline-grid; place-items:center; width:30px; height:30px; flex:none; overflow:hidden; border-radius:50%; background:#e2e8f0; }
+.hist-page .hist-avatar img { width:100%; height:100%; object-fit:cover; }
+html[data-theme="dark"] .hist-page .hist-avatar { background:#334155; }
+.hist-page .hist-ticket-link { color:#2563eb; text-decoration:underline; text-underline-offset:3px; font-weight:500; }
+html[data-theme="dark"] .hist-page .hist-ticket-link { color:#7dd3fc; }
+.hist-page .hist-actividad--respuesta { background:#ede9fe; color:#6d28d9; }
+.hist-page .hist-actividad--resuelto { background:#d1fae5; color:#047857; }
+html[data-theme="dark"] .hist-page .hist-actividad--respuesta { background:#503d70; color:#f3e8ff; }
+html[data-theme="dark"] .hist-page .hist-actividad--resuelto { background:#08704f; color:#ecfdf5; }
+/* Las columnas secundarias permanecen accesibles mediante desplazamiento horizontal. */
+body[data-role] .hist-page .hist-table { width:max-content !important; min-width:2000px !important; table-layout:fixed !important; }
+body[data-role] .hist-page .hist-table :is(th,td) { box-sizing:border-box; overflow-wrap:normal; word-break:normal; }
+body[data-role] .hist-page .hist-table :is(th,td):nth-child(1) { width:160px; }
+body[data-role] .hist-page .hist-table :is(th,td):nth-child(2) { width:135px; white-space:nowrap; }
+body[data-role] .hist-page .hist-table :is(th,td):nth-child(3) { width:135px; white-space:nowrap; }
+body[data-role] .hist-page .hist-table :is(th,td):nth-child(4) { width:115px; white-space:nowrap; }
+body[data-role] .hist-page .hist-table :is(th,td):nth-child(5) { width:190px; }
+body[data-role] .hist-page .hist-table :is(th,td):nth-child(6) { width:270px; }
+body[data-role] .hist-page .hist-table :is(th,td):nth-child(7), body[data-role] .hist-page .hist-table :is(th,td):nth-child(8) { width:160px; }
+body[data-role] .hist-page .hist-table tbody tr { height:auto !important; }
+body[data-role] .hist-page .hist-table tbody td { height:auto !important; padding:9px 14px !important; vertical-align:middle !important; font-weight:400 !important; }
+body[data-role] .hist-page .hist-table tbody td { font-size:.75rem !important; line-height:1.4; }
+body[data-role] .hist-page .hist-table tbody td :is(strong, a, .hist-dato, .hist-persona) { font-size:inherit; }
+body[data-role] .hist-page .hist-table .obs-pill { display:inline-flex; white-space:nowrap; }
+html[data-theme="dark"] body[data-role] .hist-page .hist-table thead th { background:#222d40 !important; }
+html[data-theme="dark"] body[data-role] .hist-page .hist-table tbody td { background:#131c2b !important; }
+html[data-theme="dark"] body[data-role] .hist-page .hist-table tbody tr:nth-child(even) td { background:#192437 !important; }
+html[data-theme="dark"] body[data-role] .hist-page .hist-table tbody tr:hover td { background:#253246 !important; }
+body[data-role] .page.hist-page [data-hist-spark="registros"] .dash-stat-glyph { background:#dbeafe !important; color:#2563eb !important; }
+body[data-role] .page.hist-page [data-hist-spark="respuestas"] .dash-stat-glyph { background:#f3e8ff !important; color:#9333ea !important; }
+body[data-role] .page.hist-page [data-hist-spark="resueltos"] .dash-stat-glyph { background:#d1fae5 !important; color:#059669 !important; }
+html[data-theme="dark"] body[data-role] .page.hist-page [data-hist-spark="registros"] .dash-stat-glyph { background:#164e80 !important; color:#7dd3fc !important; }
+html[data-theme="dark"] body[data-role] .page.hist-page [data-hist-spark="respuestas"] .dash-stat-glyph { background:#553b70 !important; color:#e9b8fa !important; }
+html[data-theme="dark"] body[data-role] .page.hist-page [data-hist-spark="resueltos"] .dash-stat-glyph { background:#065f46 !important; color:#6ee7b7 !important; }
+@media(max-width:900px) { body[data-role] .page.hist-page .dash-stat-row { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } }
+@media(max-width:560px) { body[data-role] .page.hist-page .dash-stat-row { grid-template-columns:1fr !important; } }
 </style>
 {% endblock %}
 
 {% block content %}
 <main class="page hist-page">
+
+    <header class="hist-heading">
+        <h1>Historial de actividad</h1>
+        <p>Consulta y realiza seguimiento a las actividades realizadas sobre las solicitudes</p>
+    </header>
 
     <div class="dash-stat-row corp-anim" style="margin-bottom:16px">
         <div class="dash-stat dash-hov-total" data-hist-spark="registros">
@@ -83,10 +212,11 @@
         </div>
     </div>
 
+    <div class="hist-vistas" role="group" aria-label="Vista del historial"><button type="button" data-hist-vista="tabla" aria-pressed="true">Tabla</button><button type="button" data-hist-vista="linea" aria-pressed="false">Línea de tiempo</button></div>
     <div class="tabs-bar">
-        <a class="tab-pill {% if tipo == 'todo' %}active{% endif %}" href="?tipo=todo&amp;q={{ q|urlencode }}">Todo</a>
-        <a class="tab-pill {% if tipo == 'respuestas' %}active{% endif %}" href="?tipo=respuestas&amp;q={{ q|urlencode }}">Respuestas</a>
-        <a class="tab-pill {% if tipo == 'resueltos' %}active{% endif %}" href="?tipo=resueltos&amp;q={{ q|urlencode }}">Resueltos</a>
+        <a class="tab-pill {% if tipo == 'todo' %}active{% endif %}" href="?tipo=todo&amp;q={{ q|urlencode }}&amp;periodo={{ periodo }}">Todo</a>
+        <a class="tab-pill {% if tipo == 'respuestas' %}active{% endif %}" href="?tipo=respuestas&amp;q={{ q|urlencode }}&amp;periodo={{ periodo }}">Respuestas</a>
+        <a class="tab-pill {% if tipo == 'resueltos' %}active{% endif %}" href="?tipo=resueltos&amp;q={{ q|urlencode }}&amp;periodo={{ periodo }}">Resueltos</a>
     </div>
 
     <form class="hist-filtros" method="get" action="{% url 'tickets:tec_historial' %}">
@@ -96,21 +226,31 @@
                    aria-label="Buscar en tu historial">
         </span>
         <input type="hidden" name="tipo" value="{{ tipo }}">
+        <select name="periodo" aria-label="Período">
+            <option value="">Todo el tiempo</option>
+            <option value="7" {% if periodo == '7' %}selected{% endif %}>Últimos 7 días</option>
+            <option value="30" {% if periodo == '30' %}selected{% endif %}>Últimos 30 días</option>
+            <option value="90" {% if periodo == '90' %}selected{% endif %}>Últimos 90 días</option>
+            <option value="365" {% if periodo == '365' %}selected{% endif %}>Último año</option>
+        </select>
+        <span class="pagination-info">{{ total }} registros</span>
+        <select name="per_page" aria-label="Registros por página"><option value="10" {% if por_pagina == 10 %}selected{% endif %}>10 por página</option>{% if por_pagina != 10 and por_pagina != 25 and por_pagina != 50 and por_pagina != 100 %}<option value="{{ por_pagina }}" selected>{{ por_pagina }} por página</option>{% endif %}<option value="25" {% if por_pagina == 25 %}selected{% endif %}>25 por página</option><option value="50" {% if por_pagina == 50 %}selected{% endif %}>50 por página</option><option value="100" {% if por_pagina == 100 %}selected{% endif %}>100 por página</option></select>
         <button type="submit" class="btn btn-primary">Buscar</button>
         {% if q %}<a class="link-clear" href="{% url 'tickets:tec_historial' %}?tipo={{ tipo }}">✕ Limpiar</a>{% endif %}
     </form>
 
-    <div class="table-card">
+    <div class="table-card" id="histTabla">
         <div class="table-scroll">
             <table class="data-table hist-table">
                 <thead>
                     <tr>
                         <th>Fecha y hora</th>
                         <th>ID registro</th>
-                        <th>Acción</th>
+                        <th>Actividad</th>
                         <th>Ticket</th>
                         <th>Título</th>
                         <th>Detalle</th>
+                        <th>Responsable</th>
                         <th>Usuario solicitante</th>
                         <th>Técnico asignado</th>
                         <th>Supervisor responsable</th>
@@ -119,34 +259,33 @@
                         <th>Prioridad / SLA</th>
                         <th>Tiempo de respuesta</th>
                         <th>Tiempo total de resolución</th>
-                        <th>Versión del sistema</th>
                         <th>Comentarios adicionales</th>
                     </tr>
                 </thead>
                 <tbody>
                 {% for e in entradas %}
                     <tr>
-                        <td class="hist-cell-strong">{{ e.fecha|date:"d/m/Y h:i:s A" }}</td>
+                        <td class="hist-cell-strong"><time class="hist-date" datetime="{{ e.fecha|date:'c' }}"><span>{{ e.fecha|date:"d/m/Y" }}</span><span>{{ e.fecha|date:"h:i:s A" }}</span></time></td>
                         <td><strong class="hist-cell-strong">{{ e.registro_id }}</strong></td>
                         <td>
                             {% if e.tipo == 'resuelto' %}
-                            <span class="obs-pill obs-pill-verde">{{ e.accion }}</span>
+                            <span class="hist-actividad hist-actividad--resuelto"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Resolución</span>
                             {% else %}
-                            <span class="obs-pill obs-pill-amarillo">{{ e.accion }}</span>
+                            <span class="hist-actividad hist-actividad--respuesta"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg>{{ e.accion }}</span>
                             {% endif %}
                         </td>
-                        <td><strong class="hist-cell-strong">{{ e.codigo }}</strong></td>
+                        <td><a class="hist-ticket-link" href="{% url 'tickets:detalle' e.tid %}">{{ e.codigo }}</a></td>
                         <td>{{ e.titulo }}</td>
                         <td>{{ e.texto }}</td>
-                        <td>{{ e.solicitante }}</td>
-                        <td>{{ e.tecnico }}</td>
+                        <td><span class="hist-persona">{% if e.tipo == 'respuesta' %}{% include 'tickets/_historial_avatar.html' with usuario=request.user only %}<span class="hist-persona-texto">{{ request.user.nombre|default:request.user.email }}{% if request.user.email %}<small>{{ request.user.email }}</small>{% endif %}</span>{% else %}{% include 'tickets/_historial_avatar.html' with usuario=e.responsable_usuario only %}<span class="hist-persona-texto">{{ e.responsable }}{% if e.responsable_usuario.email %}<small>{{ e.responsable_usuario.email }}</small>{% endif %}</span>{% endif %}</span></td>
+                        <td><span class="hist-persona">{% include 'tickets/_historial_avatar.html' with usuario=e.solicitante_usuario only %}<span class="hist-persona-texto">{{ e.solicitante }}{% if e.solicitante_usuario.email %}<small>{{ e.solicitante_usuario.email }}</small>{% endif %}</span></span></td>
+                        <td><span class="hist-persona">{% include 'tickets/_historial_avatar.html' with usuario=e.tecnico_usuario only %}<span class="hist-persona-texto">{{ e.tecnico }}{% if e.tecnico_usuario.email %}<small>{{ e.tecnico_usuario.email }}</small>{% endif %}</span></span></td>
                         <td>{{ e.supervisor }}</td>
                         <td>{{ e.estado_actual }}</td>
-                        <td>{{ e.categoria }}</td>
-                        <td>{{ e.prioridad_sla }}</td>
-                        <td>{{ e.tiempo_respuesta }}</td>
+                        <td><span class="hist-dato category-shared" data-category-label="{{ e.categoria_nombre }}" data-category-group="{{ e.categoria_grupo }}"><span data-category-icon></span>{{ e.categoria }}</span></td>
+                        <td><span class="hist-dato">{% if e.prioridad_codigo %}{% include 'tickets/_prioridad_icono.html' with prioridad=e.prioridad_codigo only %}{% endif %}{{ e.prioridad_sla }}</span></td>
+                        <td><span class="hist-dato"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{{ e.tiempo_respuesta }}</span></td>
                         <td>{{ e.tiempo_resolucion }}</td>
-                        <td>{{ e.version_sistema }}</td>
                         <td>{% if e.tipo == 'respuesta' %}{{ e.texto }}{% else %}Sin comentarios{% endif %}</td>
                     </tr>
                 {% empty %}
@@ -168,17 +307,21 @@
         </div>
     </div>
 
+    <section class="hist-linea" id="histLinea" aria-label="Línea de tiempo" hidden>
+        {% for e in entradas %}<article class="hist-evento"><time datetime="{{ e.fecha|date:'c' }}">{{ e.fecha|date:'d/m/Y h:i:s A' }}</time><div><strong>{{ e.accion }}</strong> · <a href="{% url 'tickets:detalle' e.tid %}">{{ e.codigo }}</a><p>{{ e.texto }}</p><small>{% if e.tipo == 'respuesta' %}{{ request.user.nombre|default:request.user.email }}{% else %}{{ e.responsable }}{% endif %}</small></div></article>{% empty %}<p>No hay actividades para mostrar.</p>{% endfor %}
+    </section>
+
     {% if num_paginas > 1 %}
     <div class="pagination-links">
         <span class="pagination-info">Página {{ pagina }} de {{ num_paginas }}</span>
         {% if tiene_anterior %}
-        <a class="page-pill" href="?tipo={{ tipo }}&amp;q={{ q|urlencode }}&amp;per_page={{ por_pagina }}&amp;page={{ pagina_anterior }}">‹ Anterior</a>
+        <a class="page-pill" href="?tipo={{ tipo }}&amp;q={{ q|urlencode }}&amp;periodo={{ periodo }}&amp;per_page={{ por_pagina }}&amp;page={{ pagina_anterior }}">‹ Anterior</a>
         {% else %}
         <span class="page-pill disabled">‹ Anterior</span>
         {% endif %}
         <span class="page-pill current">{{ pagina }}</span>
         {% if tiene_siguiente %}
-        <a class="page-pill" href="?tipo={{ tipo }}&amp;q={{ q|urlencode }}&amp;per_page={{ por_pagina }}&amp;page={{ pagina_siguiente }}">Siguiente ›</a>
+        <a class="page-pill" href="?tipo={{ tipo }}&amp;q={{ q|urlencode }}&amp;periodo={{ periodo }}&amp;per_page={{ por_pagina }}&amp;page={{ pagina_siguiente }}">Siguiente ›</a>
         {% else %}
         <span class="page-pill disabled">Siguiente ›</span>
         {% endif %}
@@ -187,6 +330,16 @@
 </main>
 {{ historial_series|json_script:"historialSeries" }}
 <script>
+(function () {
+    var tabla = document.getElementById('histTabla'), linea = document.getElementById('histLinea');
+    document.querySelectorAll('[data-hist-vista]').forEach(function (boton) {
+        boton.addEventListener('click', function () {
+            var mostrarLinea = boton.dataset.histVista === 'linea';
+            tabla.hidden = mostrarLinea; linea.hidden = !mostrarLinea;
+            document.querySelectorAll('[data-hist-vista]').forEach(function (otro) { otro.setAttribute('aria-pressed', String(otro === boton)); });
+        });
+    });
+})();
 (function () {
     var source = document.getElementById('historialSeries'); if (!source) return;
     var data = JSON.parse(source.textContent || '{}');

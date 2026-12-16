@@ -11,6 +11,8 @@ Comprueba lo que se pidió de los avisos:
 
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -20,14 +22,16 @@ from apps.tickets.models import Ticket
 
 
 def _crear_ticket(codigo, prioridad="normal", asignado=None, solicitante="persona@dogger.com.co"):
-    return Ticket.objects.create(
+    historico = MigrationExecutor(connection).loader.project_state().apps.get_model("tickets", "Ticket")
+    creado = historico.objects.create(
         codigo=codigo,
         titulo=f"Prueba {codigo}",
         solicitante_nombre="Persona",
         solicitante_email=solicitante,
         prioridad=prioridad,
-        tecnico_asignado=asignado,
+        tecnico_asignado_id=asignado.pk if asignado else None,
     )
+    return Ticket.con_eliminados.get(pk=creado.pk)
 
 
 @override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})

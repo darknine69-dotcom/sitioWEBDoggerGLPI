@@ -1,0 +1,64 @@
+Creating test database for alias 'default'...
+.......E......EFE..
+======================================================================
+ERROR: test_altas_reales_prefijos_distintos_no_recorren_historial (apps.tickets.test_mi_panel_consecutivos.MiPanelConsecutivosTest.test_altas_reales_prefijos_distintos_no_recorren_historial)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\test_mi_panel_consecutivos.py", line 26, in test_altas_reales_prefijos_distintos_no_recorren_historial
+    with patch("apps.tickets.models.Ticket._generar_codigo", side_effect=AssertionError("No debe recorrerse el historial")), \
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1503, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1473, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <class 'apps.tickets.models.Ticket'> does not have the attribute '_generar_codigo'
+
+======================================================================
+ERROR: test_comando_carga_reserva_para_cada_ticket (apps.tickets.test_lote_consecutivos.LoteConsecutivosTest.test_comando_carga_reserva_para_cada_ticket)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\test_lote_consecutivos.py", line 70, in test_comando_carga_reserva_para_cada_ticket
+    patch("apps.tickets.models.Ticket._generar_codigo", side_effect=AssertionError("Recorrido anterior")):
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1503, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1473, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <class 'apps.tickets.models.Ticket'> does not have the attribute '_generar_codigo'
+
+======================================================================
+ERROR: test_lote_reserva_antes_de_transaccion_y_conserva_ans (apps.tickets.test_lote_consecutivos.LoteConsecutivosTest.test_lote_reserva_antes_de_transaccion_y_conserva_ans)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\test_lote_consecutivos.py", line 18, in test_lote_reserva_antes_de_transaccion_y_conserva_ans
+    with patch("apps.tickets.models.Ticket._generar_codigo", side_effect=AssertionError("Recorrido anterior")):
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1503, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Kerub\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1473, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <class 'apps.tickets.models.Ticket'> does not have the attribute '_generar_codigo'
+
+======================================================================
+FAIL: test_fallo_del_segundo_revierte_lote_no_las_reservas (apps.tickets.test_lote_consecutivos.LoteConsecutivosTest.test_fallo_del_segundo_revierte_lote_no_las_reservas)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Kerub\OneDrive\Documentos\carpetas Dogger--GLPI\dogger_run2.0\apps\tickets\test_lote_consecutivos.py", line 33, in test_fallo_del_segundo_revierte_lote_no_las_reservas
+    with patch.object(Ticket, "save", guardar), self.assertRaisesRegex(RuntimeError, "fallo simulado"):
+                                                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+----------------------------------------------------------------------
+Ran 19 tests in 5.484s
+
+FAILED (failures=1, errors=3)
+Destroying test database for alias 'default'...

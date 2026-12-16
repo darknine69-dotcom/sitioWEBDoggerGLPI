@@ -4,15 +4,17 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Usuario
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.models import (
     ElementoMiLista,
     ObservadorPunto,
     Punto,
+    SecuenciaConsecutivo,
     Ticket,
     ZonaObservador,
 )
@@ -24,8 +26,9 @@ from apps.tickets.models import (
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class MonitoreoZonasAdminTest(TestCase):
+class MonitoreoZonasAdminTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.admin = Usuario.objects.create_user(
             email="admin@x.com", password="x", nombre="Admin", rol=Usuario.Rol.ADMIN
         )
@@ -48,7 +51,7 @@ class MonitoreoZonasAdminTest(TestCase):
             observador=self.obs, tipo=ElementoMiLista.TIPO_USUARIO,
             usuario=self.cuenta, usuario_email="ana@x.com", zona=self.zona,
         )
-        Ticket.objects.create(
+        crear_ticket_prueba(
             titulo="T", descripcion="d", solicitante_nombre="Ana",
             solicitante_email="ana@x.com", solicitante_punto="Zona Uno",
             tecnico_asignado=self.tec,
@@ -141,7 +144,7 @@ class MonitoreoZonasAdminTest(TestCase):
         )
 
     def test_muestra_ans_y_prioridad_en_tarjetas_de_cuenta(self):
-        urgente = Ticket.objects.create(
+        urgente = crear_ticket_prueba(
             titulo="Urgente vencido", descripcion="d",
             solicitante_nombre="Ana", solicitante_email="ana@x.com",
             solicitante_punto="Zona Uno", prioridad=Ticket.Prioridad.URGENTE,
@@ -628,8 +631,9 @@ class MonitoreoZonasAdminTest(TestCase):
 })
 
 
-class MonitoreoObservadorDetalleTest(TestCase):
+class MonitoreoObservadorDetalleTest(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.obs = Usuario.objects.create_user(
             email="obs@x.com", password="x", nombre="Obs", rol=Usuario.Rol.OBSERVADOR
         )
@@ -641,7 +645,7 @@ class MonitoreoObservadorDetalleTest(TestCase):
         self.client.force_login(self.obs)
 
     def _ticket(self, email, punto="Zona Uno", estado=None):
-        return Ticket.objects.create(
+        return crear_ticket_prueba(
             titulo="T", descripcion="d", solicitante_nombre="Ana",
             solicitante_email=email, solicitante_punto=punto,
             estado=estado or Ticket.Estado.ABIERTO, tecnico_asignado=self.tec,
@@ -945,12 +949,13 @@ class MonitoreoObservadorDetalleTest(TestCase):
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class PanelSupervisorTest(TestCase):
+class PanelSupervisorTest(TransactionTestCase):
     """Mi lista trae el panel de dos columnas, con sus zonas y sus puntos a
     la izquierda y los usuarios de lo que se elija a la derecha. Monitoreo y
     Usuarios se quedan con lo suyo, sin ese panel."""
 
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.obs = Usuario.objects.create_user(
             email="obs@x.com", password="x", nombre="Sup",
             rol=Usuario.Rol.OBSERVADOR,
@@ -968,7 +973,7 @@ class PanelSupervisorTest(TestCase):
         self.client.force_login(self.obs)
 
     def _ticket(self, email="ana@x.com", punto="Zona Uno"):
-        return Ticket.objects.create(
+        return crear_ticket_prueba(
             titulo="T", descripcion="d", solicitante_nombre="Ana",
             solicitante_email=email, solicitante_punto=punto,
             estado=Ticket.Estado.ABIERTO, tecnico_asignado=self.tec,
@@ -1046,12 +1051,13 @@ class PanelSupervisorTest(TestCase):
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 })
-class PanelSupervisorDosPanelesTest(TestCase):
+class PanelSupervisorDosPanelesTest(TransactionTestCase):
     """El mismo visor de dos columnas que el admin, pero en Mi lista y solo
     con lo del supervisor: zonas y puntos a la izquierda, sus usuarios a la
     derecha. Monitoreo y Usuarios se quedan sin él."""
 
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.obs = Usuario.objects.create_user(
             email="obs@x.com", password="x", nombre="Sup", rol=Usuario.Rol.OBSERVADOR
         )
@@ -1080,7 +1086,7 @@ class PanelSupervisorDosPanelesTest(TestCase):
         self._ticket(self.beto)
 
     def _ticket(self, usuario):
-        return Ticket.objects.create(
+        return crear_ticket_prueba(
             titulo="T", descripcion="d",
             solicitante_nombre=usuario.nombre, solicitante_email=usuario.email,
             solicitante_punto=usuario.ubicacion,

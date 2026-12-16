@@ -15,6 +15,7 @@ from datetime import timedelta
 
 from django.core import mail
 from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -50,7 +51,8 @@ class BaseTecnicoTest(TestCase):
     def _ticket(self, tecnico=None, horas=None, prioridad=Ticket.Prioridad.MEDIA,
                 estado=Ticket.Estado.ABIERTO, codigo="HD-0001",
                 titulo="Impresora del mostrador sin papel"):
-        ticket = Ticket.objects.create(
+        historico = MigrationExecutor(connection).loader.project_state().apps.get_model("tickets", "Ticket")
+        creado = historico.objects.create(
             titulo=titulo,
             descripcion="No saca nada.",
             prioridad=prioridad,
@@ -58,9 +60,13 @@ class BaseTecnicoTest(TestCase):
             solicitante_nombre="Ana",
             solicitante_email="ana@x.com",
             solicitante_punto="Punto 1",
-            tecnico_asignado=tecnico if tecnico is not None else self.tecnico,
+            tecnico_asignado_id=(tecnico if tecnico is not None else self.tecnico).pk,
             codigo=codigo,
+            fecha_asignacion_tecnico=timezone.now(),
+            fecha_resolucion=timezone.now() if estado == Ticket.Estado.RESUELTO else None,
+            fecha_cierre=timezone.now() if estado in (Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO) else None,
         )
+        ticket = Ticket.con_eliminados.get(pk=creado.pk)
         if horas is not None:
             from apps.tickets.tests_ans_fixtures import envejecer_ticket
             envejecer_ticket(ticket, timezone.now() - timedelta(hours=horas))
@@ -254,6 +260,27 @@ class PapeleraTecnicoTest(BaseTecnicoTest):
 # Historial
 # =====================================================================
 class HistorialTecnicoTest(BaseTecnicoTest):
+    def test_periodo_filtra_registros_y_contadores_de_forma_coherente(self):
+        ticket = self._ticket(codigo="HD-1998")
+        comentario = self._responder(ticket, texto="Comentario antiguo")
+        TicketComentario.objects.filter(pk=comentario.pk).update(fecha=timezone.now() - timedelta(days=40))
+        response = self.client.get(reverse("tickets:tec_historial"), {"tipo": "respuestas", "periodo": "7"})
+        self.assertNotContains(response, "Comentario antiguo")
+        self.assertEqual(response.context["total"], 0)
+        self.assertEqual(response.context["respuestas_total"], 0)
+
+    def test_resolucion_auditada_permanece_en_historial_tras_reasignacion(self):
+        from apps.tickets.services.transiciones_ans import cambiar_estado_ans
+        ticket = self._ticket(codigo="HD-1999")
+        cambiar_estado_ans(ticket.pk, Ticket.Estado.RESUELTO, actor=self.tecnico)
+        ticket.refresh_from_db()
+        ticket.tecnico_asignado = None
+        ticket.save(update_fields=["tecnico_asignado"])
+        response = self.client.get(reverse("tickets:tec_historial"), {"tipo": "resueltos"})
+        self.assertContains(response, ticket.codigo)
+        entrada = next(e for e in response.context["entradas"] if e["tid"] == ticket.pk)
+        self.assertEqual(entrada["responsable"], self.tecnico.nombre)
+
     def test_historial_enriquece_respuestas_y_cierres_con_ficha_de_trazabilidad(self):
         ticket = self._ticket(codigo="HD-0102", prioridad=Ticket.Prioridad.ALTA)
         ticket.fecha_creacion = timezone.now() - timedelta(hours=3)
@@ -501,6 +528,27 @@ class HistorialTecnicoTest(BaseTecnicoTest):
 # Monitoreo
 # =====================================================================
 class MonitoreoTecnicoTest(BaseTecnicoTest):
+    def test_presion_de_usuario_eliminado_conserva_autor_historico(self):
+        ticket = self._ticket(codigo="HD-1997")
+        TicketComentario.objects.create(
+            ticket=ticket, usuario=None, autor_nombre="Autor histórico",
+            comentario="Solicitud histórica", es_presion=True,
+        )
+        respuesta = self.client.get(reverse("tickets:tec_monitoreo"))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Autor histórico")
+        self.assertContains(respuesta, "Solicitud histórica")
+
+    def test_presion_sin_usuario_ni_nombre_muestra_alternativa(self):
+        ticket = self._ticket(codigo="HD-1996")
+        TicketComentario.objects.create(
+            ticket=ticket, usuario=None, autor_nombre="",
+            comentario="Presión sin autor", es_presion=True,
+        )
+        respuesta = self.client.get(reverse("tickets:tec_monitoreo"))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Sin nombre")
+
     def test_muestra_resumen_visual_priorizando_alertas_ans(self):
         self._ticket(codigo="HD-1998", horas=20)
         self._ticket(codigo="HD-1999", horas=10)

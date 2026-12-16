@@ -186,7 +186,7 @@
 {# ================= MODALES ================= #}
 
 {# Modal: nuevo evento #}
-<div class="modal-overlay prog-modal" id="modalEvento" role="dialog" aria-modal="true" aria-labelledby="eventoTitulo">
+<div class="modal-overlay prog-modal" id="modalEvento" data-modal-manual role="dialog" aria-modal="true" aria-labelledby="eventoTitulo">
     <div class="modal-box prog-modal-box">
         <div class="modal-head">
             <div class="modal-head-ic" id="evModalIcon"><svg class="icon"><use href="#i-plus"/></svg></div>
@@ -316,7 +316,7 @@
 </div>
 
 {# Modal: disponibilidad #}
-<div class="modal-overlay prog-modal" id="modalDisp" data-tipo="red" role="dialog" aria-modal="true" aria-labelledby="dispTitulo2">
+<div class="modal-overlay prog-modal" id="modalDisp" data-tipo="red" data-modal-manual role="dialog" aria-modal="true" aria-labelledby="dispTitulo2">
     <div class="modal-box prog-modal-box">
         <div class="modal-head">
             <div class="modal-head-ic"><svg class="icon"><use href="#i-clock"/></svg></div>
@@ -362,7 +362,7 @@
 
 {# Modal: festivo #}
 {% if request.user.rol == 'admin' %}
-<div class="modal-overlay prog-modal" id="modalFestivo" role="dialog" aria-modal="true" aria-labelledby="festivoTitulo">
+<div class="modal-overlay prog-modal" id="modalFestivo" data-modal-manual role="dialog" aria-modal="true" aria-labelledby="festivoTitulo">
     <div class="modal-box">
         <div class="modal-head">
             <div class="modal-head-ic"><svg class="icon"><use href="#i-home"/></svg></div>
@@ -394,7 +394,7 @@
 
 <!-- Modal del evento registrado: muestra lo que hay y permite agregar otro.
      Lo necesitan todos los roles, asi que va fuera del bloque de admin. -->
-<div class="modal-overlay prog-modal" id="modalDetalleEvento" role="dialog" aria-modal="true" aria-labelledby="detalleEventoTitulo" hidden>
+<div class="modal-overlay prog-modal" id="modalDetalleEvento" data-modal-manual role="dialog" aria-modal="true" aria-labelledby="detalleEventoTitulo" hidden>
     <div class="modal-box">
         <div class="modal-head">
             <div class="modal-head-ic"><svg class="icon"><use href="#i-bell"/></svg></div>

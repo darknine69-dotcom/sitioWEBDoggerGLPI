@@ -1,0 +1,149 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 8 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: accounts, admin, auth, contenttypes, notificaciones, programador, sessions, tickets
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0001_initial... OK
+  Applying accounts.0002_usuario_glpi_user_id... OK
+  Applying accounts.0003_usuario_telefono_avatar... OK
+  Applying accounts.0004_usuario_genero... OK
+  Applying accounts.0005_resetpasswordtoken... OK
+  Applying accounts.0006_usuario_glpi_delete_preference... OK
+  Applying accounts.0007_usuario_ubicacion... OK
+  Applying accounts.0008_usuario_borrar_glpi_al_purgar... OK
+  Applying accounts.0009_usuario_bienvenida_vista... OK
+  Applying accounts.0010_usuario_tour_habilitado_usuario_tour_visto_and_more... OK
+  Applying accounts.0011_usuario_puede_cerrar_tickets_and_more... OK
+  Applying accounts.0012_usuario_puede_crear_tickets_and_more... OK
+  Applying accounts.0013_usuario_atajos_rapidos... OK
+  Applying accounts.0014_remove_usuario_puede_presionar_tecnicos... OK
+  Applying accounts.0015_remove_usuario_atajos_rapidos... OK
+  Applying accounts.0016_usuario_grado... OK
+  Applying accounts.0017_usuario_tooltips_habilitado... OK
+  Applying accounts.0018_alter_usuario_rol... OK
+  Applying accounts.0019_usuario_cambio_rol_habilitado... OK
+  Applying accounts.0020_usuario_rol_base... OK
+  Applying accounts.0021_usuario_atajos... OK
+  Applying accounts.0022_usuario_puede_editar_anuncios... OK
+  Applying accounts.0023_usuario_preferencias_notificaciones... OK
+  Applying accounts.0024_usuario_horario_atencion... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying tickets.0001_initial... OK
+  Applying tickets.0002_ticketadjunto_sincronizado_glpi_glpievento... OK
+  Applying tickets.0003_categoria_tecnico_default_ticket_asignacion_automatica... OK
+  Applying tickets.0004_categoria_prioridad_default... OK
+  Applying tickets.0005_categoria_ans_horas... OK
+  Applying tickets.0006_ticket_modo... OK
+  Applying tickets.0007_ticketvinculo... OK
+  Applying tickets.0008_configsitio... OK
+  Applying tickets.0009_ticket_eliminado_en... OK
+  Applying tickets.0010_punto_categoria_descripcion_categoria_ejemplos_and_more... OK
+  Applying tickets.0011_remove_categoria_tecnicos_descripcion_ejemplos... OK
+  Applying tickets.0012_ticket_fecha_resolucion... OK
+  Applying tickets.0013_elementomilista_usuario_email_and_more... OK
+  Applying tickets.0014_calificacion_tecnico_y_actividad_glpi... OK
+  Applying tickets.0015_subcategorias_siesa_entendibles... OK
+  Applying tickets.0016_facturacion_electronica_unificada... OK
+  Applying tickets.0017_calificacion_tecnico_por_ticket... OK
+  Applying tickets.0018_quitar_indice_viejo_calificacion... OK
+  Applying tickets.0019_zonaobservador_elementomilista_zona... OK
+  Applying tickets.0020_monitoreoauditoria... OK
+  Applying tickets.0021_configsitio_teams_activo_configsitio_teams_url... OK
+  Applying tickets.0022_configsitio_glpi_app_token_configsitio_glpi_base_url_and_more... OK
+  Applying tickets.0023_mensajecorporativo... OK
+  Applying tickets.0024_mensajecorporativo_destinatario... OK
+  Applying tickets.0025_ticket_ix_tickets_solest_ticket_ix_tickets_tecest_and_more... OK
+  Applying tickets.0026_mensajecorporativo_ix_corp_destid_and_more... OK
+  Applying tickets.0027_alter_configsitio_glpi_app_token_and_more... OK
+  Applying tickets.0028_monitoreoauditoria_comentarios_and_more... OK
+  Applying tickets.0029_zonaobservador_version_sistema... OK
+  Applying tickets.0030_zonaobservador_notifs... OK
+  Applying tickets.0031_zonaobservador_sup_equipo... OK
+  Applying tickets.0032_zonaobservador_perms... OK
+  Applying tickets.0033_zonaobservador_alertas... OK
+  Applying tickets.0034_monitoreoauditoria_alertas... OK
+  Applying tickets.0035_ticket_ans_alertado_en... OK
+  Applying tickets.0036_ticketcomentario_es_presion... OK
+  Applying tickets.0037_zonaobservador_color... OK
+  Applying tickets.0038_alter_zonaobservador_alertas_ans_and_more... OK
+  Applying tickets.0039_categoriagrupo... OK
+  Applying tickets.0040_categoria_descripcion... OK
+  Applying tickets.0041_actividad_glpi_oculta_por_defecto... OK
+  Applying tickets.0042_tarea_diferida... OK
+  Applying notificaciones.0001_initial... OK
+  Applying notificaciones.0002_alter_notificacion_tipo... OK
+  Applying notificaciones.0003_notificacion_actor... OK
+  Applying notificaciones.0004_notificacion_actor_rol... OK
+  Applying notificaciones.0005_notificacion_ix_notif_usr_fecha... OK
+  Applying notificaciones.0006_clavenotificacion... OK
+  Applying notificaciones.0007_notificacion_archivada_en... OK
+  Applying notificaciones.0008_alertas_operativas... OK
+  Applying notificaciones.0009_alerta_preservacion... OK
+  Applying notificaciones.0010_alerta_inactividad... OK
+  Applying notificaciones.0011_historialalerta_detalle... OK
+  Applying notificaciones.0012_entregaescalamiento... OK
+  Applying programador.0001_initial... OK
+  Applying programador.0002_disponibilidadtecnico_hora... OK
+  Applying programador.0003_calendarioevento_metadatos... OK
+  Applying programador.0004_disponibilidadtecnico_recibida... OK
+  Applying programador.0005_evento_lecturas_y_retirar_acuse_disponibilidad... OK
+  Applying programador.0006_disponibilidad_tecnico_lecturas... OK
+  Applying sessions.0001_initial... OK
+  Applying tickets.0043_configsitio_horario_detalle... OK
+  Applying tickets.0044_configsitio_limites_inactividad... OK
+  Applying tickets.0045_configsitio_escalamiento_inactividad... OK
+  Applying tickets.0046_ticket_fecha_asignacion_tecnico... OK
+  Applying tickets.0047_ticket_ans_categoria_original_and_more... OK
+  Applying tickets.0048_ticket_ans_version_ajuste_ticketajusteans... OK
+  Applying tickets.0049_configuracionautoasignacion_decisionautoasignacion_and_more... OK
+  Applying tickets.0050_perfilautoasignacion_puntos_cobertura... OK
+  Applying tickets.0051_perfilautoasignacion_cobertura_general... OK
+  Applying tickets.0052_decisionautoasignacion_categoria_nombre... OK
+  Applying tickets.0053_ticket_asignacion_manual_protegida... OK
+  Applying tickets.0054_perfil_cuentas_cobertura... OK
+  Applying tickets.0055_secuencia_consecutivo... OK
+  Applying tickets.0056_inicializar_secuencia... OK
+  Applying tickets.0057_comprobar_consecutivos... OK
+  Applying tickets.0058_campo_consecutivo_global... OK
+  Applying tickets.0059_poblar_consecutivos... OK
+  Applying tickets.0060_indice_consecutivo_global... OK
+  Applying tickets.0061_secuencia_nativa_sqlserver... OK
+  Applying tickets.0062_reserva_consecutivo... OK
+  Applying tickets.0063_reparar_columna_calificacion... OK
+  Applying tickets.0064_unicidad_milista_mysql... OK
+  Applying tickets.0065_unicidad_calificacion_general...test_actualizar_y_restaurar_no_exigen_consecutivo (apps.tickets.test_inmutabilidad_consecutivo.IdentidadTicketInmutableTest.test_actualizar_y_restaurar_no_exigen_consecutivo) ... ok
+test_guardar_instancia_tras_eliminacion_fisica_no_la_reinserta (apps.tickets.test_inmutabilidad_consecutivo.IdentidadTicketInmutableTest.test_guardar_instancia_tras_eliminacion_fisica_no_la_reinserta) ... ok
+test_save_rechaza_cambio_de_identidad (apps.tickets.test_inmutabilidad_consecutivo.IdentidadTicketInmutableTest.test_save_rechaza_cambio_de_identidad) ... ok
+test_update_y_bulk_update_rechazan_cambio_de_identidad (apps.tickets.test_inmutabilidad_consecutivo.IdentidadTicketInmutableTest.test_update_y_bulk_update_rechazan_cambio_de_identidad) ... ok
+test_edicion_ajax_preserva_identidad_y_rechaza_ajeno (apps.tickets.test_edicion_servicio.EdicionConConsecutivoTest.test_edicion_ajax_preserva_identidad_y_rechaza_ajeno) ... ok
+test_loaddata_actualiza_existente_sin_cambiar_identidad (apps.tickets.test_edicion_servicio.EdicionConConsecutivoTest.test_loaddata_actualiza_existente_sin_cambiar_identidad) ... ok
+test_loaddata_rechaza_cambio_de_identidad_y_alta_directa (apps.tickets.test_edicion_servicio.EdicionConConsecutivoTest.test_loaddata_rechaza_cambio_de_identidad_y_alta_directa) ... ok
+test_save_base_no_permite_eludir_identidad_ni_ans (apps.tickets.test_edicion_servicio.EdicionConConsecutivoTest.test_save_base_no_permite_eludir_identidad_ni_ans) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.455s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).

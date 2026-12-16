@@ -13,6 +13,8 @@ from datetime import timedelta
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -26,16 +28,18 @@ BASE = Path(__file__).resolve().parents[2]
 def _crear_ticket(codigo, prioridad="normal", asignado=None, estado=Ticket.Estado.ABIERTO,
                   creado_hace=timedelta(hours=1), solicitante="persona@dogger.com.co"):
     """Ticket abierto cuya fecha decreation es la que se le indique."""
-    t = Ticket(
+    historico = MigrationExecutor(connection).loader.project_state().apps.get_model("tickets", "Ticket")
+    creado = historico.objects.create(
         codigo=codigo,
         titulo=f"Prueba {codigo}",
         solicitante_nombre="Persona",
         solicitante_email=solicitante,
         prioridad=prioridad,
-        tecnico_asignado=asignado,
+        tecnico_asignado_id=asignado.pk if asignado else None,
+        fecha_asignacion_tecnico=timezone.now() if asignado else None,
         estado=estado,
     )
-    t.save()
+    t = Ticket.con_eliminados.get(pk=creado.pk)
     # fecha_creacion es auto_now_add: para simular un ticket viejo hay que
     # escribirla después de creado, como hace la sincronización con GLPI.
     from django.db.models import QuerySet
@@ -46,6 +50,8 @@ def _crear_ticket(codigo, prioridad="normal", asignado=None, estado=Ticket.Estad
             if estado in (Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO)
             else None
         ),
+        fecha_resolucion=(timezone.now() - creado_hace + timedelta(hours=2)
+                          if estado == Ticket.Estado.RESUELTO else None),
     )
     t.refresh_from_db()
     # El fixture altera la fecha de creación por SQL; ajusta también la

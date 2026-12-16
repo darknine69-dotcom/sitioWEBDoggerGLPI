@@ -1,20 +1,22 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TransactionTestCase
 from django.utils import timezone
 
-from apps.tickets.models import Categoria, Ticket
+from apps.tickets.models import Categoria, SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
 from apps.tickets.views import _reportes_filtros, _reportes_metricas_usuarios
 
 
-class TiempoResolucionUsuariosTests(TestCase):
+class TiempoResolucionUsuariosTests(TransactionTestCase):
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.inicio = timezone.now() - timedelta(days=10)
 
     def ticket(self, email, nombre="Ana", horas=None, estado=Ticket.Estado.CERRADO, inicio=None):
         inicio = inicio or self.inicio
-        ticket = Ticket.objects.create(
+        ticket = crear_ticket_prueba(
             titulo="Incidencia", solicitante_nombre=nombre, solicitante_email=email,
             estado=estado, fecha_resolucion=inicio + timedelta(hours=horas) if horas is not None else None,
         )

@@ -2,7 +2,7 @@
 
 {% block title %}Dogger · Mi panel{% endblock %}
 {% block body_class %}admin-shell mi-panel-shell{% endblock %}
-{% block header_icon %}<span class="h1-ico"><svg class="icon"><use href="#i-layers"/></svg></span>{% endblock %}
+{% block header_icon %}<span class="h1-ico"><svg class="icon header-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="layer-top" d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path class="layer-middle" d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg></span>{% endblock %}
 {% block header_title %}Mi panel{% endblock %}
 {% block header_desc %}Tus solicitudes, su avance y la actividad reciente.{% endblock %}
 
@@ -145,6 +145,150 @@
     .mz-team-summary { max-width: 100%; align-self: flex-end; }
     .mz-tec { display: none; }
 }
+.mi-panel-shell #pvDashboard .pv-welcome { display:flex; align-items:center; flex-wrap:wrap; gap:16px; }
+.mi-panel-shell #pvDashboard .pv-welcome-copy { flex:1 1 260px; }
+.mi-panel-shell #pvDashboard .pv-welcome-support { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:14px; margin-left:auto; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-supervision-card { display:flex; flex-direction:column; gap:6px; min-width:180px; padding:10px 12px; border:0; background:transparent; box-shadow:none; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-contact-button { display:inline-flex; justify-content:center; gap:10px; padding:7px 12px; border-radius:8px; }
+.mi-panel-shell #pvDashboard .pv-welcome { box-sizing:border-box; padding:14px 18px; margin-bottom:16px; overflow:hidden; }
+.mi-panel-shell #pvDashboard .pv-welcome-copy { flex:1 1 240px; min-width:0; }
+.mi-panel-shell #pvDashboard .pv-welcome-support { flex:1 1 480px; min-width:0; max-width:850px; gap:10px; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-supervision-card { box-sizing:border-box; flex:1 1 190px; min-width:0; max-width:100%; padding:4px 8px; }
+.mi-panel-shell #pvDashboard .pv-welcome-support :is(.pv-contact-head, .pv-person-detail) { min-width:0; }
+.mi-panel-shell #pvDashboard .pv-welcome-support :is(b, small, em) { overflow-wrap:anywhere; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-contact-button { box-sizing:border-box; width:auto; max-width:100%; align-self:flex-start; }
+.mi-panel-shell #pvDashboard .pv-supervision-escalate .pv-contact-button { transition:transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.mi-panel-shell #pvDashboard .pv-supervision-escalate .pv-contact-button span { display:inline-block; transition:transform .2s ease; }
+.mi-panel-shell #pvDashboard .pv-supervision-escalate .pv-contact-button:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(225,29,72,.16); background-color:rgba(225,29,72,.06); }
+.mi-panel-shell #pvDashboard .pv-supervision-escalate .pv-contact-button:hover span, .mi-panel-shell #pvDashboard .pv-supervision-escalate .pv-contact-button:focus-visible span { transform:translateX(4px); }
+@media (prefers-reduced-motion:reduce) { .mi-panel-shell #pvDashboard .pv-supervision-escalate .pv-contact-button, .mi-panel-shell #pvDashboard .pv-supervision-escalate .pv-contact-button span { transition:none; } .mi-panel-shell #pvDashboard .pv-supervision-escalate .pv-contact-button:hover, .mi-panel-shell #pvDashboard .pv-supervision-escalate .pv-contact-button:hover span { transform:none; } }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-supervision-card { gap:8px; padding:12px 14px; border:1px solid #dbe4ef; border-radius:12px; background:rgba(255,255,255,.72); box-shadow:0 3px 10px rgba(15,23,42,.05); }
+.mi-panel-shell #pvDashboard .pv-welcome-support { align-items:stretch; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-supervision-card { flex:0 1 230px; width:230px; min-height:0; height:auto; padding:9px 11px; gap:5px; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-contact-head b { color:#64748b; font-size:.6875rem; font-weight:500; letter-spacing:.03em; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-person-detail b { color:#0f172a; font-size:.875rem; font-weight:500; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-supervision-avatar { width:38px; height:38px; flex:none; overflow:hidden; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-supervision-avatar img { width:100%; height:100%; object-fit:cover; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-supervision-escalate { border-color:#f8d4d7; }
+#modalAccionSolicitud:has(#form-editar) { padding:16px; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+#modalAccionSolicitud:has(#form-editar) .modal-box-accion { display:flex; flex-direction:column; box-sizing:border-box; width:min(640px,100%); max-width:640px; max-height:90dvh; padding:0; overflow:hidden; border:1px solid #dbe4ef; border-radius:16px; background:#fff; box-shadow:0 20px 55px rgba(15,23,42,.24); }
+#modalAccionSolicitud:has(#form-editar) .modal-head { flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px; border-bottom:1px solid #e2e8f0; background:#f8fafc; }
+#modalAccionSolicitud:has(#form-editar) .modal-head h3 { display:flex; align-items:center; gap:10px; margin:0; color:#0f172a; font-size:18px; font-weight:600; }
+#modalAccionSolicitud:has(#form-editar) .modal-head h3 .icon { width:20px; height:20px; color:#dc2626; }
+#modalAccionSolicitud:has(#form-editar) .modal-close { flex:none; width:34px; height:34px; border-radius:8px; }
+#modalAccionSolicitud:has(#form-editar) .corp-action-body { min-height:0; overflow-y:auto; padding:18px 20px 0; }
+#modalAccionSolicitud #form-editar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+#modalAccionSolicitud #form-editar .span-2 { grid-column:1 / -1; }
+#modalAccionSolicitud #form-editar label { display:block; margin-bottom:6px; color:#475569; font-size:12px; font-weight:500; }
+#modalAccionSolicitud #form-editar :is(input,textarea) { box-sizing:border-box; width:100%; min-width:0; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#0f172a; font-size:13px; }
+#modalAccionSolicitud #form-editar input:disabled { background:#f1f5f9; color:#64748b; opacity:1; }
+#modalAccionSolicitud #form-editar textarea { min-height:88px; resize:vertical; }
+#modalAccionSolicitud #form-editar .modal-actions { position:sticky; bottom:0; display:flex; gap:10px; padding:12px 0 18px; margin:0; background:#fff; border-top:1px solid #e2e8f0; }
+#modalAccionSolicitud #form-editar .modal-actions { justify-content:flex-end; }
+#modalAccionSolicitud #form-editar .modal-actions .btn { flex:0 1 auto; min-height:36px; padding:0 16px; }
+#modalAccionSolicitud:has(.edit-result) .modal-box-accion { width:min(420px,calc(100vw - 32px)); max-width:420px; border-radius:14px; overflow:hidden; }
+#modalAccionSolicitud .edit-result { display:grid; justify-items:center; gap:16px; padding:16px; text-align:center; }
+#modalAccionSolicitud .edit-result p { margin:0; color:var(--ink,#0f172a); }
+#modalAccionSolicitud .edit-result .btn { min-height:36px; min-width:120px; padding:0 18px; }
+#modalConfirmarSolicitud { align-items:center; justify-content:center; padding:16px; background:rgba(15,23,42,.5); backdrop-filter:blur(4px); pointer-events:auto; }
+#modalConfirmarSolicitud .modal-box-confirmar { box-sizing:border-box; width:min(420px,100%); max-width:420px; max-height:90dvh; padding:0; overflow:auto; border:1px solid #dbe4ef; border-radius:16px; background:#fff; box-shadow:0 20px 55px rgba(15,23,42,.24); }
+#modalConfirmarSolicitud #confirmar-content { padding:22px; }
+#modalConfirmarSolicitud #confirmar-content .confirm-box { width:auto; max-width:none; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; transform:none; }
+#modalConfirmarSolicitud #confirmar-content .confirm-box { position:relative; text-align:center; }
+#modalConfirmarSolicitud .pv-confirm-icon { display:grid; place-items:center; width:52px; height:52px; margin:0 auto 10px; border-radius:50%; background:#fee2e2; color:#dc2626; }
+#modalConfirmarSolicitud .pv-confirm-icon .icon { width:25px; height:25px; }
+#modalConfirmarSolicitud .pv-confirm-title { margin:0 0 8px; color:#0f172a; font-size:18px; font-weight:600; }
+#modalConfirmarSolicitud .pv-confirm-close { position:absolute; top:-8px; right:-8px; display:grid; place-items:center; width:32px; height:32px; border:0; border-radius:8px; background:#f1f5f9; color:#64748b; font-size:20px; cursor:pointer; transition:transform .2s ease,background .2s ease; }
+#modalConfirmarSolicitud .pv-confirm-close:hover { transform:rotate(90deg); background:#fee2e2; color:#dc2626; }
+#modalConfirmarSolicitud .pv-confirm-close:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+#modalConfirmarSolicitud #confirmar-content strong { white-space:nowrap; }
+#modalConfirmarSolicitud #confirmar-content p { margin:0 0 12px; color:#0f172a; font-size:14px; line-height:1.5; }
+#modalConfirmarSolicitud #confirmar-content .modal-note { color:#64748b; font-size:12px; }
+#modalConfirmarSolicitud #confirmar-content .modal-actions { display:flex; justify-content:center; gap:10px; padding:12px 0 0; margin:0; border:0; }
+#modalConfirmarSolicitud #confirmar-content .modal-actions .btn { min-height:36px; padding:0 14px; }
+#modalConfirmarSolicitud #confirmar-content .modal-actions .btn { flex:1 1 0; border-radius:8px; font-size:13px; font-weight:500; transition:background .18s ease,border-color .18s ease,box-shadow .18s ease; }
+#modalConfirmarSolicitud #btn-confirm-yes { background:var(--sb-accent, var(--dogger-red, #dc2626)) !important; border:1px solid var(--sb-accent, var(--dogger-red, #dc2626)) !important; color:var(--text-on-red, #fff) !important; box-shadow:none; }
+#modalConfirmarSolicitud #btn-confirm-yes:hover { filter:brightness(.9); }
+#modalConfirmarSolicitud #btn-confirm-no { background:#fff !important; border:1px solid #cbd5e1 !important; color:#475569 !important; box-shadow:none; }
+#modalConfirmarSolicitud #btn-confirm-no:hover { background:#171717 !important; border-color:#171717 !important; color:#fff !important; }
+#modalConfirmarSolicitud #confirmar-content .modal-actions .btn:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+html[data-theme="dark"] #modalConfirmarSolicitud .modal-box-confirmar { background:#1e293b; border-color:#475569; }
+html[data-theme="dark"] #modalConfirmarSolicitud #confirmar-content p { color:#f1f5f9; }
+html[data-theme="dark"] #modalConfirmarSolicitud #confirmar-content .modal-note { color:#cbd5e1; }
+html[data-theme="dark"] #modalConfirmarSolicitud .pv-confirm-title { color:#f1f5f9; }
+html[data-theme="dark"] #modalConfirmarSolicitud .pv-confirm-icon { background:#702d39; color:#fecaca; }
+html[data-theme="dark"] #modalConfirmarSolicitud .pv-confirm-close { background:#334155; color:#cbd5e1; }
+html[data-theme="dark"] #modalConfirmarSolicitud #btn-confirm-no { background:#334155 !important; border-color:#64748b !important; color:#e2e8f0 !important; }
+html[data-theme="dark"] #modalConfirmarSolicitud #btn-confirm-no:hover { background:#000 !important; border-color:#64748b !important; color:#fff !important; }
+@media(prefers-reduced-motion:reduce) { #modalConfirmarSolicitud .pv-confirm-close { transition:none; } #modalConfirmarSolicitud .pv-confirm-close:hover { transform:none; } }
+#modalAccionSolicitud:has(.edit-result) .modal-box-accion { padding:0; background:#fff; box-shadow:0 20px 55px rgba(15,23,42,.22); }
+#modalAccionSolicitud:has(.edit-result) .modal-head { position:relative; display:flex; align-items:center; gap:10px; padding:20px 20px 4px; border:0; background:transparent; }
+#modalAccionSolicitud:has(.edit-result) .modal-head h3 { display:flex; align-items:center; gap:9px; margin:0; font-size:17px; font-weight:600; color:#0f172a; }
+#modalAccionSolicitud:has(.edit-result) .modal-head h3 .icon { width:22px; height:22px; color:#dc2626; }
+#modalAccionSolicitud:has(.edit-result) .modal-close { margin-left:auto; width:34px; height:34px; border:0; border-radius:9px; background:#f1f5f9; color:#64748b; transition:transform .2s ease,background .2s ease,color .2s ease; }
+#modalAccionSolicitud:has(.edit-result) .modal-close:hover { transform:rotate(90deg); background:#fee2e2; color:#dc2626; }
+#modalAccionSolicitud:has(.edit-result) .modal-close:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+#modalAccionSolicitud:has(.edit-result) .modal-body { padding:4px 20px 20px; }
+#modalAccionSolicitud .edit-result { gap:16px; padding:12px 0 0; }
+#modalAccionSolicitud .edit-result p { color:#475569; font-size:13px; line-height:1.5; }
+html[data-theme="dark"] #modalAccionSolicitud:has(.edit-result) .modal-box-accion { background:#1e293b; }
+html[data-theme="dark"] #modalAccionSolicitud:has(.edit-result) .modal-head h3 { color:#f1f5f9; }
+html[data-theme="dark"] #modalAccionSolicitud:has(.edit-result) .modal-close { background:#334155; color:#cbd5e1; }
+html[data-theme="dark"] #modalAccionSolicitud .edit-result p { color:#cbd5e1; }
+@media(prefers-reduced-motion:reduce) { #modalAccionSolicitud:has(.edit-result) .modal-close { transition:none; } #modalAccionSolicitud:has(.edit-result) .modal-close:hover { transform:none; } }
+#modalAccionSolicitud:has(#form-editar) .modal-head { padding:12px 18px; }
+#modalAccionSolicitud:has(#form-editar) .corp-action-body { padding:12px 18px 0; }
+#modalAccionSolicitud:has(#form-editar) .modal-note { margin:0 0 10px; font-size:12px; line-height:1.35; }
+#modalAccionSolicitud #form-editar { gap:9px 12px; }
+#modalAccionSolicitud #form-editar label { margin-bottom:4px; }
+#modalAccionSolicitud #form-editar :is(input,textarea) { padding:7px 10px; }
+#modalAccionSolicitud #form-editar textarea { min-height:64px; height:64px; }
+#modalAccionSolicitud #form-editar .modal-actions { padding:9px 0 12px; }
+html[data-theme="dark"] #modalAccionSolicitud:has(#form-editar) .modal-box-accion { background:#1e293b; border-color:#475569; }
+html[data-theme="dark"] #modalAccionSolicitud:has(#form-editar) .modal-head, html[data-theme="dark"] #modalAccionSolicitud #form-editar .modal-actions { background:#1e293b; border-color:#475569; }
+html[data-theme="dark"] #modalAccionSolicitud:has(#form-editar) .modal-head h3 { color:#f1f5f9; }
+html[data-theme="dark"] #modalAccionSolicitud #form-editar label { color:#cbd5e1; }
+html[data-theme="dark"] #modalAccionSolicitud #form-editar :is(input,textarea) { background:#253348; border-color:#475569; color:#f1f5f9; }
+html[data-theme="dark"] #modalAccionSolicitud #form-editar input:disabled { background:#334155; color:#cbd5e1; }
+@media(max-width:480px) { #modalAccionSolicitud #form-editar { grid-template-columns:1fr; } #modalAccionSolicitud #form-editar .span-2 { grid-column:auto; } #modalAccionSolicitud:has(#form-editar) .modal-head { padding:14px 16px; } #modalAccionSolicitud:has(#form-editar) .corp-action-body { padding:14px 16px 0; } }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-welcome-support .pv-supervision-card { background:#202b3b; border-color:#3b4b60; }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-welcome-support .pv-contact-head b { color:#aabbd0; }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-welcome-support .pv-person-detail b { color:#f1f5f9; }
+.mi-panel-shell #pvDashboard .pv-supervisor-strip { grid-template-columns:minmax(0,1fr); }
+@media(max-width:700px) { .mi-panel-shell #pvDashboard .pv-welcome-support { width:100%; justify-content:flex-start; margin-left:0; } .mi-panel-shell #pvDashboard .pv-welcome-support .pv-supervision-card { flex:1 1 180px; } }
+.mi-panel-shell #pvDashboard .pv-welcome-support { flex:0 1 auto; align-items:flex-start; gap:8px; }
+.mi-panel-shell #pvDashboard .pv-support-toggle { flex:0 1 auto; min-width:0; }
+.mi-panel-shell #pvDashboard .pv-support-toggle summary { display:flex; align-items:center; gap:7px; min-height:38px; box-sizing:border-box; padding:7px 11px; border:1px solid #c9d7e7; border-radius:9px; background:#fff; color:#314b69; font-size:12px; font-weight:600; cursor:pointer; list-style:none; }
+.mi-panel-shell #pvDashboard .pv-support-toggle summary::-webkit-details-marker { display:none; }
+.mi-panel-shell #pvDashboard .pv-support-toggle summary .icon { width:16px; height:16px; flex:none; }
+.mi-panel-shell #pvDashboard .pv-support-toggle summary:focus-visible { outline:2px solid var(--sb-accent,#2563eb); outline-offset:2px; }
+.mi-panel-shell #pvDashboard .pv-support-chevron { margin-left:2px; transition:transform .2s ease; }
+.mi-panel-shell #pvDashboard .pv-support-toggle[open] .pv-support-chevron { transform:rotate(180deg); }
+.mi-panel-shell #pvDashboard .pv-support-toggle .pv-supervision-card { width:min(230px,100%); margin-top:6px; }
+.mi-panel-shell #pvDashboard .pv-support-toggle { width:190px; max-width:100%; border:1px solid #d9e2ec; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 4px 12px rgba(15,23,42,.08); }
+.mi-panel-shell #pvDashboard .pv-support-toggle .pv-support-title { display:flex; align-items:center; gap:6px; padding:7px 10px; background:#f8fafc; color:#17243a; font-size:12px; font-weight:600; }
+.mi-panel-shell #pvDashboard .pv-support-toggle .pv-support-title .icon { width:15px; height:15px; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-support-toggle .pv-supervision-card { padding:8px 10px; gap:4px; }
+.mi-panel-shell #pvDashboard .pv-welcome-support .pv-support-toggle .pv-supervision-avatar { width:34px; height:34px; }
+.mi-panel-shell #pvDashboard .pv-support-toggle:has(.pv-supervision-escalate) .pv-support-title { background:#fff1f2; }
+.mi-panel-shell #pvDashboard .pv-support-toggle summary { min-height:42px; border:0; border-radius:0; background:#f8fafc; color:#17243a; font-size:13px; }
+.mi-panel-shell #pvDashboard .pv-support-toggle[open] summary { border-bottom:1px solid #e5eaf1; }
+.mi-panel-shell #pvDashboard .pv-support-toggle .pv-supervision-card { width:100%; margin:0; padding:12px; border:0; border-radius:0; box-shadow:none; background:transparent; }
+.mi-panel-shell #pvDashboard .pv-support-toggle .pv-supervision-person .pv-contact-head { display:none; }
+.mi-panel-shell #pvDashboard .pv-support-toggle .pv-supervision-escalate .pv-contact-head-icon { display:none; }
+.mi-panel-shell #pvDashboard .pv-support-toggle .pv-supervision-escalate .pv-contact-head b { color:#52647b; font-size:12px; }
+.mi-panel-shell #pvDashboard .pv-support-toggle .pv-supervision-escalate .pv-contact-button { background:var(--sb-accent,#dc2626); border-color:var(--sb-accent,#dc2626); color:#fff; }
+.mi-panel-shell #pvDashboard .pv-support-toggle:has(.pv-supervision-escalate) { border-color:#f4a9b0; }
+.mi-panel-shell #pvDashboard .pv-support-toggle:has(.pv-supervision-escalate) summary { background:#fff1f2; }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle summary { background:#202b3b; color:#e2eaf5; border-color:#536980; }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle { background:#182333; border-color:#536980; }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle .pv-support-title { background:#202b3b; color:#e2eaf5; }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle:has(.pv-supervision-escalate) .pv-support-title { background:#36232d; }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle:has(.pv-supervision-escalate) summary { background:#36232d; }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle .pv-supervision-card { background:transparent; }
+html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle .pv-supervision-escalate .pv-contact-head b { color:#c4d0df; }
+@media(max-width:700px) { .mi-panel-shell #pvDashboard .pv-welcome-support { flex:1 1 100%; } .mi-panel-shell #pvDashboard .pv-support-toggle { flex:1 1 140px; } }
+@media(prefers-reduced-motion:reduce) { .mi-panel-shell #pvDashboard .pv-support-chevron { transition:none; } }
 </style>
 {% endblock %}
 
@@ -180,23 +324,23 @@
                 {% endwith %}
                 <span class="pv-welcome-zone"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>{% if zona_seguimiento %}{{ zona_seguimiento.nombre }}{% elif zona_punto %}{{ zona_punto.nombre }}{% else %}Sin zona asignada{% endif %}</span>
             </div>
-        </section>
-        <section class="pv-supervisor-strip" aria-label="Mi zona y supervisor">
-            <div class="pv-supervision-card pv-supervision-person">
-                <div class="pv-contact-head"><span class="pv-contact-head-icon"><svg class="icon"><use href="#i-user"/></svg></span><span><b>Supervisor</b><small>Tu supervisor de zona</small></span></div>
+            <aside class="pv-welcome-support" aria-label="Supervisor y seguimiento">
+            <div class="pv-support-toggle">
+                <div class="pv-support-title"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>Supervisor</span></div>
+                <div class="pv-supervision-card pv-supervision-person">
+                <div class="pv-contact-head"><span><b>Supervisor encargado</b></span></div>
                 <div class="pv-person-detail"><span class="pv-supervision-avatar">{% if supervisor and supervisor.avatar %}<img src="{{ supervisor.avatar }}" alt="">{% elif supervisor %}{{ supervisor.nombre|slice:':1'|upper }}{% else %}<svg class="icon"><use href="#i-user"/></svg>{% endif %}</span><span><b>{% if supervisor %}{{ supervisor.nombre }}{% else %}Sin supervisor asignado{% endif %}</b><em>{% if supervisor %}{% if supervisor.en_linea %}Disponible{% else %}Fuera de línea{% endif %}{% else %}Sin asignación activa{% endif %}</em></span></div>
-                <small class="pv-contact-note">Consulta con tu supervisor cuando necesites seguimiento.</small>
+                </div>
             </div>
-            <div class="pv-supervision-card pv-supervision-contact">
-                <div class="pv-contact-head"><span class="pv-contact-head-icon pv-contact-green"><svg class="icon" aria-hidden="true"><use href="{% if DOGGER.whatsapp_activo and DOGGER.whatsapp_soporte %}#i-whatsapp{% else %}#i-message{% endif %}"/></svg></span><span><b>Contacto</b><small>Comunícate directamente</small></span></div>
-                <small>Envía un mensaje para resolver tus consultas.</small>
-                {% if DOGGER.whatsapp_activo and DOGGER.whatsapp_soporte %}<a class="pv-contact-button" href="https://wa.me/57{{ DOGGER.whatsapp_soporte }}" target="_blank" rel="noopener">Enviar mensaje <span aria-hidden="true">→</span></a>{% elif supervisor and supervisor.correo %}<a class="pv-contact-button" href="mailto:{{ supervisor.correo }}">Enviar mensaje <span aria-hidden="true">→</span></a>{% else %}<b>Sin contacto disponible</b>{% endif %}
-            </div>
-            <div class="pv-supervision-escalate">
-                <div class="pv-contact-head"><span class="pv-contact-head-icon pv-contact-red"><svg class="icon"><use href="#i-alert"/></svg></span><span><b>¿Tu caso se demora?</b><small>Solicita seguimiento</small></span></div>
-                <small>Si tu solicitud se está demorando, revisa tus solicitudes y solicita seguimiento al responsable.</small>
+            <div class="pv-support-toggle">
+                <div class="pv-support-title"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Seguimiento</span></div>
+                <div class="pv-supervision-card pv-supervision-escalate">
+                <div class="pv-contact-head"><span class="pv-contact-head-icon pv-contact-red"><svg class="icon"><use href="#i-alert"/></svg></span><span><b>¿Tu caso se demora?</b></span></div>
+                <small>Solicita seguimiento a tu ticket.</small>
                 <a class="pv-contact-button" href="#mis-solicitudes">Escalar ticket <span aria-hidden="true">→</span></a>
+                </div>
             </div>
+            </aside>
         </section>
         {% endwith %}
 
@@ -212,7 +356,7 @@
 
         <div class="pv-middle-grid">
             <section class="pv-card pv-state-card">
-                <header><h3>Estado general de tus tickets</h3><a href="#mis-solicitudes">Ver detalle</a></header>
+                <header><h3>Estado general de tus tickets</h3></header>
                 <div class="pv-state-body"><div class="pv-donut" data-pv-donut><div><strong>{{ punto_dashboard.total }}</strong><span>Tickets</span></div></div><ul>
                     <li data-pv-state="abierto"><i></i><span>Abiertos</span><b>{{ punto_dashboard.estados.abiertos }}</b></li>
                     <li data-pv-state="progreso"><i></i><span>En progreso</span><b>{{ punto_dashboard.estados.progreso }}</b></li>

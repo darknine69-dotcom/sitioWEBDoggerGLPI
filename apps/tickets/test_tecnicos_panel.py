@@ -9,12 +9,24 @@ Dos cosas que se(validaron) acá:
    disponible y sus datos, y permite calificarlo una sola vez por persona.
 """
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Usuario
-from apps.tickets.models import CalificacionTecnico, ConfigSitio, Ticket
+from apps.tickets.models import CalificacionTecnico, ConfigSitio, SecuenciaConsecutivo, Ticket
+from apps.tickets.test_helpers import crear_ticket_prueba
+
+
+def ticket_fixture(**datos):
+    if "codigo" not in datos:
+        return crear_ticket_prueba(**datos)
+    tecnico = datos.pop("tecnico_asignado", None)
+    historico = MigrationExecutor(connection).loader.project_state().apps.get_model("tickets", "Ticket")
+    creado = historico.objects.create(tecnico_asignado_id=tecnico.pk if tecnico else None, **datos)
+    return Ticket.con_eliminados.get(pk=creado.pk)
 
 
 @override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
@@ -82,7 +94,10 @@ class AjusteGlobalActividadGlpi(TestCase):
 
 
 @override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
-class ModalTecnicosActivos(TestCase):
+class ModalTecnicosActivos(TransactionTestCase):
+    def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
+        self.setUpTestData()
     """El modal de Mi panel con los técnicos y su disponibilidad."""
 
     @classmethod
@@ -120,7 +135,7 @@ class ModalTecnicosActivos(TestCase):
         from apps.tickets.services.tecnicos import mapeados_del_tecnico
 
         for i in range(5):
-            Ticket.objects.create(
+            ticket_fixture(
                 codigo=f"HD-90{i}",
                 titulo="Prueba de carga",
                 solicitante_nombre="Persona",
@@ -140,7 +155,10 @@ class ModalTecnicosActivos(TestCase):
 
 
 @override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
-class CalificacionConPulgares(TestCase):
+class CalificacionConPulgares(TransactionTestCase):
+    def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
+        self.setUpTestData()
     """Votar con el pulgar arriba o abajo y verlo en el panel del técnico."""
 
     @classmethod
@@ -264,7 +282,7 @@ class CalificacionConPulgares(TestCase):
             valor=CalificacionTecnico.Valor.NO_ME_GUSTA,
         )
         for i in range(60):
-            Ticket.objects.create(
+            ticket_fixture(
                 titulo=f"R{i}", descripcion="d", solicitante_nombre="U",
                 solicitante_email=f"u{i}@x.com", estado=Ticket.Estado.CERRADO,
                 tecnico_asignado=self.tecnico,
@@ -278,7 +296,7 @@ class CalificacionConPulgares(TestCase):
 
     def test_cobertura_cuenta_tickets_resueltos_distintos(self):
         from apps.tickets.views import _calificacion_de
-        ticket = Ticket.objects.create(titulo="Resuelto", solicitante_nombre="U", solicitante_email="u@x.com", estado=Ticket.Estado.CERRADO, tecnico_asignado=self.tecnico)
+        ticket = ticket_fixture(titulo="Resuelto", solicitante_nombre="U", solicitante_email="u@x.com", estado=Ticket.Estado.CERRADO, tecnico_asignado=self.tecnico)
         otro = get_user_model().objects.create_user("otro-voto@dogger.com.co", "Otro", "dogger1234", rol="usuario")
         CalificacionTecnico.objects.create(tecnico=self.tecnico, usuario=self.usuario, ticket=ticket, valor=1)
         CalificacionTecnico.objects.create(tecnico=self.tecnico, usuario=otro, ticket=ticket, valor=-1)
@@ -304,7 +322,7 @@ class CalificacionConPulgares(TestCase):
 
 
 @override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
-class TomarTicketTest(TestCase):
+class TomarTicketTest(TransactionTestCase):
     """El botón Tomar de la Cola: sin asignar o de otro técnico.
 
     Si el ticket lo tiene otro técnico que no puede atenderlo, al tomarlo
@@ -312,6 +330,7 @@ class TomarTicketTest(TestCase):
     """
 
     def setUp(self):
+        SecuenciaConsecutivo.objects.get_or_create(pk=1, defaults={"ultimo": 0})
         self.tec_a = Usuario.objects.create_user(
             email="teca@x.com", password="x", nombre="Tec A", rol=Usuario.Rol.TECNICO
         )
@@ -320,7 +339,7 @@ class TomarTicketTest(TestCase):
         )
 
     def _ticket(self, codigo, tecnico=None):
-        return Ticket.objects.create(
+        return ticket_fixture(
             codigo=codigo,
             titulo=f"T {codigo}",
             solicitante_nombre="Persona",

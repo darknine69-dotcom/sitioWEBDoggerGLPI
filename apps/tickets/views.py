@@ -14,8 +14,9 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
-from django.db.models import CharField, Count, F, Min, Prefetch, Q, Value
-from django.http import FileResponse, Http404, JsonResponse
+from django.db.models import CharField, Count, Exists, F, Min, OuterRef, Prefetch, Q, Subquery, Value
+from django.db.models.functions import Coalesce
+from django.http import FileResponse, Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render, reverse
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -75,6 +76,7 @@ from .models import (
     Ticket,
     TicketAdjunto,
     TicketComentario,
+    TicketTransicionANS,
     TicketVinculo,
     ZonaObservador,
 )
@@ -1183,6 +1185,7 @@ def _reportes_filtros(request):
     prioridad = request.GET.get("prioridad", "").strip()
     tecnico = request.GET.get("tecnico", "").strip()
     usuario = request.GET.get("usuario", "").strip()
+    estado = request.GET.get("estado", "").strip()
 
     if desde:
         qs = qs.filter(fecha_creacion__date__gte=desde)
@@ -1198,6 +1201,10 @@ def _reportes_filtros(request):
         qs = qs.filter(
             Q(solicitante_email__icontains=usuario) | Q(solicitante_nombre__icontains=usuario)
         )
+    if estado in dict(Ticket.Estado.choices):
+        qs = _filtrar_estado(qs, estado)
+    else:
+        estado = ""
 
     trozos = []
     if desde:
@@ -1216,6 +1223,8 @@ def _reportes_filtros(request):
             trozos.append(f"técnico {nombre_tec}")
     if usuario:
         trozos.append(f"usuario «{usuario}»")
+    if estado:
+        trozos.append(f"estado {dict(Ticket.Estado.choices).get(estado, estado)}")
 
     return {
         "desde": desde,
@@ -1224,6 +1233,7 @@ def _reportes_filtros(request):
         "prioridad": prioridad,
         "tecnico": tecnico,
         "usuario": usuario,
+        "estado": estado,
         "filtros_txt": ", ".join(trozos) or "Sin filtros",
     }, qs
 
@@ -1561,6 +1571,8 @@ def reportes(request):
             "sugerencias_personas": json.dumps(personas),
             "filtro_persona": filtro_persona,
             "prioridad_choices": Ticket.Prioridad.choices,
+            "estado_choices": Ticket.Estado.choices,
+            "filtros_tecnicos": User.objects.filter(rol__in=["admin", "tecnico"], activo=True).order_by("nombre"),
             "querystring": request.GET.urlencode(),
             "total_tecnicos": sum(1 for tecnico in tecnicos if not tecnico["sin_asignar"]),
             "reportes_glpi_base": reportes_glpi_base,
@@ -1628,9 +1640,43 @@ def exportar_reportes(request):
         for r in usuarios
     ]
     seccion = request.GET.get("seccion", "completo")
-    if seccion not in {"completo", "tecnicos", "usuarios"}:
+    if seccion not in {"completo", "tecnicos", "usuarios", "tickets", "categorias", "ans", "comparativo"}:
         seccion = "completo"
-    return generar_excel_reportes(kpi_rows, tec_rows, usu_rows, tickets, f["filtros_txt"], seccion=seccion)
+    contenido = None
+    if request.GET.get("configurar") == "1":
+        permitidos = {"resumen", "graficos", "detalle"}
+        if seccion in {"completo", "categorias"}:
+            permitidos.add("categorias")
+        if seccion in {"completo", "ans"}:
+            permitidos.add("ans")
+        if seccion == "comparativo":
+            permitidos.add("comparativo")
+        if seccion in {"completo", "tecnicos"}:
+            permitidos.add("tecnicos")
+        if seccion in {"completo", "usuarios"}:
+            permitidos.add("usuarios")
+        contenido = set(request.GET.getlist("contenido")) & permitidos
+        if not contenido:
+            return HttpResponseBadRequest("Selecciona al menos un contenido disponible para el reporte.")
+    comparativo = None
+    if contenido and "comparativo" in contenido:
+        if not f["desde"] or not f["hasta"] or f["hasta"] < f["desde"]:
+            return HttpResponseBadRequest("El comparativo requiere un rango de fechas válido.")
+        from types import SimpleNamespace
+        dias = (f["hasta"] - f["desde"]).days + 1
+        anterior_hasta = f["desde"] - timedelta(days=1)
+        anterior_desde = anterior_hasta - timedelta(days=dias - 1)
+        parametros = request.GET.copy()
+        parametros["desde"] = anterior_desde.isoformat()
+        parametros["hasta"] = anterior_hasta.isoformat()
+        _, qs_anterior = _reportes_filtros(SimpleNamespace(GET=parametros))
+        previo = _reportes_metricas_kpis(list(qs_anterior))
+        comparativo = [(nombre, previo[clave], kpis[clave]) for nombre, clave in (("Tickets", "total"), ("Abiertos", "abiertos"), ("En progreso", "en_progreso"), ("Resueltos", "resueltos"), ("Cerrados", "cerrados"), ("Vencidos ANS", "vencidos"))]
+    if request.GET.get("formato", "excel") == "pdf":
+        from .reportes_pdf import generar_pdf_reportes
+        seleccion = contenido if contenido is not None else {"resumen", "graficos", "detalle"} | ({"tecnicos"} if seccion in {"completo", "tecnicos"} else set()) | ({"usuarios"} if seccion in {"completo", "usuarios"} else set())
+        return generar_pdf_reportes(kpi_rows, tec_rows, usu_rows, tickets, f["filtros_txt"], seccion, seleccion, comparativo, request.user.nombre or request.user.email)
+    return generar_excel_reportes(kpi_rows, tec_rows, usu_rows, tickets, f["filtros_txt"], seccion=seccion, contenido=contenido, comparativo=comparativo)
 
 
 @staff_required
@@ -2584,6 +2630,38 @@ def usuario_guardar(request):
         _aplicar_usuario_panel(instancia, form, password=password or None)
         messages.success(request, f"Cuenta '{instancia.nombre}' actualizada.")
     return redirect("tickets:usuarios")
+
+
+@admin_required
+@require_POST
+@escritura_coordinada
+def usuarios_accion_masiva(request):
+    accion = request.POST.get('accion')
+    valores = request.POST.getlist('usuarios')
+    if accion not in ('desactivar', 'eliminar') or not valores or len(valores) > 200 or any(not v.isdigit() for v in valores):
+        messages.error(request, 'Selecciona entre 1 y 200 cuentas y una acción válida.')
+        return redirect('tickets:usuarios')
+    ids = {int(v) for v in valores}
+    with transaction.atomic():
+        usuarios = list(User.objects.select_for_update().filter(pk__in=ids).order_by('pk'))
+        if len(usuarios) != len(ids) or request.user.pk in ids:
+            messages.error(request, 'La selección contiene cuentas inexistentes o tu propia cuenta; no se aplicaron cambios.')
+            return redirect('tickets:usuarios')
+        admins = User.objects.select_for_update().filter(rol='admin', activo=True)
+        if not admins.exclude(pk__in=ids).exists():
+            messages.error(request, 'Debe conservarse al menos un administrador activo; no se aplicaron cambios.')
+            return redirect('tickets:usuarios')
+        if accion == 'desactivar':
+            for usuario in usuarios:
+                if usuario.activo or usuario.is_active:
+                    usuario.activo = usuario.is_active = False
+                    usuario.save(update_fields=['activo', 'is_active'])
+            messages.success(request, f'{len(usuarios)} cuenta(s) seleccionada(s) desactivadas.')
+        else:
+            for usuario in usuarios:
+                usuario.delete()
+            messages.success(request, f'{len(usuarios)} cuenta(s) eliminadas. Sus tickets asignados quedan sin técnico.')
+    return redirect('tickets:usuarios')
 
 
 @admin_required
@@ -4837,6 +4915,18 @@ def _ticket_kpis_historico(scope_qs):
         if ticket.estado in (Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO) and not ticket.tecnico_asignado_id:
             sumar("sin_asignar", ticket.fecha_creacion)
 
+    # Una serie de tickets distintos presionados por día, no de comentarios.
+    presion_por_dia = [set() for _ in fechas[7:]]
+    presiones = TicketComentario.objects.filter(
+        ticket_id__in=scope_qs.values("pk"), es_presion=True, es_interno=False,
+        fecha__date__gte=fechas[7], fecha__date__lte=hoy,
+    ).values_list("ticket_id", "fecha")
+    for ticket_id, momento in presiones:
+        dia = timezone.localtime(momento).date() if timezone.is_aware(momento) else momento.date()
+        indice = (dia - fechas[7]).days
+        if 0 <= indice < 7:
+            presion_por_dia[indice].add(ticket_id)
+
     tendencias = {}
     for clave, valores in series.items():
         anterior, actual = sum(valores[:7]), sum(valores[7:])
@@ -4861,7 +4951,8 @@ def _ticket_kpis_historico(scope_qs):
         }
     return {
         "labels": [dia.strftime("%d/%m") for dia in fechas[7:]],
-        "series": {clave: valores[7:] for clave, valores in series.items()},
+        "series": {**{clave: valores[7:] for clave, valores in series.items()},
+                   "con_presion": [len(tickets) for tickets in presion_por_dia]},
         "tendencias": tendencias,
     }
 
@@ -5026,6 +5117,16 @@ def lista_tickets(request):
             condicion = Q(codigo__iexact=q.upper()) | Q(titulo__icontains=q) | Q(solicitante_nombre__icontains=q)
         qs = qs.filter(condicion)
 
+    ans_filtro = request.GET.get('ans', '')
+    if ans_filtro not in ('dentro', 'vencidos', 'proximos', 'sin'):
+        ans_filtro = ''
+    if ans_filtro:
+        candidatos = list(qs)
+        _, resultados = _dashboard_evaluacion_ans(candidatos)
+        grupos = {'dentro': ('vigente', 'cumplido'), 'proximos': ('por_vencer',), 'sin': ('sin_informacion',)}
+        ids = [t.pk for t in candidatos if (resultados[t.pk][0].estado not in ('vigente', 'cumplido', 'por_vencer', 'sin_informacion') if ans_filtro == 'vencidos' else resultados[t.pk][0].estado in grupos[ans_filtro])]
+        qs = qs.filter(pk__in=ids)
+
     # La bandeja prioriza densidad legible: cinco filas como valor inicial.
     pp_lista = _resolve_per_page(request, "per_page", 5)
     if (q or sv in ("vencen-hoy", "vencidas")) and "per_page" not in request.GET:
@@ -5038,7 +5139,7 @@ def lista_tickets(request):
         per_page_default=pp_lista,
     )
 
-    filtros_activos = any([estado, prioridad, categoria, tecnico, q, solicitante_email, zona, sv != "todas", rango, mias])
+    filtros_activos = any([estado, prioridad, categoria, tecnico, q, solicitante_email, zona, sv != "todas", rango, mias, ans_filtro, punto_dashboard])
     tickets = _adjuntar_solicitantes(page_obj.object_list)
     if sv in ("vencen-hoy", "vencidas"):
         tickets = list(tickets)
@@ -5088,6 +5189,8 @@ def lista_tickets(request):
             "rangos_mis": rangos_mis,
             "rango": rango,
             "mias": mias,
+            "ans_filtro": ans_filtro,
+            "punto_dashboard": punto_dashboard,
             "stats": stats,
             "ticket_kpi_historico": kpi_historico,
             "ticket_kpi_urls": kpi_urls,
@@ -5421,7 +5524,9 @@ def purgar_ticket(request, pk):
     for adj in ticket.adjuntos.all():
         if adj.archivo:
             adj.archivo.delete(save=False)
-    ticket.delete()
+    with transaction.atomic():
+        ticket.decisiones_autoasignacion.update(ticket_codigo=codigo)
+        ticket.delete()
     mensaje = f"Ticket {codigo} eliminado definitivamente."
     if es_dueno:
         # El interruptor "borrar también en GLPI" es del staff: el solicitante
@@ -6501,7 +6606,7 @@ def _filtro_ticket(palabras, prefijo=""):
     return filtro
 
 
-def _historial_fuentes(tecnico, tipo="todo", q=""):
+def _historial_fuentes(tecnico, tipo="todo", q="", desde=None):
     """Las dos fuentes del historial, ya filtradas y ordenadas por su cuenta.
 
     Los mensajes que escribió y los tickets que resolvió salen aquí como dos
@@ -6521,9 +6626,14 @@ def _historial_fuentes(tecnico, tipo="todo", q=""):
         usuario=tecnico,
         ticket__eliminado_en__isnull=True,
     )
-    resueltos = Ticket.objects.filter(
-        tecnico_asignado=tecnico,
-        fecha_resolucion__isnull=False,
+    eventos_resolucion = TicketTransicionANS.objects.filter(ticket_id=OuterRef("pk"), tipo="resolucion")
+    eventos_propios = eventos_resolucion.filter(actor=tecnico).order_by("-ocurrido_en", "-pk")
+    resueltos = Ticket.objects.annotate(
+        tiene_evento_resolucion=Exists(eventos_resolucion.filter(actor__isnull=False)),
+        fecha_evento_propio=Subquery(eventos_propios.values("ocurrido_en")[:1]),
+    ).filter(
+        Q(fecha_evento_propio__isnull=False)
+        | Q(tiene_evento_resolucion=False, tecnico_asignado=tecnico, fecha_resolucion__isnull=False)
     )
     if palabras:
         mensajes = mensajes.filter(_filtro_ticket(palabras, "ticket__"))
@@ -6546,7 +6656,7 @@ def _historial_fuentes(tecnico, tipo="todo", q=""):
     )
     resueltos = (
         resueltos.annotate(
-            fecha=F("fecha_resolucion"),
+            fecha=Coalesce("fecha_evento_propio", "fecha_resolucion"),
             texto=Value("Marcado como resuelto", output_field=CharField()),
             tipo=Value("resuelto"),
             tid=F("pk"),
@@ -6555,6 +6665,9 @@ def _historial_fuentes(tecnico, tipo="todo", q=""):
         .order_by("-fecha")
         .values(*campos)
     )
+    if desde is not None:
+        mensajes = mensajes.filter(fecha__gte=desde)
+        resueltos = resueltos.filter(fecha__gte=desde)
     if tipo == "respuestas":
         resueltos = resueltos.none()
     elif tipo == "resueltos":
@@ -6591,6 +6704,8 @@ def _enriquecer_entradas_historial(entradas):
             "categoria", "tecnico_asignado"
         )
     }
+    correos = {ticket.solicitante_email.lower() for ticket in tickets.values() if ticket.solicitante_email}
+    solicitantes = {usuario.email.lower(): usuario for usuario in Usuario.objects.filter(email__in=correos) if usuario.email}
     primeras_acciones = dict(
         TicketComentario.objects.filter(
             ticket_id__in=ticket_ids,
@@ -6601,8 +6716,21 @@ def _enriquecer_entradas_historial(entradas):
         .values_list("ticket_id", "fecha_primera")
     )
 
+    # La asignación actual no demuestra quién resolvió la solicitud.
+    # Solo se presenta un responsable cuando existe una transición auditada.
+    resoluciones = {}
+    for transicion in (TicketTransicionANS.objects.filter(ticket_id__in=ticket_ids, tipo="resolucion")
+                       .select_related("actor").order_by("ticket_id", "-ocurrido_en", "-pk")):
+        resoluciones[(transicion.ticket_id, transicion.ocurrido_en)] = transicion
+
     for entrada in entradas:
         ticket = tickets.get(entrada["tid"])
+        transicion = resoluciones.get((entrada["tid"], entrada["fecha"])) if entrada["tipo"] == "resuelto" else None
+        if entrada["tipo"] == "respuesta":
+            entrada["responsable"] = None  # El usuario de la sesión es el autor de esta fuente.
+        else:
+            entrada["responsable"] = (transicion.actor.nombre or transicion.actor.email) if transicion and transicion.actor else "Responsable no registrado"
+            entrada["responsable_usuario"] = transicion.actor if transicion else None
         if not ticket:
             entrada.update({
                 "registro_id": f"ACC-{entrada['registro_pk']:06d}",
@@ -6620,8 +6748,13 @@ def _enriquecer_entradas_historial(entradas):
             continue
 
         fecha_primera = primeras_acciones.get(ticket.pk)
+        entrada["solicitante_usuario"] = solicitantes.get((ticket.solicitante_email or "").lower())
+        entrada["tecnico_usuario"] = ticket.tecnico_asignado
         fecha_finalizacion = ticket.fecha_cierre or ticket.fecha_resolucion
         categoria = ticket.categoria
+        entrada["categoria_nombre"] = categoria.nombre if categoria else "Sin categoría"
+        entrada["categoria_grupo"] = categoria.grupo if categoria else ""
+        entrada["prioridad_codigo"] = ticket.prioridad
         entrada.update({
             "registro_id": (
                 f"COM-{entrada['registro_pk']:06d}"
@@ -6670,7 +6803,11 @@ def tec_historial(request):
     if tipo not in ("todo", "respuestas", "resueltos"):
         tipo = "todo"
     q = (request.GET.get("q", "") or "")[:80].strip()
-    mensajes, resueltos = _historial_fuentes(request.user, tipo=tipo, q=q)
+    periodo = request.GET.get("periodo", "")
+    if periodo not in ("", "7", "30", "90", "365"):
+        periodo = ""
+    desde = timezone.now() - timedelta(days=int(periodo)) if periodo else None
+    mensajes, resueltos = _historial_fuentes(request.user, tipo=tipo, q=q, desde=desde)
 
     # El total se cuenta en dos consultas aparte y no sobre la mezcla: es lo
     # que evita el `union` y con él el error de SQL Server.
@@ -6706,14 +6843,9 @@ def tec_historial(request):
     )
     entradas = _enriquecer_entradas_historial(entradas)
 
-    resueltos_total = (
-        Ticket.objects.filter(
-            tecnico_asignado=request.user, fecha_resolucion__isnull=False
-        ).count()
-    )
-    respuestas_total = TicketComentario.objects.filter(
-        usuario=request.user
-    ).count()
+    # Los indicadores deben describir las mismas fuentes y filtros que la tabla.
+    respuestas_total = mensajes.count()
+    resueltos_total = resueltos.count()
     inicio_hist = timezone.localdate() - timedelta(days=6)
     series_hist = {key: [0] * 7 for key in ("registros", "respuestas", "resueltos")}
     def acumular_historial(query, campo, claves):
@@ -6723,9 +6855,8 @@ def tec_historial(request):
                 for clave in claves:
                     series_hist[clave][(dia - inicio_hist).days] += 1
     acumular_historial(mensajes, "fecha", ("registros",))
-    acumular_historial(resueltos, "fecha_resolucion", ("registros",))
-    acumular_historial(TicketComentario.objects.filter(usuario=request.user), "fecha", ("respuestas",))
-    acumular_historial(Ticket.objects.filter(tecnico_asignado=request.user, fecha_resolucion__isnull=False), "fecha_resolucion", ("resueltos",))
+    acumular_historial(resueltos, "fecha", ("registros", "resueltos"))
+    acumular_historial(mensajes, "fecha", ("respuestas",))
 
     return render(
         request,
@@ -6744,6 +6875,7 @@ def tec_historial(request):
             "respuestas_total": respuestas_total,
             "historial_series": {"series": series_hist, "labels": [(inicio_hist + timedelta(days=i)).strftime("%d/%m") for i in range(7)]},
             "tipo": tipo,
+            "periodo": periodo,
             "q": q,
             "nav_tec_historial": True,
         },
