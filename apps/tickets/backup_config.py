@@ -12,10 +12,10 @@ from dotenv import dotenv_values
 NOMBRES = ('DOGGER_BACKUP_DIR', 'DOGGER_BACKUP_KEY')
 
 
-def configuracion():
+def configuracion(nombres=NOMBRES):
     """El entorno prevalece; como alternativa se usa un archivo privado externo."""
-    resultado = {nombre: os.environ.get(nombre, '') for nombre in NOMBRES}
-    presentes = {nombre: bool(resultado[nombre]) for nombre in NOMBRES}
+    resultado = {nombre: os.environ.get(nombre, '') for nombre in nombres}
+    presentes = {nombre: bool(resultado[nombre]) for nombre in nombres}
     fuente_archivo = 'no disponible'
     archivo = Path.home() / '.dogger' / 'backups.env'
     if not all(presentes.values()):
@@ -29,7 +29,7 @@ def configuracion():
             if os.name != 'nt' and (metadatos.st_uid != os.geteuid() or padre.st_uid != os.geteuid() or metadatos.st_mode & 0o077 or padre.st_mode & 0o077):
                 raise PermissionError
             alternativos = dotenv_values(archivo, interpolate=False, encoding='utf-8')
-            for nombre in NOMBRES:
+            for nombre in nombres:
                 if not resultado[nombre] and alternativos.get(nombre):
                     resultado[nombre] = alternativos[nombre]
             fuente_archivo = 'disponible'

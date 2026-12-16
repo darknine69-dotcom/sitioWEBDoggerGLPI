@@ -26,6 +26,18 @@ class BackupsTest(TestCase):
             self.assertEqual(b"".join(archivo.streaming_content), b"backup-de-prueba")
             self.assertEqual(self.client.post(reverse("tickets:descargar_backup", args=["secreto.txt"]), {"password": "pass"}).status_code, 404)
 
+    def test_destinos_y_confirmacion(self):
+        from apps.tickets.models import TrabajoBackup
+        self.client.force_login(self.admin)
+        url = reverse('tickets:crear_backup')
+        data = dict(tipo='media', password='pass', destino='windows')
+        with patch('apps.tickets.views_backups.disponible', return_value=True):
+            self.client.post(url, data)
+            self.assertFalse(TrabajoBackup.objects.exists())
+            self.client.post(url, dict(data, zip_protegido='1'))
+            self.assertTrue(TrabajoBackup.objects.get().zip_protegido)
+            self.client.post(url, dict(data, acepto_sin_cifrar='1'))
+            self.assertEqual(TrabajoBackup.objects.filter(zip_protegido=False).count(), 1)
     def test_tecnico_no_puede_acceder(self):
         self.client.force_login(self.tecnico)
         self.assertEqual(self.client.get(reverse("tickets:backups")).status_code, 403)

@@ -1579,6 +1579,7 @@ class DecisionAutoasignacion(models.Model):
 
 
 class TrabajoBackup(models.Model):
+    zip_protegido = models.BooleanField(default=False)
     destino = models.CharField(max_length=10, choices=[("hosting", "Hosting"), ("windows", "Agente Windows")], default="hosting")
     intento = models.PositiveSmallIntegerField(default=0)
     transferencia = models.CharField(max_length=64, blank=True)

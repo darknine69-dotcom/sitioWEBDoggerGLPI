@@ -30,8 +30,60 @@ BLOCK = 128 * 1024
 LEASE = timedelta(seconds=MAX_SEGUNDOS + 600)
 
 
-def disponible():
-    return bool(re.fullmatch('[a-f0-9]{64}', os.getenv('DOGGER_AGENT_SHA256', '')))
+@sensitive_variables()
+def _huella(request=None):
+    from .backup_config import configuracion
+    nombre = 'DOGGER_AGENT_SHA256'
+    # Passenger puede entregar variables en el entorno WSGI de cada petición.
+    # Nunca aceptar HTTP_* ni copiar datos de la petición a os.environ.
+    raw = request.META.get(nombre) if request is not None else None
+    if raw is None:
+        raw = getattr(settings, nombre, None)
+    if raw is None:
+        valores, _, fuente = configuracion((nombre,))
+        raw = valores[nombre]
+        if not raw and fuente.startswith('rechazado'):
+            return '', 'Archivo privado inaccesible. Revisa los permisos.'
+    if not isinstance(raw, str) or not raw.strip():
+        return '', 'Falta la huella del agente en el servidor.'
+    valor = raw.strip()
+    if not re.fullmatch('[a-fA-F0-9]{64}', valor):
+        return '', 'Huella inválida. Se requieren 64 caracteres hexadecimales.'
+    return valor.lower(), ''
+
+
+def disponible(request=None):
+    return bool(_huella(request)[0])
+
+
+def _identificador(huella):
+    return hashlib.sha256(huella.encode()).hexdigest()[:24]
+
+
+def estado_agente(request):
+    huella, error = _huella(request)
+    if error:
+        return False, error
+    registros = RegistroBackup.objects.filter(detalle=_identificador(huella))
+    ahora = timezone.now()
+    contacto = registros.filter(accion='contacto_windows').order_by('-fecha').first()
+    if not contacto or contacto.fecha < ahora - timedelta(minutes=15):
+        return True, 'Configurado · Sin contacto en los últimos 15 min. La copia quedará en cola.'
+    if contacto.archivo != 'aes':
+        return True, 'Conectado · Falta configurar la contraseña ZIP en Windows.'
+    if registros.filter(accion='entrega_windows', fecha__gte=ahora - timedelta(minutes=15)).exists():
+        return True, 'Conectado · Transferencia verificada en los últimos 15 min.'
+    return True, 'Conectado · Sin transferencia verificada en los últimos 15 min.'
+
+
+def _contacto(huella, aes):
+    # Registro compartido por los procesos Passenger; no depender de LocMemCache.
+    ref = _identificador(huella)
+    modo = 'aes' if aes else 'sin_clave'
+    ultimo = RegistroBackup.objects.filter(accion='contacto_windows', detalle=ref).order_by('-fecha').first()
+    if not ultimo or ultimo.archivo != modo or ultimo.fecha < timezone.now() - timedelta(minutes=4):
+        RegistroBackup.objects.create(accion='contacto_windows', actor_nombre='Agente Windows',
+                                      archivo=modo, detalle=ref)
 
 
 def mysql_blocks():
@@ -177,8 +229,9 @@ def stream(job):
 @sensitive_variables()
 def endpoint(request):
     token = request.headers.get('Authorization', '')
-    if not (request.is_secure() and disponible() and re.fullmatch(r'Bearer [a-f0-9]{64}', token)
-            and hmac.compare_digest(hashlib.sha256(token[7:].encode()).hexdigest(), os.environ['DOGGER_AGENT_SHA256'])):
+    huella, _ = _huella(request)
+    if not (request.is_secure() and huella and re.fullmatch(r'Bearer [a-f0-9]{64}', token)
+            and hmac.compare_digest(hashlib.sha256(token[7:].encode()).hexdigest(), huella)):
         return HttpResponse(status=403)
     if not re.fullmatch(r'[0-9]{1,4}', request.META.get('CONTENT_LENGTH') or '') or int(request.META['CONTENT_LENGTH']) > 2048:
         return HttpResponse(status=413)
@@ -192,6 +245,8 @@ def endpoint(request):
     cache.add(bucket, 0, 120)
     if cache.incr(bucket) > 60:
         return HttpResponse(status=429)
+    if action == 'pull':
+        _contacto(huella, data.get('zip_aes') is True)
     with transaction.atomic():
         jobs = TrabajoBackup.objects.select_for_update().filter(destino='windows', operacion='generar')
         if action == 'pull':
@@ -204,6 +259,15 @@ def endpoint(request):
                 retry(job)
                 if job.estado == 'fallido':
                     return HttpResponse(status=204)
+            if job.zip_protegido and data.get('zip_aes') is not True:
+                if job.estado == 'pendiente' and not job.error:
+                    job.error = 'Actualiza el agente Windows y configura la contraseña ZIP en el equipo.'
+                    job.save(update_fields=['error'])
+                if jobs.filter(estado__in=['ejecutando', 'verificando']).exists():
+                    return HttpResponse(status=204)
+                job = jobs.filter(estado='pendiente', zip_protegido=False).order_by('pk').first()
+                if not job:
+                    return HttpResponse(status=409)
             job.estado, job.iniciado = 'ejecutando', now
             job.transferencia, job.sha_flujo = secrets.token_hex(32), ''
             job.intento += 1
@@ -211,6 +275,7 @@ def endpoint(request):
             job.save()
             audit(job, 'transmitiendo')
             response = StreamingHttpResponse(stream(job), content_type='application/octet-stream')
+            response['X-Zip-AES'] = '1' if job.zip_protegido else '0'
             response['X-Job'] = str(job.pk)
             response['X-Kind'] = job.tipo
             response['X-Lease'] = job.transferencia
@@ -232,17 +297,21 @@ def endpoint(request):
                 audit(job, 'retencion_windows')
             return HttpResponse(status=204)
         if (action != 'ack' or job.estado not in ('verificando', 'completado') or
+                (job.zip_protegido and (data.get('format') != 'zip' or data.get('zip_aes') is not True)) or
                 not job.sha_flujo or job.sha_flujo != data.get('stream') or
                 not re.fullmatch('[a-f0-9]{64}', str(data.get('sha', ''))) or
                 type(data.get('size')) is not int or not 0 < data['size'] < MAX_BYTES * 2):
             return HttpResponse(status=409)
         if job.estado == 'verificando':
-            job.archivo = f'dogger_{job.tipo}_{job.pk}.dg'
+            extension = 'zip' if data.get('format') == 'zip' else 'dg'
+            job.archivo = f'dogger_{job.tipo}_{job.pk}.{extension}'
             job.checksum, job.tamano = data['sha'], data['size']
             job.finalizado = job.verificado_en = now
             job.integridad, job.estado = 'correcta', 'completado'
             job.save()
             audit(job, 'confirmado_windows')
+            RegistroBackup.objects.create(accion='entrega_windows', actor_nombre='Agente Windows',
+                                          archivo=job.archivo, detalle=_identificador(huella))
         elif (job.checksum, job.tamano) != (data['sha'], data['size']):
             return HttpResponse(status=409)
         program = ProgramaBackup.objects.filter(destino='windows', tipo=job.tipo, habilitado=True).first()

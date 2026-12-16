@@ -1,6 +1,9 @@
 """Agente de extracción Dogger. Python 3.12+, cryptography."""
 import argparse
 import gzip
+import getpass
+import pyzipper
+from zipfile import ZipFile, ZIP_DEFLATED
 import hashlib
 import http.client
 import io
@@ -33,7 +36,20 @@ def sha(path):
         return hashlib.file_digest(f, 'sha256').hexdigest()
 
 
-def parse(reader, kind, root=None):
+def validate_name(name, kind, names):
+    parts = name.split('/')
+    check(len(parts) > 1 and all(
+        part and not part.startswith('.') and not part.endswith((' ', '.'))
+        and not re.search(r'[\\:<>"|?*\x00-\x1f]', part)
+        and not PureWindowsPath(part).is_reserved() for part in parts))
+    check(name.casefold() not in names)
+    names.add(name.casefold())
+    check((name == 'database/database.sql' and kind in ('db', 'full')) or
+          (parts[0] in ('media', 'source') and kind in (parts[0], 'full')))
+    return parts
+
+
+def parse(reader, kind, root=None, archive=None, content=None):
     digest = hashlib.sha256()
     total = 0
 
@@ -51,17 +67,13 @@ def parse(reader, kind, root=None):
     while length := int.from_bytes(take(2), 'big'):
         check(length <= 1024 and len(names) < 50000)
         name = take(length).decode()
-        parts = name.split('/')
-        check(len(parts) > 1 and all(
-            part and not part.startswith('.') and not part.endswith((' ', '.'))
-            and not re.search(r'[\\:<>"|?*\x00-\x1f]', part)
-            and not PureWindowsPath(part).is_reserved() for part in parts))
-        check(name.casefold() not in names)
-        names.add(name.casefold())
-        check((name == 'database/database.sql' and kind in ('db', 'full')) or
-              (parts[0] in ('media', 'source') and kind in (parts[0], 'full')))
+        parts = validate_name(name, kind, names)
         out = None
-        if root:
+        if archive is not None:
+            content.update(hashlib.sha256(name.encode()).digest())
+            file_hash = hashlib.sha256()
+            out = archive.open(name, 'w')
+        elif root:
             target = root.joinpath(*parts)
             check(target.resolve().is_relative_to(root.resolve()))
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -70,11 +82,15 @@ def parse(reader, kind, root=None):
             while n := int.from_bytes(take(4), 'big'):
                 check(n <= BLOCK)
                 data = take(n)
+                if archive is not None:
+                    file_hash.update(data)
                 if out:
                     out.write(data)
         finally:
             if out:
                 out.close()
+        if archive is not None:
+            content.update(file_hash.digest())
     check(kind not in ('db', 'full') or 'database/database.sql' in names)
     check(reader.read(32) == digest.digest() and not reader.read(1))
     return digest.hexdigest()
@@ -114,7 +130,89 @@ class Reader(io.RawIOBase):
         return n
 
 
-def verify(path, key, job, kind, restore=None):
+def verify_zip(path, job, kind, restore=None, password=None):
+    names = set()
+    total = 0
+    content = hashlib.sha256()
+    with pyzipper.AESZipFile(path) as archive:
+        if password:
+            archive.setpassword(password)
+        meta = json.loads(archive.comment)
+        check(meta['job'] == job and meta['kind'] == kind and kind in KINDS)
+        check(re.fullmatch('[0-9a-f]{64}', meta['stream']))
+        protected = meta.get('protected', False)
+        check(protected == bool(password))
+        for entry in archive.infolist():
+            name = entry.filename
+            check(len(names) < 50000 and len(name.encode()) <= 1024 and entry.orig_filename == name)
+            parts = validate_name(name, kind, names)
+            total += entry.file_size
+            check(total <= LIMIT and bool(entry.flag_bits & 1) == protected)
+            if protected:
+                check(entry.wz_aes_strength == 3)
+            content.update(hashlib.sha256(name.encode()).digest())
+            file_hash = hashlib.sha256()
+            with archive.open(entry) as src:
+                out = None
+                if restore:
+                    target = restore.joinpath(*parts)
+                    check(target.resolve().is_relative_to(restore.resolve()))
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    out = target.open('xb')
+                try:
+                    while block := src.read(BLOCK):
+                        file_hash.update(block)
+                        if out:
+                            out.write(block)
+                finally:
+                    if out:
+                        out.close()
+            content.update(file_hash.digest())
+        check(kind not in ('db', 'full') or 'database/database.sql' in names)
+        check(content.hexdigest() == meta['content'])
+        return meta['stream']
+
+
+def save_zip(response, path, job, kind, password=None):
+    part = path.with_suffix('.part')
+    start = time.monotonic()
+
+    class LimitedReader:
+        remaining = 0
+
+        def read(self, n):
+            check(time.monotonic() - start < 2100)
+            if self.remaining <= 0:
+                if shutil.disk_usage(path.parent).free < 64 << 20:
+                    raise OSError('Espacio insuficiente')
+                self.remaining = 8 << 20
+            self.remaining -= n
+            return response.read(n)
+
+    part.unlink(missing_ok=True)
+    try:
+        with part.open('xb') as f:
+            writer = pyzipper.AESZipFile if password else ZipFile
+            with writer(f, 'w', ZIP_DEFLATED, compresslevel=5) as archive:
+                if password:
+                    archive.setpassword(password)
+                    archive.setencryption(pyzipper.WZ_AES, nbits=256)
+                content = hashlib.sha256()
+                stream = parse(LimitedReader(), kind, archive=archive, content=content)
+                archive.comment = json.dumps(dict(job=job, kind=kind, stream=stream,
+                                                  content=content.hexdigest(), protected=bool(password))).encode()
+            f.flush()
+            os.fsync(f.fileno())
+        check(verify_zip(part, job, kind, password=password) == stream)
+        part.replace(path)
+        return stream
+    finally:
+        part.unlink(missing_ok=True)
+
+
+def verify(path, key, job, kind, restore=None, password=None):
+    if path.suffix == '.zip':
+        return verify_zip(path, job, kind, restore, password)
     with path.open('rb') as f:
         check(f.read(12) == b'DGW1' + struct.pack('>Q', job))
     blocks = decrypt(path, key)
@@ -167,6 +265,8 @@ class Agent:
     def __init__(self, config):
         self.root = Path(config.get('destino', r'D:\Dogger\Backups'))
         self.key = bytes.fromhex(config['key'])
+        self.password = config.get('zip_password', '').encode()
+        check(not self.password or len(config['zip_password']) >= 12)
         self.token = config['token']
         self.url = urlsplit(config['url'])
         self.keep = int(config.get('retencion', 7))
@@ -194,9 +294,11 @@ class Agent:
 
     def confirm(self, receipt):
         data = json.loads(receipt.read_text())
-        path = receipt.with_suffix('.dg')
+        path = receipt.with_suffix('.zip' if data.get('format') == 'zip' else '.dg')
         kind = path.stem.split('_')[1]
-        check(sha(path) == data['sha'] and verify(path, self.key, data['job'], kind) == data['stream'])
+        password = self.password if data.get('zip_aes') else None
+        check(not data.get('zip_aes') or password)
+        check(sha(path) == data['sha'] and verify(path, self.key, data['job'], kind, password=password) == data['stream'])
         with self.post('ack', **data) as result:
             if result.status == 409:
                 receipt.unlink()
@@ -207,8 +309,10 @@ class Agent:
         valid = 1
         for old in records:
             item = json.loads(old.read_text())
-            backup = old.with_suffix('.dg')
-            check(backup.name == 'dogger_%s_%d.dg' % (kind, item['job']))
+            if item.get('format') != data.get('format'):
+                continue
+            backup = old.with_suffix(path.suffix)
+            check(backup.name == 'dogger_%s_%d%s' % (kind, item['job'], path.suffix))
             if backup.exists():
                 if backup.is_symlink() or sha(backup) != item['sha']:
                     logging.warning('Retención omitida por integridad: %s', backup.name)
@@ -226,7 +330,7 @@ class Agent:
     def run(self):
         for pending in self.root.glob('dogger_*.pending'):
             self.confirm(pending)
-        with self.post('pull') as response:
+        with self.post('pull', zip_aes=bool(self.password)) as response:
             if response.status == 204:
                 return
             check(response.status == 200)
@@ -234,12 +338,14 @@ class Agent:
             kind = response.getheader('X-Kind')
             lease = response.getheader('X-Lease')
             check(0 < job < 2**63 and kind in KINDS and re.fullmatch('[a-f0-9]{64}', lease))
-            path = self.root / f'dogger_{kind}_{job}.dg'
+            path = self.root / f'dogger_{kind}_{job}.zip'
             receipt = path.with_suffix('.pending')
             try:
                 check(not path.with_suffix('.ok').exists())
-                stream = save(response, path, self.key, job, kind)
-                data = dict(job=job, lease=lease, stream=stream, sha=sha(path), size=path.stat().st_size)
+                protected = response.getheader('X-Zip-AES')
+                check(protected in ('0', '1') and (protected == '0' or self.password))
+                stream = save_zip(response, path, job, kind, self.password if protected == '1' else None)
+                data = dict(format='zip', zip_aes=protected == '1', job=job, lease=lease, stream=stream, sha=sha(path), size=path.stat().st_size)
                 tmp = path.with_suffix('.tmp')
                 with tmp.open('w') as f:
                     json.dump(data, f)
@@ -257,20 +363,38 @@ def main():
     cli.add_argument('config', type=Path)
     cli.add_argument('--restore', type=Path)
     cli.add_argument('--out', type=Path)
+    cli.add_argument('--set-zip-password', action='store_true')
     args = cli.parse_args()
+    if args.set_zip_password:
+        config = json.loads(args.config.read_text(encoding='utf-8-sig'))
+        password = getpass.getpass('Contraseña ZIP (mínimo 12 caracteres): ')
+        check(len(password) >= 12 and password == getpass.getpass('Repite la contraseña: '))
+        check(password not in (config['key'], config['token']))
+        config['zip_password'] = password
+        with tempfile.NamedTemporaryFile('w', dir=args.config.parent, delete=False) as tmp:
+            json.dump(config, tmp)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        Path(tmp.name).replace(args.config)
+        return
     agent = Agent(json.loads(args.config.read_text(encoding='utf-8-sig')))
     logging.basicConfig(filename=agent.root / 'agente.log', level=logging.INFO,
                         format='%(asctime)s %(levelname)s %(message)s')
     if args.restore:
         check(args.out and not args.out.exists())
-        match = re.fullmatch(r'dogger_(db|media|source|full)_(\d+)\.dg', args.restore.name)
+        match = re.fullmatch(r'dogger_(db|media|source|full)_(\d+)\.(?:dg|zip)', args.restore.name)
         check(match)
         kind, job = match[1], int(match[2])
-        verify(args.restore, agent.key, job, kind)
+        password = None
+        if args.restore.suffix == '.zip':
+            with ZipFile(args.restore) as archive:
+                if json.loads(archive.comment).get('protected'):
+                    password = getpass.getpass('Contraseña del ZIP: ').encode()
+        verify(args.restore, agent.key, job, kind, password=password)
         with tempfile.TemporaryDirectory(dir=args.out.parent) as temp:
             stage = Path(temp) / 'restored'
             stage.mkdir()
-            verify(args.restore, agent.key, job, kind, stage)
+            verify(args.restore, agent.key, job, kind, stage, password)
             stage.rename(args.out)
         print('Archivos verificados y extraídos; importe el SQL en una instancia aislada.')
         return

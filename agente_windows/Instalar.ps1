@@ -26,7 +26,7 @@ if ($LASTEXITCODE) { throw 'Se necesita Python 3.12 o superior' }
 & $Python -m venv (Join-Path $directorio 'venv')
 if ($LASTEXITCODE) { throw 'Error creando entorno' }
 $exe = Join-Path $directorio 'venv\Scripts\python.exe'
-& $exe -m pip install 'cryptography>=43'
+& $exe -m pip install 'cryptography>=43' 'pyzipper==0.4.0'
 if ($LASTEXITCODE) { throw 'Error instalando cryptography' }
 $script = Join-Path $directorio 'agente.py'
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'agente.py') -Destination $script -Force

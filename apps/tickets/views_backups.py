@@ -9,14 +9,17 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.http import FileResponse, Http404
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 from apps.accounts.seguridad import bloqueado, limpiar, registrar_intento
 
 from .decorators import admin_required
-from .backup_stream import disponible
+from . import backup_device
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.csrf import csrf_protect
+from .backup_stream import disponible, estado_agente
 from .models import ProgramaBackup, RegistroBackup, TrabajoBackup
 
 _NOMBRE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,200}\.zip$", re.IGNORECASE)
@@ -101,7 +104,8 @@ def backups(request):
                 programa.proxima = instante
                 break
     config = {p.tipo: {'destino': p.destino, 'frecuencia': p.frecuencia, 'hora': p.hora.strftime('%H:%M'), 'dia_semana': p.dia_semana, 'dia_mes': p.dia_mes, 'retencion': p.retencion, 'habilitado': p.habilitado, 'notificar_exito': p.notificar_exito, 'notificar_error': p.notificar_error} for p in programas}
-    return render(request, "tickets/backups.html", {"agente": disponible(), "copias": copias, "espacio_usado": sum(c['tamano'] for c in copias), "espacio_libre": espacio_libre, "backups_configurado": carpeta is not None, "clave_configurada": clave_configurada, "configuracion_valida": carpeta is not None and clave_configurada and estado_config['valido'], "diagnostico_backup": estado_config, "trabajos": Paginator(trabajos, 20).get_page(request.GET.get('page')), "tipos": TrabajoBackup.TIPO, "estados": TrabajoBackup.ESTADO, "programas": programas, "programas_config": config, "automatico_activo": any(p.habilitado for p in programas), "ultimo": TrabajoBackup.objects.filter(estado='completado', operacion='generar').first(), "q": q, "tipo_actual": tipo, "estado_actual": estado, "desde": desde, "hasta": hasta, "orden": orden})
+    agente, mensaje_agente = estado_agente(request)
+    return render(request, "tickets/backups.html", {"transferencia": backup_device.issue(request) if request.is_secure() else "", "agente": agente, "mensaje_agente": mensaje_agente, "copias": copias, "espacio_usado": sum(c['tamano'] for c in copias), "espacio_libre": espacio_libre, "backups_configurado": carpeta is not None, "clave_configurada": clave_configurada, "configuracion_valida": carpeta is not None and clave_configurada and estado_config['valido'], "diagnostico_backup": estado_config, "trabajos": Paginator(trabajos, 20).get_page(request.GET.get('page')), "tipos": TrabajoBackup.TIPO, "estados": TrabajoBackup.ESTADO, "programas": programas, "programas_config": config, "automatico_activo": any(p.habilitado for p in programas), "ultimo": TrabajoBackup.objects.filter(estado='completado', operacion='generar').first(), "q": q, "tipo_actual": tipo, "estado_actual": estado, "desde": desde, "hasta": hasta, "orden": orden})
 
 
 def _autenticar(request):
@@ -123,12 +127,26 @@ def _registrar(request, accion, archivo='', detalle=''):
 
 @admin_required
 @require_POST
+@never_cache
+@sensitive_post_parameters()
+@csrf_protect
 def crear_backup(request):
+    if request.POST.get('destino') == 'dispositivo':
+        if not request.is_secure() or not request.session.session_key:
+            from django.core.exceptions import PermissionDenied
+            raise PermissionDenied
+        if request.POST.get('consulta') == '1':
+            return backup_device.status(request)
+        return backup_device.download(request, _autenticar)
     from .services.backups import BackupError, _clave
     from .backup_config import diagnostico
     if not _autenticar(request):
         messages.error(request, 'No se pudo confirmar tu contraseña o hay demasiados intentos.')
-    elif request.POST.get('destino', 'hosting') not in (['hosting', 'windows'] if disponible() else ['hosting']):
+    elif request.POST.get('destino') == 'windows' and request.POST.get('zip_protegido') != '1' and request.POST.get('acepto_sin_cifrar') != '1':
+        messages.error(request, 'Confirma el riesgo antes de generar un ZIP sin contraseña.')
+    elif request.POST.get('zip_protegido') and request.POST.get('destino') != 'windows':
+        messages.error(request, 'La protección ZIP requiere el agente Windows.')
+    elif request.POST.get('destino', 'hosting') not in (['hosting', 'windows'] if disponible(request) else ['hosting']):
         messages.error(request, 'Destino no disponible.')
     elif request.POST.get('destino') != 'windows' and not diagnostico()['valido']:
         messages.error(request, 'Revisa el diagnóstico del almacenamiento y de la clave antes de crear la copia.')
@@ -141,7 +159,7 @@ def crear_backup(request):
             except BackupError:
                 messages.error(request, 'Configura una clave de cifrado válida antes de respaldar la base de datos.')
                 return redirect('tickets:backups')
-        job = TrabajoBackup.objects.create(destino=request.POST.get('destino', 'hosting'), tipo=request.POST['tipo'], nombre=request.POST.get('nombre', '')[:100], descripcion=request.POST.get('descripcion', '')[:500], responsable=request.user, responsable_nombre=request.user.nombre or request.user.email)
+        job = TrabajoBackup.objects.create(zip_protegido=request.POST.get('zip_protegido') == '1', destino='windows' if request.POST.get('destino') == 'windows' else 'hosting', tipo=request.POST['tipo'], nombre=request.POST.get('nombre', '')[:100], descripcion=request.POST.get('descripcion', '')[:500], responsable=request.user, responsable_nombre=request.user.nombre or request.user.email)
         _registrar(request, 'solicitado', detalle=f'Trabajo {job.pk}')
         messages.success(request, 'Copia en cola. Se procesará cuando se ejecute el trabajador de backups.')
     return redirect('tickets:backups')
@@ -156,7 +174,7 @@ def configurar_backup(request):
         messages.error(request, 'No se pudo confirmar tu contraseña o hay demasiados intentos.')
         return redirect('tickets:backups')
     destino = request.POST.get('destino', 'hosting')
-    if destino not in ('windows', 'hosting') or (destino == 'windows' and not disponible() and request.POST.get('habilitado') == '1'):
+    if destino not in ('windows', 'hosting') or (destino == 'windows' and not disponible(request) and request.POST.get('habilitado') == '1'):
         messages.error(request, 'Destino no disponible.')
         return redirect('tickets:backups')
     if destino == 'hosting' and request.POST.get('habilitado') == '1' and not _directorio():

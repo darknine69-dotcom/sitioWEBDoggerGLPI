@@ -20,5 +20,5 @@ class Command(BaseCommand):
                     continue
                 if ProgramaBackup.objects.filter(pk=programa.pk).exclude(ultima_programacion=hoy).update(ultima_programacion=hoy) != 1:
                     continue
-                trabajo = TrabajoBackup.objects.create(destino=programa.destino, tipo=programa.tipo, origen='automatico', responsable_nombre='Sistema')
+                trabajo = TrabajoBackup.objects.create(zip_protegido=programa.destino == 'windows', destino=programa.destino, tipo=programa.tipo, origen='automatico', responsable_nombre='Sistema')
                 self.stdout.write(f'Copia programada {trabajo.pk} en cola.')

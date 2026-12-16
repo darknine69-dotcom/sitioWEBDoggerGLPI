@@ -51,6 +51,32 @@ class External(TransactionTestCase):
         return self.client.post(self.url, {'action': action, **kwargs}, secure=True,
                                 content_type='application/json', HTTP_AUTHORIZATION='Bearer '+self.token)
 
+    def test_passenger(self):
+        from django.test import RequestFactory
+        digest = hashlib.sha256(self.token.encode()).hexdigest()
+        os.environ.pop('DOGGER_AGENT_SHA256')
+        with patch.object(Path, 'home', return_value=self.root):
+            self.assertFalse(stream.disponible(RequestFactory().get('/', HTTP_DOGGER_AGENT_SHA256=digest)))
+            self.assertEqual(self.post().status_code, 403)
+            req = RequestFactory().get('/', DOGGER_AGENT_SHA256=' '+digest.upper()+' ')
+            self.assertTrue(stream.disponible(req))
+            self.assertIn('Configurado', stream.estado_agente(req)[1])
+            response = self.client.post(self.url, {'action':'pull','zip_aes':True},
+                secure=True, content_type='application/json', DOGGER_AGENT_SHA256=digest.upper(),
+                HTTP_AUTHORIZATION='Bearer '+self.token)
+            self.assertEqual(response.status_code,204)
+            self.assertIn('Conectado', stream.estado_agente(req)[1])
+            self.assertNotIn('DOGGER_AGENT_SHA256', os.environ)
+            private = self.root/'.dogger'
+            private.mkdir(mode=0o700)
+            config = private/'backups.env'
+            config.write_text('DOGGER_AGENT_SHA256='+digest)
+            config.chmod(0o600)
+            self.assertEqual(self.post().status_code,204)
+            self.assertFalse(stream.disponible(RequestFactory().get('/', DOGGER_AGENT_SHA256='bad')))
+            self.assertEqual(self.client.post(self.url,secure=True).status_code,403)
+            self.assertEqual(self.client.post(self.url,secure=True,HTTP_AUTHORIZATION='Bearer '+'0'*64).status_code,403)
+
     def test_auth_and_lease(self):
         self.assertEqual(self.client.post(self.url, secure=True).status_code, 403)
         self.assertEqual(self.client.post(self.url, HTTP_AUTHORIZATION='Bearer '+self.token).status_code, 403)
@@ -130,6 +156,7 @@ class External(TransactionTestCase):
             for _ in range(2):
                 call_command('ciclo_backups')
         self.assertEqual(TrabajoBackup.objects.get().estado, 'pendiente')
+        self.assertTrue(TrabajoBackup.objects.get().zip_protegido)
 
     def tls(self):
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -155,6 +182,24 @@ class External(TransactionTestCase):
         return agente.Agent(dict(destino=str(self.root/'dest'), token=self.token,key=self.key.hex(),
                                  url=f'https://localhost:{server.server_port}'+self.url,ca=str(crt),retencion=1))
 
+    def test_zip_password(self):
+        client = self.tls()
+        job = TrabajoBackup.objects.create(tipo='media', destino='windows', zip_protegido=True)
+        with client.post('pull') as response:
+            self.assertEqual(response.status, 409)
+        client.password = secrets.token_hex(16).encode()
+        client.run()
+        job.refresh_from_db()
+        self.assertEqual(job.estado, 'completado')
+        path = client.root/job.archivo
+        with agente.pyzipper.AESZipFile(path) as z:
+            with self.assertRaises(RuntimeError):
+                z.read('media/test.jpg')
+            with self.assertRaises(RuntimeError):
+                z.read('media/test.jpg', pwd=b'incorrecta')
+            self.assertEqual(z.read('media/test.jpg', pwd=client.password), (self.media/'test.jpg').read_bytes())
+        agente.verify_zip(path, job.pk, 'media', self.root/'extraido', client.password)
+
     def test_https_retry(self):
         client = self.tls()
         job = TrabajoBackup.objects.create(tipo='media', destino='windows')
@@ -173,7 +218,7 @@ class External(TransactionTestCase):
         self.assertEqual(job.intento, 1)
         TrabajoBackup.objects.create(tipo='media', destino='windows')
         client.run()
-        self.assertEqual(len(list(client.root.glob('*.dg'))),1)
+        self.assertEqual(len(list(client.root.glob('*.zip'))),1)
         job.refresh_from_db()
         self.assertEqual(job.estado,'eliminado')
 
@@ -231,8 +276,9 @@ class External(TransactionTestCase):
         self.enterContext(patch.object(stream,'connection',TestDB()))
         self.enterContext(patch.dict(os.environ,DOGGER_AGENT_MY_CNF=str(cnf),PATH=str(bin_dir)))
         client = self.tls()
+        client.password = secrets.token_hex(16).encode()
         for kind in ('db','source','media','full'):
-            job = TrabajoBackup.objects.create(tipo=kind,destino='windows')
+            job = TrabajoBackup.objects.create(tipo=kind,destino='windows',zip_protegido=kind == 'full')
             with patch('apps.tickets.services.backups.tempfile.TemporaryDirectory', side_effect=AssertionError), \
                     patch('apps.tickets.services.backups.zipfile.ZipFile', side_effect=AssertionError):
                 client.run()
@@ -242,8 +288,14 @@ class External(TransactionTestCase):
             out = self.root/kind
             out.mkdir()
             path = client.root/job.archivo
+            self.assertEqual(path.suffix, '.zip')
+            with agente.pyzipper.AESZipFile(path) as archive:
+                if job.zip_protegido:
+                    archive.setpassword(client.password)
+                self.assertIsNone(archive.testzip())
+                self.assertTrue(all(bool(entry.flag_bits & 1) == job.zip_protegido for entry in archive.infolist()))
             self.assertEqual(agente.sha(path),job.checksum)
-            agente.verify(path,self.key,job.pk,kind,out)
+            agente.verify(path,self.key,job.pk,kind,out,client.password if job.zip_protegido else None)
             self.assertTrue(RegistroBackup.objects.filter(accion='confirmado_windows',archivo=job.archivo).exists())
             self.assertFalse((out/'source/.env').exists())
             if kind in ('media','full'):
@@ -265,4 +317,23 @@ class External(TransactionTestCase):
                 c.execute('INSERT INTO dogger_restored.comentario VALUES(2,99)')
             c.execute('SELECT VERSION()')
             print('MySQL',c.fetchone()[0], 'HTTPS db/source/media/full, SQL, FK y AUTO_INCREMENT OK')
-
+        # Una segunda restauración independiente usa el ZIP de navegador, no el del agente.
+        from .backup_device import archive
+        with patch('tempfile.TemporaryFile', side_effect=AssertionError), patch('tempfile.NamedTemporaryFile', side_effect=AssertionError):
+            direct = b''.join(archive('full'))
+        with agente.ZipFile(io.BytesIO(direct)) as z:
+            self.assertTrue(all(not entry.flag_bits & 1 for entry in z.infolist()))
+            self.assertIsNone(z.testzip())
+            self.assertEqual(z.read('media/test.jpg'), (self.media/'test.jpg').read_bytes())
+            self.assertEqual(z.read('source/manage.py'), (self.source/'manage.py').read_bytes())
+            sql = z.read('database/database.sql')
+        with db.cursor() as c:
+            c.execute('CREATE DATABASE dogger_device')
+        subprocess.run([str(bin_dir/'mysql.exe'),'--no-defaults','-h127.0.0.1','-P'+str(port),'-uroot',
+                        'dogger_device'],input=sql,check=True,timeout=30)
+        with db.cursor() as c:
+            c.execute('SELECT code FROM dogger_device.ticket JOIN dogger_device.comentario ON ticket.id=comentario.ticket')
+            self.assertEqual(c.fetchall(), (('DG-002',),))
+            c.execute("INSERT INTO dogger_device.ticket(code) VALUES('DG-003')")
+            self.assertEqual(c.lastrowid,3)
+        print('MySQL: ZIP directo sin clave restaurado, relación y consecutivo OK')
