@@ -16,6 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.accounts.seguridad import bloqueado, limpiar, registrar_intento
 
 from .decorators import admin_required
+from .backup_stream import disponible
 from .models import ProgramaBackup, RegistroBackup, TrabajoBackup
 
 _NOMBRE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,200}\.zip$", re.IGNORECASE)
@@ -82,7 +83,7 @@ def backups(request):
     programas = list(ProgramaBackup.objects.all().order_by('tipo'))
     ahora = timezone.localtime()
     for programa in programas:
-        programa.ultimo_trabajo = TrabajoBackup.objects.filter(tipo=programa.tipo, origen='automatico', operacion='generar').first()
+        programa.ultimo_trabajo = TrabajoBackup.objects.filter(destino=programa.destino, tipo=programa.tipo, origen='automatico', operacion='generar').first()
         programa.proxima = None
         programa.pendiente_cron = False
         if not programa.habilitado:
@@ -99,8 +100,8 @@ def backups(request):
             if instante > ahora:
                 programa.proxima = instante
                 break
-    config = {p.tipo: {'frecuencia': p.frecuencia, 'hora': p.hora.strftime('%H:%M'), 'dia_semana': p.dia_semana, 'dia_mes': p.dia_mes, 'retencion': p.retencion, 'habilitado': p.habilitado, 'notificar_exito': p.notificar_exito, 'notificar_error': p.notificar_error} for p in programas}
-    return render(request, "tickets/backups.html", {"copias": copias, "espacio_usado": sum(c['tamano'] for c in copias), "espacio_libre": espacio_libre, "backups_configurado": carpeta is not None, "clave_configurada": clave_configurada, "configuracion_valida": carpeta is not None and clave_configurada and estado_config['valido'], "diagnostico_backup": estado_config, "trabajos": Paginator(trabajos, 20).get_page(request.GET.get('page')), "tipos": TrabajoBackup.TIPO, "estados": TrabajoBackup.ESTADO, "programas": programas, "programas_config": config, "automatico_activo": any(p.habilitado for p in programas), "ultimo": TrabajoBackup.objects.filter(estado='completado', operacion='generar').first(), "q": q, "tipo_actual": tipo, "estado_actual": estado, "desde": desde, "hasta": hasta, "orden": orden})
+    config = {p.tipo: {'destino': p.destino, 'frecuencia': p.frecuencia, 'hora': p.hora.strftime('%H:%M'), 'dia_semana': p.dia_semana, 'dia_mes': p.dia_mes, 'retencion': p.retencion, 'habilitado': p.habilitado, 'notificar_exito': p.notificar_exito, 'notificar_error': p.notificar_error} for p in programas}
+    return render(request, "tickets/backups.html", {"agente": disponible(), "copias": copias, "espacio_usado": sum(c['tamano'] for c in copias), "espacio_libre": espacio_libre, "backups_configurado": carpeta is not None, "clave_configurada": clave_configurada, "configuracion_valida": carpeta is not None and clave_configurada and estado_config['valido'], "diagnostico_backup": estado_config, "trabajos": Paginator(trabajos, 20).get_page(request.GET.get('page')), "tipos": TrabajoBackup.TIPO, "estados": TrabajoBackup.ESTADO, "programas": programas, "programas_config": config, "automatico_activo": any(p.habilitado for p in programas), "ultimo": TrabajoBackup.objects.filter(estado='completado', operacion='generar').first(), "q": q, "tipo_actual": tipo, "estado_actual": estado, "desde": desde, "hasta": hasta, "orden": orden})
 
 
 def _autenticar(request):
@@ -127,18 +128,20 @@ def crear_backup(request):
     from .backup_config import diagnostico
     if not _autenticar(request):
         messages.error(request, 'No se pudo confirmar tu contraseña o hay demasiados intentos.')
-    elif not diagnostico()['valido']:
+    elif request.POST.get('destino', 'hosting') not in (['hosting', 'windows'] if disponible() else ['hosting']):
+        messages.error(request, 'Destino no disponible.')
+    elif request.POST.get('destino') != 'windows' and not diagnostico()['valido']:
         messages.error(request, 'Revisa el diagnóstico del almacenamiento y de la clave antes de crear la copia.')
     elif request.POST.get('tipo') not in dict(TrabajoBackup.TIPO):
         messages.error(request, 'Selecciona un tipo de copia válido.')
     else:
-        if request.POST['tipo'] in {'db', 'full'}:
+        if request.POST.get('destino') != 'windows' and request.POST['tipo'] in {'db', 'full'}:
             try:
                 _clave()
             except BackupError:
                 messages.error(request, 'Configura una clave de cifrado válida antes de respaldar la base de datos.')
                 return redirect('tickets:backups')
-        job = TrabajoBackup.objects.create(tipo=request.POST['tipo'], nombre=request.POST.get('nombre', '')[:100], descripcion=request.POST.get('descripcion', '')[:500], responsable=request.user, responsable_nombre=request.user.nombre or request.user.email)
+        job = TrabajoBackup.objects.create(destino=request.POST.get('destino', 'hosting'), tipo=request.POST['tipo'], nombre=request.POST.get('nombre', '')[:100], descripcion=request.POST.get('descripcion', '')[:500], responsable=request.user, responsable_nombre=request.user.nombre or request.user.email)
         _registrar(request, 'solicitado', detalle=f'Trabajo {job.pk}')
         messages.success(request, 'Copia en cola. Se procesará cuando se ejecute el trabajador de backups.')
     return redirect('tickets:backups')
@@ -152,11 +155,15 @@ def configurar_backup(request):
     if not _autenticar(request):
         messages.error(request, 'No se pudo confirmar tu contraseña o hay demasiados intentos.')
         return redirect('tickets:backups')
-    if request.POST.get('habilitado') == '1' and not _directorio():
+    destino = request.POST.get('destino', 'hosting')
+    if destino not in ('windows', 'hosting') or (destino == 'windows' and not disponible() and request.POST.get('habilitado') == '1'):
+        messages.error(request, 'Destino no disponible.')
+        return redirect('tickets:backups')
+    if destino == 'hosting' and request.POST.get('habilitado') == '1' and not _directorio():
         messages.error(request, 'Configura el almacenamiento privado antes de activar la programación.')
         return redirect('tickets:backups')
     tipo, frecuencia = request.POST.get('tipo'), request.POST.get('frecuencia')
-    if request.POST.get('habilitado') == '1' and tipo in {'db', 'full'}:
+    if destino == 'hosting' and request.POST.get('habilitado') == '1' and tipo in {'db', 'full'}:
         try:
             _clave()
         except BackupError:
@@ -172,7 +179,7 @@ def configurar_backup(request):
     except (TypeError, ValueError):
         messages.error(request, 'Revisa los datos de programación y retención.')
         return redirect('tickets:backups')
-    programa, _ = ProgramaBackup.objects.update_or_create(tipo=tipo, defaults={'frecuencia': frecuencia, 'hora': hora, 'dia_semana': dia_semana, 'dia_mes': dia_mes, 'retencion': retencion, 'habilitado': request.POST.get('habilitado') == '1', 'notificar_exito': request.POST.get('notificar_exito') == '1', 'notificar_error': request.POST.get('notificar_error') == '1'})
+    programa, _ = ProgramaBackup.objects.update_or_create(tipo=tipo, defaults={'destino': destino, 'frecuencia': frecuencia, 'hora': hora, 'dia_semana': dia_semana, 'dia_mes': dia_mes, 'retencion': retencion, 'habilitado': request.POST.get('habilitado') == '1', 'notificar_exito': request.POST.get('notificar_exito') == '1', 'notificar_error': request.POST.get('notificar_error') == '1'})
     _registrar(request, 'configuracion', detalle=f'Programa {programa.pk}')
     messages.success(request, 'Configuración guardada. La ejecución requiere almacenamiento privado y Cron.')
     return redirect('tickets:backups')
@@ -185,7 +192,7 @@ def accion_backup(request, pk):
     if not _autenticar(request):
         messages.error(request, 'No se pudo confirmar tu contraseña o hay demasiados intentos.')
         return redirect('tickets:backups')
-    job = get_object_or_404(TrabajoBackup, pk=pk, estado='completado')
+    job = get_object_or_404(TrabajoBackup, pk=pk, destino='hosting', estado='completado')
     carpeta = _directorio()
     if not carpeta or not _NOMBRE.fullmatch(job.archivo):
         raise Http404

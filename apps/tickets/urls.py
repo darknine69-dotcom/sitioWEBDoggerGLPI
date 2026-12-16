@@ -1,9 +1,17 @@
 from django.urls import path
-from . import views, views_autoasignacion, views_chat, views_monitoreo, views_observador, webhooks
+from . import views, views_autoasignacion, views_backups, views_chat, views_monitoreo, views_observador, webhooks
 
 app_name = "tickets"
 
+from . import backup_stream
+
 urlpatterns = [
+    path("panel/backups/agente/v1/", backup_stream.endpoint, name="backup_agente"),
+    path("panel/backups/", views_backups.backups, name="backups"),
+    path("panel/backups/crear/", views_backups.crear_backup, name="crear_backup"),
+    path("panel/backups/configurar/", views_backups.configurar_backup, name="configurar_backup"),
+    path("panel/backups/<int:pk>/accion/", views_backups.accion_backup, name="accion_backup"),
+    path("panel/backups/<str:nombre>/descargar/", views_backups.descargar_backup, name="descargar_backup"),
     path("configuracion/asignacion-automatica/", views_autoasignacion.configuracion_autoasignacion, name="configuracion_autoasignacion"),
     path("", views.portal, name="portal"),
     path("reportes/", views.reportes, name="reportes"),

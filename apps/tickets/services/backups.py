@@ -21,7 +21,6 @@ from django.db import connection
 from django.utils import timezone
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-from apps.tickets.views_backups import _directorio
 
 FORMATO = 2
 MAX_BYTES = 2 * 1024**3
@@ -96,12 +95,16 @@ def directorio_privado():
     return estado['carpeta']
 
 
-def _archivos(base, fuente=False):
+def _archivos(base, fuente=False, estricto=False):
     base = Path(base)
     if not base.is_dir() or base.is_symlink():
         return
-    for ruta, carpetas, archivos in os.walk(base, followlinks=False):
+    def error(exc):
+        raise exc
+    for ruta, carpetas, archivos in os.walk(base, followlinks=False, onerror=error if estricto else None):
         raiz = Path(ruta)
+        if estricto and fuente and raiz == base:
+            carpetas[:] = [c for c in carpetas if c in {'apps', 'config', 'templates', 'static', 'scripts', 'docs'}]
         carpetas[:] = [c for c in carpetas if c not in EXCLUIR and not (raiz / c).is_symlink()]
         for nombre in sorted(archivos):
             archivo = raiz / nombre

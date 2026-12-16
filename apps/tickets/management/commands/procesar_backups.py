@@ -44,7 +44,7 @@ class Command(BaseCommand):
             return
         try:
             while True:
-                job = TrabajoBackup.objects.filter(estado='pendiente').order_by('creado', 'pk').first()
+                job = TrabajoBackup.objects.filter(destino='hosting', estado='pendiente').order_by('creado', 'pk').first()
                 if not job:
                     break
                 if not TrabajoBackup.objects.filter(pk=job.pk, estado='pendiente').update(estado='ejecutando', iniciado=timezone.now()):

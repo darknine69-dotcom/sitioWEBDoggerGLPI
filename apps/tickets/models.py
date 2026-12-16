@@ -1516,7 +1516,8 @@ class PerfilAutoasignacion(models.Model):
 
 
 class DecisionAutoasignacion(models.Model):
-    ticket = models.ForeignKey(Ticket, on_delete=models.PROTECT, related_name="decisiones_autoasignacion")
+    ticket = models.ForeignKey(Ticket, on_delete=models.SET_NULL, null=True, related_name="decisiones_autoasignacion")
+    ticket_codigo = models.CharField(max_length=100, blank=True, default="")
     tecnico = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True)
     fecha = models.DateTimeField(default=timezone.now)
     motivo = models.CharField(max_length=60)
@@ -1527,3 +1528,58 @@ class DecisionAutoasignacion(models.Model):
 
     class Meta:
         ordering = ["-fecha", "-pk"]
+
+
+class TrabajoBackup(models.Model):
+    destino = models.CharField(max_length=10, choices=[("hosting", "Hosting"), ("windows", "Agente Windows")], default="hosting")
+    intento = models.PositiveSmallIntegerField(default=0)
+    transferencia = models.CharField(max_length=64, blank=True)
+    sha_flujo = models.CharField(max_length=64, blank=True)
+    TIPO = [("db", "Base de datos"), ("media", "Archivos multimedia"), ("source", "Proyecto"), ("full", "Completo")]
+    ESTADO = [("pendiente", "Pendiente"), ("ejecutando", "En ejecución"), ("verificando", "Verificando"), ("completado", "Completado"), ("fallido", "Fallido"), ("eliminado", "Eliminado por retención")]
+    tipo = models.CharField(max_length=10, choices=TIPO)
+    operacion = models.CharField(max_length=12, choices=[("generar", "Generar"), ("verificar", "Verificar")], default="generar")
+    objetivo = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="verificaciones")
+    estado = models.CharField(max_length=15, choices=ESTADO, default="pendiente", db_index=True)
+    nombre = models.CharField(max_length=100, blank=True)
+    descripcion = models.CharField(max_length=500, blank=True)
+    archivo = models.CharField(max_length=180, blank=True)
+    tamano = models.BigIntegerField(default=0)
+    checksum = models.CharField(max_length=64, blank=True)
+    integridad = models.CharField(max_length=12, default="pendiente", choices=[("pendiente", "Sin verificar"), ("correcta", "Correcta"), ("fallida", "Fallida")])
+    verificado_en = models.DateTimeField(null=True, blank=True)
+    responsable = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    responsable_nombre = models.CharField(max_length=150, blank=True)
+    origen = models.CharField(max_length=12, default="manual")
+    creado = models.DateTimeField(default=timezone.now, db_index=True)
+    iniciado = models.DateTimeField(null=True, blank=True)
+    finalizado = models.DateTimeField(null=True, blank=True)
+    error = models.CharField(max_length=500, blank=True)
+    protegido = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-creado", "-pk"]
+
+
+class ProgramaBackup(models.Model):
+    destino = models.CharField(max_length=10, choices=[("hosting", "Hosting"), ("windows", "Agente Windows")], default="hosting")
+
+    tipo = models.CharField(max_length=10, choices=TrabajoBackup.TIPO, unique=True)
+    habilitado = models.BooleanField(default=False)
+    frecuencia = models.CharField(max_length=10, choices=[("diaria", "Diaria"), ("semanal", "Semanal"), ("mensual", "Mensual")])
+    hora = models.TimeField()
+    dia_semana = models.PositiveSmallIntegerField(default=6)
+    dia_mes = models.PositiveSmallIntegerField(default=1)
+    retencion = models.PositiveSmallIntegerField(default=7)
+    notificar_exito = models.BooleanField(default=True)
+    notificar_error = models.BooleanField(default=True)
+    ultima_programacion = models.DateField(null=True, blank=True)
+
+
+class RegistroBackup(models.Model):
+    fecha = models.DateTimeField(default=timezone.now, db_index=True)
+    accion = models.CharField(max_length=30)
+    archivo = models.CharField(max_length=180, blank=True)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    actor_nombre = models.CharField(max_length=150, blank=True)
+    detalle = models.CharField(max_length=300, blank=True)
