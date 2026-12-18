@@ -725,7 +725,7 @@ html[data-theme="dark"] .obs-page #por-vencer .obs-carousel-controls button { bo
             var values = Array.isArray(serie.values) ? serie.values.map(Number) : [];
             var labels = Array.isArray(serie.labels) ? serie.labels : [];
             var chart = card.querySelector(".obs-monitor-kpi-chart");
-            if (!chart || !values.length || !values.some(function (value) { return value > 0; })) {
+            if (!chart || !values.length) {
                 if (chart) chart.innerHTML = '<span class="obs-monitor-kpi-empty">Sin datos históricos</span>';
                 return;
             }
@@ -743,7 +743,7 @@ html[data-theme="dark"] .obs-page #por-vencer .obs-carousel-controls button { bo
             svg.setAttribute("viewBox", "0 0 " + width + " " + height);
             svg.setAttribute("preserveAspectRatio", "none");
             svg.setAttribute("role", "img");
-            svg.setAttribute("aria-label", "Tendencia de los últimos siete días");
+            svg.setAttribute("aria-label", labels[0] + " – " + labels[labels.length - 1] + ": " + values.join(", "));
             var area = document.createElementNS(ns, "path");
             area.setAttribute("class", "obs-kpi-area");
             area.setAttribute("d", "M " + points[0].x + " " + (height - pad) + " L " + points.map(function (point) { return point.x + " " + point.y; }).join(" L ") + " L " + points[points.length - 1].x + " " + (height - pad) + " Z");

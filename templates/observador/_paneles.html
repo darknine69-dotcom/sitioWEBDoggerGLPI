@@ -206,7 +206,10 @@ la papelera se conectan antes de pintar nada).
             var values = series[key] || [];
             var spark = card.querySelector(".pan-kpi-spark");
             if (!spark) return;
-            if (!values.length || !values.some(function (value) { return value > 0; })) { spark.textContent = 'Sin actividad en 7 días'; spark.classList.add('is-empty'); return; }
+            if (!values.length) return;
+            var dates = (chartData.fechas || {})[key] || labels;
+            spark.removeAttribute("aria-hidden");
+            spark.setAttribute("aria-label", dates[0] + " – " + dates[dates.length - 1]);
             var max = Math.max.apply(null, values.concat([1]));
             var step = 236 / Math.max(1, values.length - 1);
             var points = values.map(function (value, index) {
@@ -221,7 +224,7 @@ la papelera se conectan antes de pintar nada).
             spark.querySelectorAll(".spark-dot").forEach(function (dot) {
                 function mostrarTip() {
                     var index = Number(dot.getAttribute("data-index"));
-                    tip.textContent = (labels[index] || "") + ": " + values[index] + (key === 'abiertos' ? ' tickets abiertos creados' : ' altas');
+                    tip.textContent = (dates[index] || "") + ": " + values[index] + (key === 'abiertos' ? ' tickets abiertos creados' : ' altas');
                     tip.style.left = ((index / Math.max(1, values.length - 1)) * 100) + "%";
                     tip.classList.add("is-visible");
                 }
@@ -282,6 +285,21 @@ la papelera se conectan antes de pintar nada).
     [puntosModal,fichaModal].forEach(function(modal) { modal.addEventListener('click', function(event) { if (event.target === modal) modal.close(); }); });
     var botones = grid.querySelectorAll("[data-pan-clave]");
     var actual = null;
+    var filtroPanel = "";
+    document.querySelectorAll("[data-pan-kpi]").forEach(function (card) {
+        card.addEventListener("click", function () {
+            limpia();
+            filtroPanel = card.dataset.panKpi;
+            var primero = null;
+            botones.forEach(function (btn) {
+                var zona = porClave[btn.dataset.panClave];
+                var visible = !["cuentas","abiertos"].includes(filtroPanel) || zona[filtroPanel] > 0;
+                btn.closest(".pan-zc-wrap").style.display = visible ? "" : "none";
+                if (visible && !primero) primero = btn;
+            });
+            if (primero && ["cuentas","abiertos"].includes(filtroPanel)) activa(primero);
+        });
+    });
 
     var VACIO = '<p class="muted pan-vacio">Elige una zona del panel izquierdo para ver sus usuarios.</p>';
     function actualizaBotonZonas(plegadas) {
@@ -306,6 +324,8 @@ la papelera se conectan antes de pintar nada).
            retirar aunque el pintado de las falle. Cerrar de verdad retira
            el panel, no solo vacía la lista: al elegir una tarjeta vuelve. --- */
     function limpia() {
+        filtroPanel = "";
+        botones.forEach(function (btn) { btn.closest(".pan-zc-wrap").style.display = ""; });
         Array.prototype.forEach.call(botones, function (b) {
             b.classList.remove("is-on");
             var w = b.closest(".pan-zc-wrap");
@@ -492,6 +512,7 @@ la papelera se conectan antes de pintar nada).
         var usuarios = (tarjeta && tarjeta.usuarios) || [];
         var q = (buscar && buscar.value || "").toLowerCase().trim();
         var vis = usuarios.filter(function (u) {
+            if (filtroPanel === "abiertos" && !u.abiertos) return false;
             return !q || ((u.nombre || "") + " " + (u.email || "") + " " + (u.rol || ""))
                 .toLowerCase().indexOf(q) !== -1;
         });

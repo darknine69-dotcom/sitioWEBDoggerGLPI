@@ -8,6 +8,7 @@ from pathlib import Path
 from django.conf import settings
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -17,7 +18,7 @@ from apps.accounts.seguridad import bloqueado, limpiar, registrar_intento
 
 from .decorators import admin_required
 from . import backup_device
-from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.csrf import csrf_protect
 from .backup_stream import disponible, estado_agente
 from .models import ProgramaBackup, RegistroBackup, TrabajoBackup
@@ -31,10 +32,36 @@ def _directorio():
     return resultado['carpeta'] if resultado['directorio_estado'] == 'disponible' else None
 
 
+def _permite_descarga_directa(request):
+    meta = request.META
+    # Señal TLS de Apache/Passenger, no la cabecera HTTP_HTTPS del cliente.
+    if request.is_secure() or str(meta.get('HTTPS', '')).lower() in ('on', '1'):
+        return True
+    # Solo runserver local en desarrollo; nunca Passenger ni un acceso por la LAN.
+    from django.http.request import split_domain_port
+    host, _ = split_domain_port(request.get_host())
+    return (
+        settings.DEBUG
+        and meta.get('SERVER_SOFTWARE', '').startswith('WSGIServer/')
+        and host in ('localhost', '127.0.0.1', '[::1]')
+        and meta.get('REMOTE_ADDR') in ('127.0.0.1', '::1')
+        and not any(k.startswith('HTTP_X_FORWARDED') or k in ('HTTP_FORWARDED', 'HTTP_X_REAL_IP')
+                    for k in meta)
+    )
+
+
 @admin_required
 @never_cache
 @require_GET
 def backups(request):
+    # Consulta ligera: no probar escritura ni recorrer el almacenamiento en cada sondeo.
+    if 'progreso' in request.GET:
+        ids = request.GET['progreso'].split(',')
+        if len(ids) > 20 or any(not re.fullmatch(r'[1-9][0-9]{0,17}', pk) for pk in ids):
+            raise Http404
+        return render(request, 'tickets/_backup_rows.html', {
+            'trabajos': TrabajoBackup.objects.filter(pk__in=ids),
+        })
     from .backup_config import diagnostico
     estado_config = diagnostico()
     clave_configurada = estado_config['clave_estado'] == 'válida'
@@ -73,8 +100,7 @@ def backups(request):
     orden = request.GET.get('orden', 'recientes')
     if tipo in dict(TrabajoBackup.TIPO):
         trabajos = trabajos.filter(tipo=tipo)
-    if estado in dict(TrabajoBackup.ESTADO):
-        trabajos = trabajos.filter(estado=estado)
+    estados = [*TrabajoBackup.ESTADO, ('cancelado', 'Cancelado')]
     if q:
         from django.db.models import Q
         trabajos = trabajos.filter(Q(nombre__icontains=q) | Q(archivo__icontains=q))
@@ -82,6 +108,11 @@ def backups(request):
         trabajos = trabajos.filter(creado__date__gte=desde)
     if hasta:
         trabajos = trabajos.filter(creado__date__lte=hasta)
+    cancelados = trabajos.filter(estado='cancelado').count()
+    if estado in dict(estados):
+        trabajos = trabajos.filter(estado=estado)
+    else:
+        trabajos = trabajos.exclude(estado='cancelado')
     trabajos = trabajos.order_by('creado', 'pk') if orden == 'antiguos' else trabajos.order_by('-creado', '-pk')
     programas = list(ProgramaBackup.objects.all().order_by('tipo'))
     ahora = timezone.localtime()
@@ -105,17 +136,40 @@ def backups(request):
                 break
     config = {p.tipo: {'destino': p.destino, 'frecuencia': p.frecuencia, 'hora': p.hora.strftime('%H:%M'), 'dia_semana': p.dia_semana, 'dia_mes': p.dia_mes, 'retencion': p.retencion, 'habilitado': p.habilitado, 'notificar_exito': p.notificar_exito, 'notificar_error': p.notificar_error} for p in programas}
     agente, mensaje_agente = estado_agente(request)
-    return render(request, "tickets/backups.html", {"transferencia": backup_device.issue(request) if request.is_secure() else "", "agente": agente, "mensaje_agente": mensaje_agente, "copias": copias, "espacio_usado": sum(c['tamano'] for c in copias), "espacio_libre": espacio_libre, "backups_configurado": carpeta is not None, "clave_configurada": clave_configurada, "configuracion_valida": carpeta is not None and clave_configurada and estado_config['valido'], "diagnostico_backup": estado_config, "trabajos": Paginator(trabajos, 20).get_page(request.GET.get('page')), "tipos": TrabajoBackup.TIPO, "estados": TrabajoBackup.ESTADO, "programas": programas, "programas_config": config, "automatico_activo": any(p.habilitado for p in programas), "ultimo": TrabajoBackup.objects.filter(estado='completado', operacion='generar').first(), "q": q, "tipo_actual": tipo, "estado_actual": estado, "desde": desde, "hasta": hasta, "orden": orden})
+    directo = _permite_descarga_directa(request)
+    return render(request, "tickets/backups.html", {"sql_logico": backup_device.logical_database(), "descarga_actual": backup_device.monitor(request) if directo else "", "transferencia": backup_device.issue(request) if directo else "", "agente": agente, "mensaje_agente": mensaje_agente, "copias": copias, "espacio_usado": sum(c['tamano'] for c in copias), "espacio_libre": espacio_libre, "backups_configurado": carpeta is not None, "clave_configurada": clave_configurada, "configuracion_valida": carpeta is not None and clave_configurada and estado_config['valido'], "diagnostico_backup": estado_config, "trabajos": Paginator(trabajos, 20).get_page(request.GET.get('page')), "tipos": TrabajoBackup.TIPO, "cancelados": cancelados, "estados": estados, "programas": programas, "programas_config": config, "automatico_activo": any(p.habilitado for p in programas), "ultimo": TrabajoBackup.objects.filter(estado='completado', operacion='generar').first(), "q": q, "tipo_actual": tipo, "estado_actual": estado, "desde": desde, "hasta": hasta, "orden": orden})
 
 
+@sensitive_variables()
 def _autenticar(request):
+    from apps.accounts.forms import LoginForm
+
     identidad = f'backup:{request.user.pk}'
+    aviso = 'Backups bloqueados temporalmente. Espera 15 minutos desde el quinto intento fallido.'
     if bloqueado('backup', identidad):
-        RegistroBackup.objects.create(accion='reauth_bloqueada', actor=request.user, actor_nombre=request.user.nombre or request.user.email)
+        _registrar(request, 'reauth_bloqueada')
+        messages.error(request, aviso)
         return False
-    if not request.user.check_password(request.POST.get('password', '')):
-        registrar_intento('backup', identidad)
-        RegistroBackup.objects.create(accion='reauth_fallida', actor=request.user, actor_nombre=request.user.nombre or request.user.email)
+    campos = request.POST.getlist('password')
+    if len(campos) != 1:
+        _registrar(request, 'reauth_formulario')
+        messages.error(request, 'No se recibió una única contraseña. Recarga la página e inténtalo de nuevo.')
+        return False
+    # La misma normalización que en el formulario de inicio de sesión.
+    clave = LoginForm.base_fields['password'].to_python(campos[0])
+    if not clave:
+        _registrar(request, 'reauth_vacia')
+        messages.error(request, 'Escribe la contraseña de tu cuenta de Dogger.')
+        return False
+    if not request.user.has_usable_password():
+        _registrar(request, 'reauth_sin_clave')
+        messages.error(request, 'Tu cuenta no tiene una contraseña local habilitada. Solicita su restablecimiento.')
+        return False
+    if not request.user.check_password(clave):
+        limite = registrar_intento('backup', identidad)
+        _registrar(request, 'reauth_fallida')
+        messages.error(request, aviso if limite else
+                       'Contraseña incorrecta. Usa la de tu cuenta de Dogger, no la del ZIP ni la del agente.')
         return False
     limpiar('backup', identidad)
     return True
@@ -132,7 +186,7 @@ def _registrar(request, accion, archivo='', detalle=''):
 @csrf_protect
 def crear_backup(request):
     if request.POST.get('destino') == 'dispositivo':
-        if not request.is_secure() or not request.session.session_key:
+        if not _permite_descarga_directa(request) or not request.session.session_key:
             from django.core.exceptions import PermissionDenied
             raise PermissionDenied
         if request.POST.get('consulta') == '1':
@@ -141,8 +195,8 @@ def crear_backup(request):
     from .services.backups import BackupError, _clave
     from .backup_config import diagnostico
     if not _autenticar(request):
-        messages.error(request, 'No se pudo confirmar tu contraseña o hay demasiados intentos.')
-    elif request.POST.get('destino') == 'windows' and request.POST.get('zip_protegido') != '1' and request.POST.get('acepto_sin_cifrar') != '1':
+        return redirect('tickets:backups')
+    if request.POST.get('destino') == 'windows' and request.POST.get('zip_protegido') != '1' and request.POST.get('acepto_sin_cifrar') != '1':
         messages.error(request, 'Confirma el riesgo antes de generar un ZIP sin contraseña.')
     elif request.POST.get('zip_protegido') and request.POST.get('destino') != 'windows':
         messages.error(request, 'La protección ZIP requiere el agente Windows.')
@@ -171,7 +225,6 @@ def configurar_backup(request):
     from datetime import time
     from .services.backups import BackupError, _clave
     if not _autenticar(request):
-        messages.error(request, 'No se pudo confirmar tu contraseña o hay demasiados intentos.')
         return redirect('tickets:backups')
     destino = request.POST.get('destino', 'hosting')
     if destino not in ('windows', 'hosting') or (destino == 'windows' and not disponible(request) and request.POST.get('habilitado') == '1'):
@@ -205,10 +258,22 @@ def configurar_backup(request):
 
 @admin_required
 @require_POST
+@csrf_protect
+@sensitive_post_parameters()
 def accion_backup(request, pk):
     from django.shortcuts import get_object_or_404
     if not _autenticar(request):
-        messages.error(request, 'No se pudo confirmar tu contraseña o hay demasiados intentos.')
+        return redirect('tickets:backups')
+    if request.POST.get('accion') == 'cancelar':
+        with transaction.atomic():
+            job = get_object_or_404(TrabajoBackup.objects.select_for_update(), pk=pk)
+            # El procesador de Hosting reclama con UPDATE condicional y Windows bloquea la fila.
+            if TrabajoBackup.objects.filter(pk=pk, estado='pendiente').update(
+                    estado='cancelado', finalizado=timezone.now(), error=''):
+                _registrar(request, 'cancelacion', detalle=f'Trabajo {pk}: {job.operacion} / {job.destino}')
+                messages.success(request, f'Trabajo #{pk} cancelado. Puedes consultarlo en Cancelados. No se eliminó ninguna copia.')
+            else:
+                messages.warning(request, 'El trabajo ya no está pendiente y no se puede cancelar.')
         return redirect('tickets:backups')
     job = get_object_or_404(TrabajoBackup, pk=pk, destino='hosting', estado='completado')
     carpeta = _directorio()
@@ -257,9 +322,9 @@ def accion_backup(request, pk):
 @admin_required
 @never_cache
 @require_POST
+@sensitive_post_parameters()
 def descargar_backup(request, nombre):
     if not _autenticar(request):
-        messages.error(request, 'No se pudo confirmar tu contraseña o hay demasiados intentos.')
         return redirect('tickets:backups')
     carpeta = _directorio()
     if not carpeta or not _NOMBRE.fullmatch(nombre):

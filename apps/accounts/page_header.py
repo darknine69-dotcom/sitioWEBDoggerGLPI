@@ -43,7 +43,7 @@ PAGINAS = {
     "tickets:politica_privacidad": ("INFORMACIÓN", "Política de privacidad", None),
     "tickets:portal": ("MESA DE AYUDA TI", "Inicio", None),
     "programador:panel_programador": ("AGENDA Y PLANIFICACIÓN", "Programador", None),
-    "accounts:ajustes": ("CONFIGURACIÓN DE CUENTA", "Mi perfil", None),
+    "accounts:ajustes": ("CONFIGURACIÓN DE CUENTA", "Configuración", None),
     "accounts:perfil": ("CONFIGURACIÓN DE CUENTA", "Ajustes de cuenta", None),
     "accounts:cambiar_password_forzado": ("CONFIGURACIÓN DE CUENTA", "Contraseña", None),
 }
@@ -70,7 +70,7 @@ def encabezado_pagina(request):
     elif padre == "monitoreo" and user.is_authenticated and user.rol == "admin":
         padres.append({"texto": "Monitoreo", "url": reverse("tickets:monitoreo_admin")})
     elif padre == "configuracion" and user.is_authenticated:
-        padres.append({"texto": "Mi perfil", "url": reverse("accounts:ajustes")})
+        padres.append({"texto": "Configuración", "url": reverse("accounts:ajustes")})
     iconos = {"tickets": "i-ticket", "monitoreo": "i-eye", "configuracion": "i-settings"}
     if padre:
         icono = iconos.get(padre, "i-layers")

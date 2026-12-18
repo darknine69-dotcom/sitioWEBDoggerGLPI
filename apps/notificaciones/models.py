@@ -147,3 +147,12 @@ class Notificacion(models.Model):
             self.Tipo.TICKET_RECORDATORIO: "i-clock",
             self.Tipo.EVENTO: "i-calendar",
         }.get(self.tipo, "i-bell")
+
+
+class SuscripcionPush(models.Model):
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    huella = models.CharField(max_length=64, unique=True)
+    datos = models.JSONField()
+    ultimo = models.PositiveBigIntegerField(default=0)
+    disponible = models.DateTimeField(default=timezone.now, db_index=True)
+    fallos = models.PositiveSmallIntegerField(default=0)

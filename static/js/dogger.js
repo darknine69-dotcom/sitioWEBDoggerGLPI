@@ -980,7 +980,7 @@
 
     /* ---- Ajustes de cuenta: tabs + preview de avatar ---- */
     var TITULOS_AJUSTES = {
-        perfil: "Mi perfil", password: "Contraseña", ayuda: "Ayuda y tour",
+        perfil: "Configuración", password: "Contraseña", ayuda: "Ayuda y tour",
         notificaciones: "Notificaciones", glpi: "GLPI", pagina: "Página",
         atajos: "Atajos"
     };

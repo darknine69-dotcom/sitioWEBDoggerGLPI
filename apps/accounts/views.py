@@ -471,7 +471,9 @@ def ajustes_cuenta(request):
         from apps.tickets.models import ConfigSitio
 
         if user.is_superuser and user.activo and user.is_active:
-            ctx["administradores_django"] = User.objects.filter(Q(rol_base="admin") | Q(rol_base="", rol="admin")).exclude(pk=user.pk).order_by("nombre", "email")
+            ctx["administradores_django"] = User.objects.filter(
+                Q(rol_base="admin") | Q(rol_base="", rol="admin")
+            ).order_by("nombre", "email")
 
         ctx["config_sitio"] = ConfigSitio.cargar()
         from django.conf import settings as dj_settings

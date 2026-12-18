@@ -1,0 +1,50 @@
+{% for job in trabajos %}<tr data-job="{{ job.pk }}" data-state="{{ job.estado }}"><td><strong>{{ job.nombre|default:job.archivo|default:"Copia en cola" }}</strong>{% if job.archivo %}<small>{{ job.archivo }}</small>{% endif %}{% if job.descripcion %}<small>{{ job.descripcion }}</small>{% endif %}<details><summary>Ver detalles</summary><small>Operación: {{ job.get_operacion_display }}</small><small>Iniciada: {{ job.iniciado|date:"d/m/Y H:i"|default:"—" }}</small><small>Finalizada: {{ job.finalizado|date:"d/m/Y H:i"|default:"—" }}</small><small>Verificada: {{ job.verificado_en|date:"d/m/Y H:i"|default:"—" }}</small>{% if job.checksum %}<small>SHA-256: {{ job.checksum }}</small>{% endif %}</details></td>
+<td>{{ job.get_tipo_display }}</td>
+<td>{{ job.creado|date:"d/m/Y H:i" }}</td>
+<td>{% if job.tamano %}{{ job.tamano|filesizeformat }}{% else %}—{% endif %}</td>
+<td>{{ job.responsable_nombre|default:"No registrado" }}<small>{{ job.origen }} / {{ job.get_destino_display }}{% if job.destino == 'windows' and job.zip_protegido %} · ZIP con contraseña{% endif %}</small></td>
+<td>
+    <div class="bk-stage" role="status">
+        {% if job.estado == 'cancelado' %}Cancelado{% else %}{{ job.get_estado_display }}{% endif %}
+        {% if job.estado == 'pendiente' %}<strong>0 %</strong>{% elif job.estado == 'completado' %}<strong>100 %</strong>{% endif %}
+    </div>
+    {% if job.estado == 'pendiente' or job.estado == 'ejecutando' or job.estado == 'verificando' or job.estado == 'completado' %}
+    <progress class="bk-meter" aria-label="{{ job.nombre|default:job.get_tipo_display }}: {% if job.estado == 'cancelado' %}Cancelado{% else %}{{ job.get_estado_display }}{% endif %}" max="100"
+        {% if job.estado == 'pendiente' %}value="0"{% elif job.estado == 'completado' %}value="100"{% endif %}></progress>
+    {% endif %}
+{% if job.estado == 'pendiente' %}<small>{% if job.destino == 'windows' %}Esperando al agente Windows.{% else %}Esperando al procesador de backups.{% endif %}</small>{% endif %}{% if job.estado == 'completado' %}<small>Integridad: {{ job.get_integridad_display }}</small><small>Restauración: no registrada</small>{% endif %}{% if job.protegido %}<small>Protegida</small>{% endif %}{% if job.error %}<small>{{ job.error }}</small>{% endif %}</td>
+<td>
+    {% url 'tickets:accion_backup' job.pk as action_url %}
+    <div class="bk-row-actions">
+    {% if job.estado == 'pendiente' %}
+        <button type="button" data-bk-url="{{ action_url }}" data-bk-action="cancelar" data-bk-name="{{ job.nombre|default:job.get_tipo_display }} · #{{ job.pk }}"
+                title="{% if job.operacion == 'verificar' %}Cancelar verificación{% else %}Cancelar backup{% endif %}" aria-label="{% if job.operacion == 'verificar' %}Cancelar verificación{% else %}Cancelar backup{% endif %}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8.5 8.5l7 7m0-7-7 7"/></svg>
+        </button>
+    {% elif job.destino == 'hosting' and job.estado == 'completado' and job.archivo %}
+        <button type="button" data-bk-url="{% url 'tickets:descargar_backup' job.archivo %}" data-bk-action="descargar" data-bk-name="{{ job.archivo }}"
+                title="Descargar" aria-label="Descargar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>
+        </button>
+        <button type="button" data-bk-url="{{ action_url }}" data-bk-action="verificar" data-bk-name="{{ job.archivo }}"
+                title="Verificar" aria-label="Verificar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8.5 11.5l2.5 2.5 5-5"/></svg>
+        </button>
+        {% if job.protegido %}
+        <button type="button" data-bk-url="{{ action_url }}" data-bk-action="proteger" data-bk-name="{{ job.archivo }}"
+                title="Desproteger" aria-label="Desproteger">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM7 10V7a5 5 0 0 1 9.8-1.4M12 15v2"/></svg>
+        </button>
+        {% else %}
+        <button type="button" data-bk-url="{{ action_url }}" data-bk-action="proteger" data-bk-name="{{ job.archivo }}"
+                title="Proteger" aria-label="Proteger">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+        </button>
+        <button type="button" data-bk-url="{{ action_url }}" data-bk-action="eliminar" data-bk-name="{{ job.archivo }}"
+                title="Eliminar" aria-label="Eliminar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+        </button>
+        {% endif %}
+    {% else %}—{% endif %}
+    </div>
+</td></tr>{% empty %}<tr><td colspan="7" class="bk-empty">No hay trabajos para los filtros seleccionados.</td></tr>{% endfor %}

@@ -316,6 +316,7 @@ def panel_observador(request):
                 "estado": ESTADO_VERDE,
             },
         )
+        fila["primera"] = min(fila.get("primera", t.fecha_creacion), t.fecha_creacion)
         fila["total"] += 1
         if (t.solicitante_punto or "").strip():
             fila["puntos"].add(t.solicitante_punto.strip())
@@ -323,6 +324,8 @@ def panel_observador(request):
             fila["abiertos"] += 1
         estado = _estado_de(t, ahora, resultados[t.pk])
         orden = {ESTADO_VERDE: 0, ESTADO_AMARILLO: 1, ESTADO_ROJO: 2}
+        if estado == ESTADO_ROJO:
+            fila["alerta"] = max(fila.get("alerta", t.fecha_creacion), t.fecha_creacion)
         if orden[estado] > orden[fila["estado"]]:
             fila["estado"] = estado
 
@@ -356,7 +359,7 @@ def panel_observador(request):
                     "abiertos": r.get("abiertos", 0),
                     "tecnico": r.get("tecnico_principal", ""),
                     "estado": r.get("estado", ESTADO_VERDE),
-                    "sin_tickets": True,
+                    "sin_tickets": True, "primera": u.fecha_creacion,
                 }
             )
     for fila in lista_personas:
@@ -367,7 +370,32 @@ def panel_observador(request):
             )
     lista_personas.sort(key=lambda f: (-f["abiertos"], f["nombre"] or ""))
 
-    total_tickets = visibles.count()
+    from .views import _semana_indicador
+
+    def grafico(fechas):
+        dias, valores = _semana_indicador(Counter(timezone.localdate(f) for f in fechas if f))
+        maximo = max(valores) or 1
+        return {
+            "puntos": " ".join(f"{2 + i * 32},{32 - round(29 * n / maximo)}" for i, n in enumerate(valores)),
+            "detalle": " · ".join(f"{dia}: {n}" for dia, n in zip(dias, valores)),
+        }
+
+    zonas = list(ZonaObservador.objects.filter(observador=usuario).values_list("creado_en", flat=True))
+    lista = list(ElementoMiLista.objects.filter(observador=usuario).values_list("creado_en", flat=True))
+    activos = [t for t in tickets_visibles if t.estado in _ACTIVOS]
+    alertas = [f for f in lista_personas if f["estado"] == ESTADO_ROJO]
+    graficos = {
+        "personas": grafico(f["primera"] for f in lista_personas),
+        "tickets": grafico(t.fecha_creacion for t in tickets_visibles),
+        "abiertos": grafico(t.fecha_creacion for t in activos),
+        "alertas": grafico(f["alerta"] for f in alertas if "alerta" in f),
+        "zonas": grafico(zonas),
+        "lista": grafico(lista),
+    }
+    filtro = request.GET.get("indicador", "")
+    detalle = {"alertas": alertas, "abiertos": [f for f in lista_personas if f["abiertos"]],
+               "tickets": [f for f in lista_personas if f["total"]]}
+    total_tickets = len(tickets_visibles)
     # El panel es el monitoreo: los mismos grupos por zona con el detalle
     # completo de usuarios, tickets, técnicos y respuestas. De una misma
     # pasada salen también la actividad reciente y «Presionar», que el
@@ -405,17 +433,15 @@ def panel_observador(request):
         "observador/panel.html",
         {
             "tarjetas": tarjetas,
-            "personas": lista_personas,
+            "personas": detalle.get(filtro, lista_personas),
+            "filtrado": filtro in detalle,
+            "graficos": graficos,
             "total_tickets": total_tickets,
             "total_personas": len(lista_personas),
-            "total_zonas": len(tarjetas),
-            "abiertos": visibles.filter(estado__in=_ACTIVOS).count(),
-            "mi_lista_total": ElementoMiLista.objects.filter(
-                observador=usuario
-            ).count(),
-            "personas_en_alerta": sum(
-                1 for f in lista_personas if f["estado"] == ESTADO_ROJO
-            ),
+            "total_zonas": len(zonas),
+            "abiertos": len(activos),
+            "mi_lista_total": len(lista),
+            "personas_en_alerta": len(alertas),
             "conteo": _contar_por_estado(visibles),
             "sin_puntos": not tarjetas,
             "q_busc": q_busc,
@@ -1332,7 +1358,6 @@ def _contexto_monitoreo(usuario, zona_grafica=""):
     # Estos son los valores de la cabecera y de ANS. No se derivan de las
     # filas globales: deben representar exactamente la carpeta elegida (o el
     # conjunto completo si se eligió "Todas mis zonas").
-    ahora_indicadores = timezone.now()
     listado_ans = ans_avisos.por_vencer(
         consulta=tickets_graficas, limite=None, solo_sin_avisar=False
     )
@@ -1348,51 +1373,28 @@ def _contexto_monitoreo(usuario, zona_grafica=""):
     # no curvas decorativas. Las tarjetas usan los últimos siete días con
     # actividad registrada en cada métrica y muestran un estado vacío si no
     # existe ningún dato histórico.
-    hoy_kpi = timezone.localdate()
-    fechas_kpi = [hoy_kpi - timedelta(days=6 - indice) for indice in range(7)]
-    etiquetas_kpi = [fecha.strftime("%d/%m/%Y") for fecha in fechas_kpi]
+    from .views import _semana_indicador
 
-    def serie_por_fecha(objetos, campo, condicion=lambda objeto: True):
-        valores = []
-        for fecha in fechas_kpi:
-            valores.append(sum(
-                1 for objeto in objetos
-                if condicion(objeto)
-                and getattr(objeto, campo, None)
-                and timezone.localtime(getattr(objeto, campo)).date() == fecha
-            ))
-        return valores
+    def serie(fechas):
+        conteos = Counter(timezone.localdate(f) for f in fechas if f)
+        labels, values = _semana_indicador(conteos)
+        return {"labels": labels, "values": values}
 
-    resultados_kpi = evaluar_lote(tickets_analisis, ahora=ahora_indicadores, permitir_provisional=True)
+    resultados_kpi = resultados_graficas
+    zonas_kpi = [zona_seleccionada] if zona_seleccionada else [g["zona"] for g in grupos if g["zona"]]
+    # Usar exactamente los avisos de la tabla, no todos los ANS vigentes.
+    def limites(estado):
+        return (resultados_kpi[t.pk].limite for t in listado_ans if t.ans_estado == estado)
 
-    def serie_por_limite(objetos, condicion=lambda objeto: True):
-        return [sum(
-            1 for objeto in objetos
-            if condicion(objeto)
-            and resultados_kpi[objeto.pk].limite
-            and timezone.localtime(resultados_kpi[objeto.pk].limite).date() == fecha
-        ) for fecha in fechas_kpi]
-
-    zonas_kpi = [g["zona"] for g in grupos if g["zona"] is not None]
-    elementos_kpi = list(elementos_analisis)
-    activos_kpi = lambda ticket: ticket.estado in _ACTIVOS
-    finalizados_kpi = lambda ticket: ticket.estado in (
-        Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO
-    )
-    estados_kpi = {ticket.pk: resultados_kpi[ticket.pk].estado
-                   for ticket in tickets_analisis if activos_kpi(ticket)}
-    por_vencer_kpi = lambda ticket: estados_kpi.get(ticket.pk) in ("vigente", "por_vencer")
-    vencido_kpi = lambda ticket: estados_kpi.get(ticket.pk) == "vencido"
     monitor_kpi_series = {
-        "zonas": {"labels": etiquetas_kpi, "values": serie_por_fecha(zonas_kpi, "creado_en")},
-        "tickets": {"labels": etiquetas_kpi, "values": serie_por_fecha(tickets_analisis, "fecha_creacion")},
-        # Un ticket cuenta aquí el día en que entró a la lista y aún requiere
-        # atención; no se infiere un historial de estado que el sistema no guarda.
-        "atender": {"labels": etiquetas_kpi, "values": serie_por_fecha(tickets_analisis, "fecha_creacion", activos_kpi)},
-        "por_vencer": {"labels": etiquetas_kpi, "values": serie_por_limite(tickets_analisis, por_vencer_kpi)},
-        "resolucion": {"labels": etiquetas_kpi, "values": serie_por_fecha(tickets_analisis, "fecha_resolucion", finalizados_kpi)},
-        "cuentas": {"labels": etiquetas_kpi, "values": serie_por_fecha(elementos_kpi, "creado_en")},
-        "ans": {"labels": etiquetas_kpi, "values": serie_por_limite(tickets_analisis, vencido_kpi)},
+        "zonas": serie(z.creado_en for z in zonas_kpi),
+        "tickets": serie(t.fecha_creacion for t in tickets_analisis),
+        "atender": serie(t.fecha_creacion for t in tickets_analisis if t.estado in _ACTIVOS),
+        "por_vencer": serie(limites("por-vencer")),
+        "resolucion": serie(t.fecha_resolucion or t.fecha_cierre for t in tickets_analisis
+                            if t.estado in (Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO)),
+        "cuentas": serie(e.creado_en for e in elementos_analisis),
+        "ans": serie(limites("vencido")),
     }
     correos_indicadores = set()
     for elemento in elementos_analisis:
@@ -1796,26 +1798,17 @@ def _panel_de_supervision(usuario, filas):
         return salida
 
     fechas_zonas = [_fecha_local(z.get("creado_en")) for z in registros_zonas]
-    fechas_cuentas = [
-        _fecha_local(fecha) for fecha in ElementoMiLista.objects.filter(
-            observador=usuario, zona__isnull=False
-        ).values_list("creado_en", flat=True)
-    ]
-    correos_zonas = {
-        (cuenta.get("email") or "").strip().lower()
-        for zona in zonas for cuenta in zona["usuarios"]
-        if (cuenta.get("email") or "").strip()
-    }
+    fechas_cuentas = [_fecha_local(f["elemento"].creado_en) for f in filas
+                      if f.get("elemento") and f["elemento"].zona_id]
+    correos_zonas = {(u.get("email") or "").strip().lower()
+                     for z in zonas for u in z["usuarios"] if u.get("email")}
     abiertos_por_dia = Counter()
     if correos_zonas:
-        for fecha in Ticket.objects.filter(
-            solicitante_email__in=correos_zonas,
-            estado__in=estados_activos,
-            fecha_creacion__date__gte=inicio,
-        ).values_list("fecha_creacion", flat=True):
-            dia = _fecha_local(fecha)
-            if dia in dias:
-                abiertos_por_dia[dia] += 1
+        from django.db.models.functions import Lower
+        fechas_activas = Ticket.objects.annotate(correo_panel=Lower("solicitante_email")).filter(
+            correo_panel__in=correos_zonas, estado__in=estados_activos
+        ).values_list("fecha_creacion", flat=True)
+        abiertos_por_dia.update(_fecha_local(fecha) for fecha in fechas_activas)
 
     altas_zonas = Counter(fecha for fecha in fechas_zonas if fecha)
     altas_cuentas = Counter(fecha for fecha in fechas_cuentas if fecha)
@@ -1868,6 +1861,17 @@ def _panel_de_supervision(usuario, filas):
             desfavorable=True, detalle="creados vs. 7 días anteriores",
         ),
     }
+
+    kpi_series["fechas"] = {}
+    for clave, altas in (("zonas", altas_zonas), ("cuentas", altas_cuentas),
+                         ("abiertos", abiertos_por_dia),
+                         ("supervisores", Counter([primera_zona]) if primera_zona else Counter())):
+        if altas and not any(kpi_series["series"][clave]):
+            fin = max(altas)
+            semana = [fin - timedelta(days=i) for i in reversed(range(7))]
+            kpi_series["fechas"][clave] = [d.strftime("%d/%m/%Y") for d in semana]
+            kpi_series["series"][clave] = [altas[d] for d in semana]
+            kpi_tendencias[clave] = None
 
     return {
         "supervisor": {

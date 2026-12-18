@@ -37,6 +37,21 @@ class GestionSuperusuariosTests(TestCase):
         self.assertContains(respuesta, reverse("accounts:gestionar_superusuario"))
         self.assertContains(respuesta, reverse("admin:index"))
 
+    def test_visibilidad_sin_delegacion(self):
+        self.client.force_login(self.admin)
+        respuesta = self.client.get(reverse("accounts:ajustes"))
+        self.assertContains(respuesta, "Administración de Django")
+        self.assertContains(respuesta, "Acceso limitado")
+        self.assertNotContains(respuesta, 'id="django-admin-password"')
+        self.assertNotContains(respuesta, 'class="django-access-link"')
+        self.admin.is_staff = True
+        self.admin.save(update_fields=["is_staff"])
+        respuesta = self.client.get(reverse("accounts:ajustes"))
+        self.assertContains(respuesta, 'class="django-access-link"')
+        self.assertNotContains(respuesta, self.url)
+        self.client.force_login(self.tecnico)
+        self.assertNotContains(self.client.get(reverse("accounts:ajustes")), "Administración de Django")
+
     def test_clave_incorrecta_no_cambia_permisos(self):
         self.client.force_login(self.root)
         self.enviar(self.admin, clave="incorrecta")
@@ -53,6 +68,12 @@ class GestionSuperusuariosTests(TestCase):
         self.client.force_login(self.root)
         respuesta = self.client.get(reverse("accounts:ajustes"))
         self.assertContains(respuesta, self.admin.email)
+        opciones = respuesta.content.decode().split('id="django-admin-cuenta"', 1)[1].split('</select>', 1)[0]
+        self.assertIn(f'value="{self.root.pk}" disabled', opciones)
+        self.assertIn("Tu cuenta", opciones)
+        self.assertIn(f'value="{self.admin.pk}">', opciones)
+        self.assertIn(self.admin.email, opciones)
+        self.assertNotIn(self.tecnico.email, opciones)
         self.assertNotContains(respuesta, f'{self.tecnico.nombre} · {self.tecnico.email} · Sin acceso total')
         self.assertEqual(self.enviar(self.tecnico).status_code, 403)
         self.assertEqual(self.enviar(self.admin).status_code, 302)

@@ -12,40 +12,86 @@
       <h2>Estado del motor <span class="auto-status-badge {% if config.activa %}is-active{% endif %}">{% if config.activa %}Activado{% else %}Desactivado{% endif %}</span></h2>
       <p>{% if config.activa %}Los tickets se asignan según las reglas y la capacidad disponible.{% else %}La asignación automática está desactivada.{% endif %}</p>
     </div>
-    {% if config.activa or request.user.is_superuser %}<form method="post" class="auto-form">{% csrf_token %}{% if config.activa %}<input type="hidden" name="accion" value="desactivar"><button type="submit">Desactivar motor</button>{% else %}<input type="hidden" name="accion" value="activar"><button type="submit">Activar motor</button>{% endif %}</form>{% else %}<p>Solo un superusuario puede activar el motor.</p>{% endif %}
+    {% if config.activa or puede_activar %}<form method="post" class="auto-form">{% csrf_token %}{% if config.activa %}<input type="hidden" name="accion" value="desactivar"><button type="submit">Desactivar motor</button>{% else %}<input type="hidden" name="accion" value="activar"><button type="submit">Activar motor</button>{% endif %}</form>{% else %}<p>Activa el motor desde una cuenta administradora de origen.</p>{% endif %}
   </section>
   <div class="auto-grid">
-    <section class="auto-card">
-      <h2>Reglas de distribución</h2>
+    <details class="auto-card auto-rules" {% if reglas_form.errors %}open{% endif %}>
+      <summary>Reglas de distribución <small>Pesos y prioridades</small></summary>
       <p>Puntos por prioridad y margen de preferencia. El técnico predeterminado se configura en <a href="{% url 'tickets:categorias_arbol' %}">categorías</a>.</p>
       <form method="post" class="auto-form auto-form--rules">{% csrf_token %}<input type="hidden" name="accion" value="reglas">
         {{ reglas_form.non_field_errors }}
         {% for campo in reglas_form %}<div class="auto-field">{{ campo.label_tag }}{{ campo }}{{ campo.errors }}</div>{% endfor %}
         <button type="submit">Guardar reglas</button>
       </form>
-    </section>
-    <section class="auto-card">
-      <h2>Perfil de atención</h2>
-      <p>Configura la capacidad y cobertura; edita los perfiles desde la tabla inferior.</p>
+    </details>
+    <section class="auto-card" id="perfil">
+      <h2><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg> Perfil de atención</h2>
+      <p>Selecciona un técnico para consultar o editar su perfil.</p>
       <form method="post" class="auto-form auto-form--profile">{% csrf_token %}<input type="hidden" name="accion" value="perfil">
         {{ perfil_form.non_field_errors }}
-        {% for campo in perfil_form %}
-        {% if campo.name == 'cuentas_cobertura' %}
-        <fieldset class="auto-account-field">
-          <legend>Cuentas y direcciones registradas</legend>
-          <p>Selecciona los puntos de venta que puede atender el técnico.</p>
-          <label class="auto-account-search"><span class="sr-only">Buscar cuentas o direcciones</span><input type="search" id="auto-cuentas-buscar" placeholder="Buscar por nombre, dirección o correo…" autocomplete="off"></label>
-          <div class="auto-account-list" id="auto-cuentas-lista">
-            <div class="auto-account-head" aria-hidden="true"><span></span><span>Punto de venta</span><span>Dirección</span><span>Correo</span></div>
-            {% for cuenta in cuentas_disponibles %}
-            <label class="auto-account-row" data-auto-cuenta><input type="checkbox" name="cuentas_cobertura" value="{{ cuenta.pk }}" {% if cuenta.seleccionada_en_cobertura %}checked{% endif %}><span class="auto-account-name"><small>Punto de venta</small>{{ cuenta.nombre }}</span><span><small>Dirección</small>{{ cuenta.ubicacion|default:"Sin dirección" }}</span><span><small>Correo</small>{{ cuenta.email }}</span></label>
-            {% empty %}<p class="auto-account-empty">No hay cuentas de punto de venta registradas.</p>{% endfor %}
-            <p class="auto-account-empty" id="auto-cuentas-vacio" hidden>No se encontraron cuentas.</p>
+        <div class="ac-top">
+          <div class="auto-field ac-staff">
+            {{ perfil_form.tecnico.label_tag }}{{ perfil_form.tecnico }}
+            <button type="button" id="ac-staff-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="ac-staff-list" hidden>
+              <span class="ac-person"><span class="ac-avatar"><svg class="icon"><use href="#i-user"/></svg></span>Selecciona un técnico</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div id="ac-staff-list" role="listbox" aria-label="Técnico o administrador" hidden>
+              {% for opcion in perfil_form.tecnico %}{% with persona=opcion.data.value.instance %}{% if persona %}
+              <div role="option" tabindex="-1" data-id="{{ persona.pk }}">
+                <span class="ac-avatar">{{ persona.iniciales }}{% if persona.avatar %}<img src="{{ persona.avatar.url }}" alt="" loading="lazy">{% endif %}</span>
+                <span class="ac-identity"><b>{{ persona.nombre|default:persona.email }}</b><small>{{ persona.email }}</small></span>
+                <span class="ac-role">{{ persona.get_rol_display }}</span>
+              </div>
+              {% endif %}{% endwith %}{% endfor %}
+            </div>
+            {{ perfil_form.tecnico.errors }}
           </div>
-          {{ campo.errors }}
-        </fieldset>
-        {% else %}<div class="auto-field{% if campo.field.widget.input_type == 'checkbox' %} auto-field--check{% endif %}{% if campo.name == 'puntos_cobertura' or campo.name == 'categorias' or campo.name == 'cobertura_general' %} auto-field--wide{% endif %}">{{ campo.label_tag }}{{ campo }}{% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}{{ campo.errors }}</div>{% endif %}
-        {% endfor %}
+          <div class="auto-field"><label for="id_capacidad">Capacidad (puntos)</label>{{ perfil_form.capacidad }}{{ perfil_form.capacidad.errors }}</div>
+          <div><label class="ac-toggle">{{ perfil_form.habilitado }} Recibir tickets</label>{{ perfil_form.habilitado.errors }}</div>
+        </div>
+        <div class="ac-panels">
+          <section class="ac-picker" data-kind="puntos">
+            <h3><svg class="icon"><use href="#i-map-pin"/></svg> Zonas y puntos</h3>
+            <label class="ac-toggle">{{ perfil_form.cobertura_general }} Atender todos los puntos</label>
+            <p data-help></p>
+            <div class="ac-filters">
+              <select aria-label="Filtrar por zona"><option value="">Todas las zonas</option>
+                {% for z in zonas %}<option value="{{ z.pk }}">{{ z.nombre }} · {{ z.observador.nombre }}</option>{% endfor %}
+                <option value="-">Sin zona</option>
+              </select>
+              <input type="search" placeholder="Punto, dirección o correo" aria-label="Buscar puntos">
+            </div>
+            <div class="ac-tools"><button type="button" aria-pressed="false">Solo marcados</button><button type="button">Marcar visibles</button></div>
+            <div class="ac-list">
+              {% for item in ubicaciones %}
+              <label data-zones="{{ item.zonas }}"><input type="checkbox" name="{{ item.campo }}" value="{{ item.pk }}"{% if item.marcada %} checked{% endif %}>
+                <span><b>{{ item.nombre }}</b>{% if not item.activa %} · Inactivo{% endif %}
+                  <small>{% if item.email %}{{ item.direccion|default:"Sin dirección" }} · {{ item.email }}{% else %}Punto del catálogo{% endif %}</small>
+                </span>
+              </label>
+              {% endfor %}
+            </div>
+            {{ perfil_form.puntos_cobertura.errors }}{{ perfil_form.cuentas_cobertura.errors }}
+          </section>
+          <section class="ac-picker" data-kind="categorias">
+            <h3><svg class="icon"><use href="#i-layers"/></svg> Categorías</h3>
+            <label class="ac-toggle"><input type="checkbox" data-all {% if not perfil_form.categorias.value %}checked{% endif %}> Atender todas las categorías</label>
+            <p data-help></p>
+            <div class="ac-filters">
+              <select aria-label="Filtrar por grupo"><option value="">Todos los grupos</option>{% for grupo in grupos %}<option>{{ grupo }}</option>{% endfor %}</select>
+              <input type="search" placeholder="Categoría o grupo" aria-label="Buscar categorías">
+            </div>
+            <div class="ac-tools"><button type="button" aria-pressed="false">Solo marcadas</button><button type="button">Marcar visibles</button></div>
+            <div class="ac-list">
+              {% for item in especialidades %}
+              <label data-group="{{ item.grupo }}"><input type="checkbox" name="categorias" value="{{ item.pk }}"{% if item.marcada %} checked{% endif %}>
+                <span><b>{{ item.nombre }}</b>{% if not item.activa %} · Inactiva{% endif %}<small>{{ item.grupo }}</small></span>
+              </label>
+              {% endfor %}
+            </div>
+            {{ perfil_form.categorias.errors }}
+          </section>
+        </div>
         <button type="submit">Guardar perfil</button>
       </form>
     </section>
@@ -54,7 +100,7 @@
     <h2>Capacidad y ocupación</h2>
     <p>La carga suma los puntos de los tickets activos según su prioridad; la capacidad es el máximo configurado para el técnico.</p>
     <div class="auto-table-wrap"><table><thead><tr><th>Técnico</th><th>Estado</th><th>Cobertura</th><th>Carga (puntos)</th><th>Capacidad (puntos)</th><th></th></tr></thead><tbody>
-      {% for perfil in perfiles %}<tr><td>{{ perfil.tecnico.nombre|default:perfil.tecnico.email }}</td><td>{% if not perfil.tecnico.activo or not perfil.tecnico.is_active %}Cuenta inactiva{% elif perfil.tecnico.rol != 'admin' and perfil.tecnico.rol != 'tecnico' %}Rol no elegible{% elif perfil.habilitado %}Habilitado{% else %}Deshabilitado{% endif %}</td><td>{% if perfil.cobertura_general %}General{% else %}Restringida: {% for punto in perfil.puntos_cobertura.all %}{{ punto.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if perfil.puntos_cobertura.all and perfil.cuentas_cobertura.all %}; {% endif %}{% for cuenta in perfil.cuentas_cobertura.all %}{{ cuenta.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if not perfil.puntos_cobertura.all and not perfil.cuentas_cobertura.all %}sin puntos{% endif %}{% endif %}</td><td>{{ perfil.carga_actual|default_if_none:"No disponible" }}</td><td>{{ perfil.capacidad }}</td><td><a href="?tecnico={{ perfil.tecnico_id }}">Editar</a></td></tr>{% empty %}<tr><td colspan="6">No hay perfiles configurados.</td></tr>{% endfor %}
+      {% for perfil in perfiles %}<tr><td>{{ perfil.tecnico.nombre|default:perfil.tecnico.email }}</td><td>{% if not perfil.tecnico.activo or not perfil.tecnico.is_active %}Cuenta inactiva{% elif perfil.tecnico.rol != 'admin' and perfil.tecnico.rol != 'tecnico' %}Rol no elegible{% elif perfil.habilitado %}Habilitado{% else %}Deshabilitado{% endif %}</td><td>{% if perfil.cobertura_general %}General{% else %}<details><summary>Ver puntos</summary>{% for punto in perfil.puntos_cobertura.all %}<div>{{ punto.nombre }}</div>{% endfor %}{% for cuenta in perfil.cuentas_cobertura.all %}<div>{{ cuenta.nombre }}</div>{% endfor %}</details>{% endif %}</td><td>{{ perfil.carga_actual|default_if_none:"No disponible" }}</td><td>{{ perfil.capacidad }}</td><td><a href="?tecnico={{ perfil.tecnico_id }}#perfil">Editar</a></td></tr>{% empty %}<tr><td colspan="6">No hay perfiles configurados.</td></tr>{% endfor %}
     </tbody></table></div>
   </section>
   <section class="auto-card">
@@ -68,18 +114,131 @@
 {% block extra_js %}
 <script>
 (function () {
-  var buscar = document.getElementById('auto-cuentas-buscar');
-  var lista = document.getElementById('auto-cuentas-lista');
-  if (!buscar || !lista) return;
-  buscar.addEventListener('input', function () {
-    var texto = buscar.value.trim().toLocaleLowerCase();
-    var visibles = 0;
-    lista.querySelectorAll('[data-auto-cuenta]').forEach(function (fila) {
-      var coincide = !texto || fila.textContent.toLocaleLowerCase().includes(texto);
-      fila.hidden = !coincide;
-      if (coincide) visibles++;
+  const normalizar = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const form = document.querySelector('.auto-form--profile');
+  const tecnico = form.elements.tecnico;
+  const initial = tecnico.value;
+  const staff = tecnico.closest('.ac-staff');
+  const trigger = staff.querySelector('#ac-staff-trigger');
+  const list = staff.querySelector('[role=listbox]');
+  const options = Array.from(list.children);
+  function renderPerson() {
+    const selected = options.find(row => row.dataset.id === tecnico.value);
+    if (!options.length) {
+      trigger.disabled = true;
+      trigger.querySelector('.ac-person').textContent = 'No hay técnicos disponibles';
+      return;
+    }
+    options.forEach(row => row.setAttribute('aria-selected', row === selected));
+    if (selected) trigger.querySelector('.ac-person').replaceChildren(...Array.from(selected.childNodes, node => node.cloneNode(true)));
+    staff.querySelectorAll('img').forEach(img => {
+      img.onerror = () => img.remove();
+      if (img.complete && !img.naturalWidth) img.remove();
     });
-    document.getElementById('auto-cuentas-vacio').hidden = visibles !== 0;
+  }
+  function toggleStaff(open) {
+    list.hidden = !open;
+    trigger.setAttribute('aria-expanded', open);
+    if (open) (list.querySelector('[aria-selected=true]') || options[0])?.focus();
+  }
+  trigger.onclick = () => toggleStaff(list.hidden);
+  trigger.onkeydown = e => {
+    if (['ArrowDown','ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      toggleStaff(true);
+    }
+  };
+  options.forEach((row, index) => {
+    row.onclick = () => {
+      toggleStaff(false);
+      trigger.focus();
+      if (tecnico.value === row.dataset.id) return;
+      tecnico.value = row.dataset.id;
+      tecnico.dispatchEvent(new Event('change', {bubbles:true}));
+      renderPerson();
+    };
+    row.onkeydown = e => {
+      const moves = {ArrowDown:index+1, ArrowUp:index-1, Home:0, End:options.length-1};
+      if (Object.hasOwn(moves,e.key)) options[Math.max(0,Math.min(options.length-1,moves[e.key]))].focus();
+      else if (e.key === 'Escape') { toggleStaff(false); trigger.focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') row.click();
+      else return;
+      e.preventDefault();
+    };
+  });
+  document.addEventListener('pointerdown', e => { if (!staff.contains(e.target)) toggleStaff(false); });
+  staff.addEventListener('focusout', e => { if (!staff.contains(e.relatedTarget)) toggleStaff(false); });
+  tecnico.hidden = true;
+  tecnico.required = false;
+  staff.querySelector('label').htmlFor = trigger.id;
+  trigger.hidden = false;
+  renderPerson();
+  form.addEventListener('submit', e => {
+    if (!tecnico.value) { e.preventDefault(); toggleStaff(true); }
+  });
+  let dirty = false;
+  form.addEventListener('change', e => {
+    if (e.target !== tecnico && (e.target.name || e.target.hasAttribute('data-all'))) dirty = true;
+  });
+  tecnico.onchange = () => {
+    if (dirty && !confirm('¿Cambiar de técnico y descartar los cambios sin guardar?')) {
+      tecnico.value = initial;
+      return;
+    }
+    location.assign('?tecnico=' + encodeURIComponent(tecnico.value) + '#perfil');
+  };
+  form.querySelectorAll('.ac-picker').forEach(panel => {
+    const categorias = panel.dataset.kind === 'categorias';
+    const all = panel.querySelector('.ac-toggle input');
+    const filtro = panel.querySelector('select');
+    const buscar = panel.querySelector('input[type=search]');
+    const [solo, marcar] = panel.querySelectorAll('button');
+    const lista = panel.querySelector('.ac-list');
+    const filas = Array.from(lista.querySelectorAll('label'));
+    const vacio = document.createElement('p');
+    vacio.textContent = 'No hay coincidencias en esta selección.';
+    lista.append(vacio);
+    const contador = document.createElement('output');
+    panel.querySelector('h3').append(contador);
+    const help = panel.querySelector('[data-help]');
+    function actualizar() {
+      const filtroTexto = normalizar(buscar.value);
+      const grupo = filtro.value;
+      const seleccion = solo.getAttribute('aria-pressed') === 'true';
+      let total = 0;
+      const visibles = [];
+      for (const fila of filas) {
+        const box = fila.querySelector('input');
+        if (box.checked) total++;
+        const coincide = !grupo || (categorias ? fila.dataset.group === grupo :
+          grupo === '-' ? !fila.dataset.zones : fila.dataset.zones.split(' ').includes(grupo));
+        fila.hidden = !coincide || (seleccion && !box.checked) || !normalizar(fila.textContent).includes(filtroTexto);
+        if (!fila.hidden) visibles.push(box);
+      }
+      contador.textContent = all.checked ? (categorias ? 'Todas' : 'Todos') : total + ' de ' + filas.length;
+      help.textContent = all.checked ? 'Marca una opción para limitar la atención.' :
+        categorias ? 'Elige las especialidades del técnico.' : 'Selecciona puntos o marca toda la zona filtrada.';
+      all.setCustomValidity(categorias && !all.checked && !total ? 'Selecciona una categoría o activa todas.' : '');
+      vacio.hidden = visibles.length > 0;
+      marcar.disabled = !visibles.length;
+      const quitar = visibles.length && visibles.every(box => box.checked);
+      marcar.textContent = (quitar ? 'Desmarcar' : 'Marcar') + ' visibles (' + visibles.length + ')';
+      marcar.onclick = () => {
+        visibles.forEach(box => { box.checked = !quitar; });
+        all.checked = false;
+        dirty = true;
+        actualizar();
+      };
+    }
+    all.onchange = () => {
+      if (all.checked && categorias) filas.forEach(f => { f.querySelector('input').checked = false; });
+      actualizar();
+    };
+    lista.onchange = () => { all.checked = false; actualizar(); };
+    solo.onclick = () => { solo.setAttribute('aria-pressed', solo.getAttribute('aria-pressed') !== 'true'); actualizar(); };
+    buscar.onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); };
+    buscar.oninput = filtro.onchange = () => { actualizar(); lista.scrollTop = 0; };
+    actualizar();
   });
 })();
 </script>

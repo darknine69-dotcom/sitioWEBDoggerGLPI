@@ -325,6 +325,13 @@ class ObservadorListaTest(TransactionTestCase):
         self.assertEqual(respuesta.context["total_tickets"], 1)
         self.assertEqual(respuesta.context["abiertos"], 1)
         self.assertEqual(respuesta.context["mi_lista_total"], 1)
+        self.assertContains(respuesta, '<polyline fill="none"', count=6)
+        self.assertContains(respuesta, '?indicador=abiertos#personas')
+        self.assertEqual(respuesta.context["total_zonas"], ZonaObservador.objects.filter(observador=self.observador).count())
+        Usuario.objects.create_user(email="inactiva@x.com", nombre="Sin tickets", rol=Usuario.Rol.USUARIO, ubicacion="Zona Uno")
+        filtrada = self.client.get(reverse("tickets:obs_panel"), {"indicador": "abiertos"})
+        self.assertEqual(filtrada.context["total_personas"], 2)
+        self.assertEqual([f["email"] for f in filtrada.context["personas"]], ["ana@x.com"])
         clases = set(re.findall(r"dash-hov-[a-z]+", respuesta.content.decode()))
         self.assertEqual(
             clases,
@@ -384,6 +391,11 @@ class ObservadorListaTest(TransactionTestCase):
         self.assertEqual(respuesta.context["total_tickets"], 3)
         self.assertEqual(respuesta.context["total_vencidos"], 1)
         self.assertEqual(respuesta.context["total_incidentes"], 1)
+        series = respuesta.context["monitor_kpi_series"]
+        for clave, total in (("zonas", 1), ("tickets", 3), ("cuentas", 2), ("ans", 1),
+                             ("por_vencer", respuesta.context["total_por_vencer"])):
+            self.assertEqual(len(series[clave]["labels"]), 7)
+            self.assertEqual(sum(series[clave]["values"]), total, clave)
         grupo = next(
             grupo for grupo in respuesta.context["grupos"]
             if grupo["zona"] == zona

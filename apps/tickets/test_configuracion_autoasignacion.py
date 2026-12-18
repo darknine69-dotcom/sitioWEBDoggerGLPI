@@ -42,7 +42,28 @@ class PantallaAutoasignacionTests(TransactionTestCase):
         self.assertNotContains(self.client.get(reverse("accounts:ajustes")), f'href="{self.url}"')
         self.assertEqual(self.client.get(self.url).status_code, 403)
 
-    def test_admin_no_superusuario_no_puede_activar_motor(self):
+    def test_admin_base_puede_activar_motor(self):
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(self.url), 'value="activar"')
+        with patch.object(connection.features, "has_select_for_update", True), patch.object(connection.ops, "for_update_sql", return_value=""):
+            self.assertEqual(self.client.post(self.url, {"accion": "activar"}).status_code, 302)
+        self.assertTrue(ConfiguracionAutoasignacion.objects.get(pk=1).activa)
+
+    def test_zonas_con_puntos_cuentas_y_zonas_vacias(self):
+        from apps.tickets.models import ZonaObservador, ElementoMiLista
+        obs = get_user_model().objects.create_user("obs@example.com", "Obs", "clave", rol="observador")
+        cuenta = get_user_model().objects.create_user("pdv@example.com", "Caja", "clave", rol="usuario")
+        zona = ZonaObservador.objects.create(observador=obs, nombre="Zona A")
+        ZonaObservador.objects.create(observador=obs, nombre="Zona B")
+        ElementoMiLista.objects.create(observador=obs, zona=zona, punto=self.punto, usuario=cuenta)
+        self.client.force_login(self.admin)
+        respuesta = self.client.get(self.url)
+        self.assertContains(respuesta, "Zona B")
+        self.assertContains(respuesta, f'data-zones="{zona.pk}"', count=2)
+
+    def test_admin_temporal_no_puede_activar_motor(self):
+        self.admin.rol_base = "tecnico"
+        self.admin.save(update_fields=["rol_base"])
         self.client.force_login(self.admin)
         respuesta = self.client.get(self.url)
         self.assertNotContains(respuesta, 'value="activar"')

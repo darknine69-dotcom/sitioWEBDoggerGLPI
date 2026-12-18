@@ -1,10 +1,13 @@
 from django.urls import path
 
-from . import views
+from . import views, push
 
 app_name = "notificaciones"
 
 urlpatterns = [
+    path("push/", push.suscripcion, name="push"),
+    path("worker.js", push.worker, name="worker"),
+    path("dogger.webmanifest", push.manifest, name="manifest"),
     path("", views.centro, name="centro"),
     path("leer-todas/", views.leer_todas_centro, name="leer_todas_centro"),
     path("alertas/", views.alertas_operativas, name="alertas_operativas"),

@@ -91,11 +91,11 @@
   };
   document.querySelectorAll('[data-pv-spark]').forEach(node => {
     const item = (data.kpis || []).find(kpi => kpi.key === node.dataset.pvSpark);
-    if (!item || !item.serie || !item.serie.some(Boolean)) {
+    if (!item || !item.serie || !item.serie.length) {
       node.innerHTML = '<span class="pv-spark-empty">Sin datos históricos</span>';
       return;
     }
-    const title = item.serie.map((value, index) => `${data.etiquetas[index]}: ${value}`).join('\n');
+    const title = item.serie.map((value, index) => `${(item.etiquetas || data.etiquetas)[index]}: ${value}`).join('\n');
     const max = Math.max(...item.serie, 1);
     const dots = item.serie.map((value, index) => {
       const x = index * (100 / Math.max(item.serie.length - 1, 1));
@@ -106,7 +106,7 @@
     node.innerHTML = `<svg viewBox="0 0 100 48" preserveAspectRatio="none" role="img"><title>${esc(title)}</title><polygon class="pv-spark-fill" points="0,44 ${seriesPoints} 100,44"></polygon><polyline vector-effect="non-scaling-stroke" points="${seriesPoints}"></polyline></svg>${dots}`;
     bindChartDetails(node, node.querySelectorAll('.pv-spark-dot[data-index]'), dot => {
       const index = Number(dot.dataset.index);
-      return {title: data.etiquetas[index] || '', value: `${item.serie[index]} tickets`, meta: item.titulo || ''};
+      return {title: (item.etiquetas || data.etiquetas)[index] || '', value: `${item.serie[index]} tickets`, meta: item.titulo || ''};
     });
   });
   const donut = document.querySelector('[data-pv-donut]');

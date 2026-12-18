@@ -26,6 +26,33 @@ class BackupsTest(TestCase):
             self.assertEqual(b"".join(archivo.streaming_content), b"backup-de-prueba")
             self.assertEqual(self.client.post(reverse("tickets:descargar_backup", args=["secreto.txt"]), {"password": "pass"}).status_code, 404)
 
+    def test_confirmacion_cuenta_y_bloqueo(self):
+        from django.contrib.messages import get_messages
+        from apps.accounts.seguridad import limpiar
+        from .models import TrabajoBackup
+        identidad = f'backup:{self.admin.pk}'
+        limpiar('backup', identidad)
+        self.addCleanup(limpiar, 'backup', identidad)
+        self.client.force_login(self.admin)
+        crear = reverse('tickets:crear_backup')
+        descargar = reverse('tickets:descargar_backup', args=['copia.zip'])
+        def aviso(url, **datos):
+            response = self.client.post(url, datos)
+            return str(list(get_messages(response.wsgi_request))[-1])
+        self.assertIn('No se recibió', aviso(crear))
+        self.assertIn('Escribe', aviso(descargar, password='   '))
+        with patch('apps.tickets.views_backups.disponible', return_value=True):
+            self.client.post(crear, dict(password=' pass ', tipo='media', destino='windows', zip_protegido='1'))
+            self.assertEqual(TrabajoBackup.objects.count(), 1)
+        with TemporaryDirectory() as carpeta, patch.dict('os.environ', DOGGER_BACKUP_DIR=carpeta):
+            Path(carpeta, 'copia.zip').write_bytes(b'prueba')
+            r = self.client.post(descargar, {'password':'pass '})
+            self.assertEqual(b''.join(r.streaming_content), b'prueba')
+            for _ in range(4):
+                self.assertIn('incorrecta', aviso(crear, password='mal'))
+            self.assertIn('15 minutos', aviso(descargar, password='mal'))
+            self.assertIn('15 minutos', aviso(descargar, password='pass'))
+
     def test_destinos_y_confirmacion(self):
         from apps.tickets.models import TrabajoBackup
         self.client.force_login(self.admin)

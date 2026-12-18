@@ -78,6 +78,10 @@ class BotonCambiarRolTest(TestCase):
             html.index('class="profile-menu-switch"'),
         )
         self.assertNotIn('class="profile-role-return"', html)
+        tarjetas = html.split('class="profile-menu-cards">', 1)[1].split('</div>', 1)[0]
+        self.assertIn('Cambio de rol', tarjetas)
+        self.assertIn(reverse("accounts:ajustes"), tarjetas)
+        self.assertEqual(html.count('class="profile-menu-switch"'), 1)
 
     def test_la_ventana_ofrece_los_cuatro_roles(self):
         self._encender()

@@ -29,6 +29,8 @@
 .rpt-kpis .dash-stat-trend { top:64px!important; right:17px!important; min-width:0!important; padding:4px 7px!important; }
 .rpt-kpis .dash-stat-trend b { display:block; font-size:11px!important; font-weight:600!important; }.rpt-kpis .dash-stat-trend small { display:block!important; margin-top:2px; color:#64748B!important; font:400 8px/1 var(--font-sans)!important; white-space:nowrap; }
 .rpt-kpi-spark { position:absolute; top:108px; right:20px; left:20px; height:36px; color:var(--kpi-color); }.rpt-kpi-spark svg { display:block; width:100%; height:100%; overflow:visible; }.rpt-kpi-spark .spark-fill { fill:currentColor; opacity:.12; }.rpt-kpi-spark .spark-line { fill:none; stroke:currentColor; stroke-width:2.25; stroke-linecap:round; stroke-linejoin:round; }.rpt-kpi-spark .spark-dot { fill:currentColor; opacity:.65; }.rpt-kpi-spark.is-empty { display:grid; place-items:center start; color:#94A3B8; font:400 11px/1 var(--font-sans); }
+.rpt-kpis .rpt-kpi-spark small { display:block;font-size:11px;line-height:14px;white-space:nowrap;color:inherit; }
+.rpt-kpis .rpt-kpi-spark svg {height:26px}
 body[data-role] .page .rpt-kpis .dash-stat .rpt-kpi-spark { top:90px !important; bottom:auto !important; right:60px; height:40px !important; }
 body[data-role] .page .rpt-kpis .dash-stat:has(.rpt-kpi-spark) .dash-stat-hint { margin-top:78px; }
 @media(max-width:1199px){.rpt-kpis .dash-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:620px){.rpt-kpis .dash-stat-row{grid-template-columns:1fr!important;gap:16px!important}.rpt-kpis .dash-stat{height:184px!important;min-height:184px!important}}
@@ -570,7 +572,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="dash-stat-hint">{{ kpis.cerrados }} cerrados</span>
                 </span>
             </a>
-            <span class="dash-stat dash-hov-violet" title="Promedio calculado entre la creación y la resolución o cierre">
+            <span class="dash-stat dash-hov-violet" data-rpt-kpi="prom_h" title="Promedio calculado entre la creación y la resolución o cierre">
                 <span class="dash-stat-icon st-ic-tiempo">
                     <span class="dash-stat-value">{% if kpis.prom_h is not None %}{{ kpis.prom_h|floatformat:-2 }} h{% else %}—{% endif %}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-clock"/></svg></span>
@@ -580,7 +582,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="dash-stat-hint">Promedio del período</span>
                 </span>
             </span>
-            <a class="dash-stat dash-hov-sla-ok" href="{% url 'tickets:lista' %}" title="Tickets en curso dentro del tiempo límite de atención">
+            <a class="dash-stat dash-hov-sla-ok" data-rpt-kpi="sla_ok" href="{% url 'tickets:lista' %}" title="Tickets en curso dentro del tiempo límite de atención">
                 <span class="dash-stat-icon st-ic-sla-ok">
                     <span class="dash-stat-value st-sla-ok">{{ kpis.sla_ok }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-check"/></svg></span>
@@ -590,7 +592,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="dash-stat-hint">{{ kpis.pct_sla }}% en plazo</span>
                 </span>
             </a>
-            <a class="dash-stat dash-hov-sla-no" href="{% url 'tickets:lista' %}" title="Tickets en curso por fuera del tiempo límite de atención">
+            <a class="dash-stat dash-hov-sla-no" data-rpt-kpi="sla_no" href="{% url 'tickets:lista' %}" title="Tickets en curso por fuera del tiempo límite de atención">
                 <span class="dash-stat-icon st-ic-sla-no">
                     <span class="dash-stat-value st-sla-no">{{ kpis.sla_no }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-alert"/></svg></span>
@@ -600,7 +602,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="dash-stat-hint">por fuera del plazo</span>
                 </span>
             </a>
-            <a class="dash-stat dash-hov-users" href="{% url 'tickets:usuarios' %}" title="Usuarios con tickets en el período filtrado">
+            <a class="dash-stat dash-hov-users" data-rpt-kpi="usuarios" href="{% url 'tickets:usuarios' %}" title="Usuarios con tickets en el período filtrado">
                 <span class="dash-stat-icon st-ic-usuarios">
                     <span class="dash-stat-value">{{ usuarios|length }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-users"/></svg></span>
@@ -610,7 +612,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="dash-stat-hint">Con solicitudes en el período</span>
                 </span>
             </a>
-            <a class="dash-stat dash-hov-tecnicos" href="{% url 'tickets:usuarios' %}?rol=tecnico" title="Técnicos con tickets en el período filtrado">
+            <a class="dash-stat dash-hov-tecnicos" data-rpt-kpi="tecnicos" href="{% url 'tickets:usuarios' %}?rol=tecnico" title="Técnicos con tickets en el período filtrado">
                 <span class="dash-stat-icon st-ic-tecnicos">
                     <span class="dash-stat-value">{{ total_tecnicos }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-wrench"/></svg></span>
@@ -822,9 +824,12 @@ html[data-theme="dark"] :is(.rpt-tech-select,.rpt-user-select) select { border-c
     var source = document.getElementById("rptKpiHistorico");
     if (!source) return;
     var history = JSON.parse(source.textContent || "{}");
-    var labels = history.labels || [], series = history.series || {}, trends = history.tendencias || {};
+    var series = history.series || {}, trends = history.tendencias || {};
     document.querySelectorAll("[data-rpt-kpi]").forEach(function (card) {
         var key = card.dataset.rptKpi, values = series[key], trend = trends[key];
+        var labels = history.fechas[key];
+        var colors = {total:'#2563eb',abiertas:'#ef4444',progreso:'#e99309',resueltas:'#059669',prom_h:'#8b5cf6',sla_ok:'#16a34a',sla_no:'#e11d48',usuarios:'#0891b2',tecnicos:'#6366f1'};
+        var unit = {prom_h:'h',usuarios:'usuarios',tecnicos:'t?cnicos'}[key] || 'tickets';
         if (trend) {
             var chip = document.createElement("span");
             chip.className = "dash-stat-trend " + trend.clase;
@@ -834,15 +839,17 @@ html[data-theme="dark"] :is(.rpt-tech-select,.rpt-user-select) select { border-c
         }
         var spark = document.createElement("span");
         spark.className = "rpt-kpi-spark";
-        if (!Array.isArray(values) || !values.some(function (value) { return value > 0; })) {
-            spark.classList.add("is-empty"); spark.textContent = "Sin actividad en 7 días"; card.appendChild(spark); return;
-        }
-        var max = Math.max.apply(null, values.concat([1]));
+        spark.style.color = colors[key];
+        var max = Math.max.apply(null, values) || 1;
         var points = values.map(function (value, index) { return [index * (236 / Math.max(1, values.length - 1)) + 2, 33 - value / max * 26]; });
         if (points.length === 1) points.push([238, points[0][1]]);
         var coords = points.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
         var last = points[points.length - 1], gradient = 'rpt-spark-gradient-' + key;
         spark.innerHTML = '<svg viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + gradient + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="0.3"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><polygon class="spark-fill" style="fill:url(#' + gradient + ');opacity:1" points="2,36 ' + coords + ' 238,36"/><polyline class="spark-line" style="stroke-width:1.75" vector-effect="non-scaling-stroke" points="' + coords + '"/><circle cx="' + last[0] + '" cy="' + last[1] + '" r="2" fill="currentColor"/></svg>';
+        spark.querySelector('svg').style.color = colors[key];
+        var period = document.createElement('small');
+        period.textContent = labels[0] + ' ? ' + labels[6];
+        spark.prepend(period);
         card.appendChild(spark);
         var tooltip = document.createElement('span');
         tooltip.className = 'rpt-spark-tooltip';
@@ -855,7 +862,7 @@ html[data-theme="dark"] :is(.rpt-tech-select,.rpt-user-select) select { border-c
         spark.setAttribute('aria-label', 'Gráfica de ' + (card.dataset.rptKpi || 'tickets') + '. Usa las flechas para consultar los valores por fecha.');
         function showPoint(index) {
             activePoint = Math.max(0, Math.min(values.length - 1, index));
-            tooltip.textContent = (labels[activePoint] || 'Día ' + (activePoint + 1)) + ': ' + values[activePoint] + (values[activePoint] === 1 ? ' ticket' : ' tickets');
+            tooltip.textContent = (labels[activePoint] || 'Día ' + (activePoint + 1)) + ': ' + values[activePoint] + ' ' + (values[activePoint] === 1 ? unit.replace(/s$/, '') : unit);
             tooltip.hidden = false;
             var rect = spark.getBoundingClientRect();
             var x = rect.left + (values.length > 1 ? activePoint / (values.length - 1) : .5) * rect.width;

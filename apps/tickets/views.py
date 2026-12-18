@@ -1021,20 +1021,7 @@ def _punto_venta_panel_datos(usuario, zona_context):
         solicitante_email=usuario.email
     ).order_by("fecha_creacion"))
     resultados_ans = evaluar_lote(tickets, permitir_provisional=True)
-    # Las series cubren las siete fechas reales más recientes con actividad.
-    # Así no se muestra un gráfico vacío cuando los tickets son anteriores
-    # a la semana actual.
-    dias = sorted({timezone.localtime(t.fecha_creacion).date() for t in tickets})[-7:]
-
-    def contar(clave, fecha):
-        if clave == "solicitudes":
-            return sum(timezone.localtime(t.fecha_creacion).date() == fecha for t in tickets)
-        estados = {
-            "abiertas": (Ticket.Estado.ABIERTO,),
-            "progreso": (Ticket.Estado.EN_PROGRESO,),
-            "resueltas": (Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO),
-        }
-        return sum(t.estado in estados[clave] and timezone.localtime(t.fecha_creacion).date() == fecha for t in tickets)
+    actividad = _actividad_personal(tickets)
 
     estados = {
         "abiertos": sum(t.estado == Ticket.Estado.ABIERTO for t in tickets),
@@ -1053,14 +1040,16 @@ def _punto_venta_panel_datos(usuario, zona_context):
     )
     kpis = [{"key": clave, "titulo": titulo, "valor": valor, "icono": icono,
              "tono": tono, "detalle": detalle, "url": url,
-            "serie": [contar(clave, dia) for dia in dias]}
+            "serie": actividad["series"][clave], "etiquetas": actividad["fechas"][clave]}
             for clave, titulo, valor, icono, tono, detalle, url in definiciones]
     categorias = Counter(t.categoria.nombre if t.categoria else "Sin categoría" for t in tickets)
     puntos = Counter(t.solicitante_punto or "Sin punto" for t in tickets)
     categorias_por_estado = {}
     for estado in ("", Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO,
                    Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO):
-        filtrados = tickets if not estado else [t for t in tickets if t.estado == estado]
+        filtrados = tickets if not estado else [
+            t for t in tickets if (t.fue_resuelto if estado == Ticket.Estado.RESUELTO else t.estado == estado)
+        ]
         conteo = Counter(t.categoria.nombre if t.categoria else "Sin categoría" for t in filtrados)
         categorias_por_estado[estado or "todos"] = [
             {"nombre": nombre, "total": total}
@@ -1136,7 +1125,7 @@ def _punto_venta_panel_datos(usuario, zona_context):
         "kpis": kpis,
         "total": len(tickets),
         "estados": estados,
-        "etiquetas": [dia.strftime("%d/%m") for dia in dias],
+        "etiquetas": actividad["fechas"]["solicitudes"],
         "categorias": [{"nombre": nombre, "total": total} for nombre, total in categorias.most_common(6)],
         "categorias_por_estado": categorias_por_estado,
         "puntos": [{"nombre": nombre, "total": total} for nombre, total in puntos.most_common()],
@@ -1238,10 +1227,12 @@ def _reportes_filtros(request):
     }, qs
 
 
-def _reportes_metricas_kpis(tickets):
+def _reportes_metricas_kpis(tickets, *, historico=None):
     tickets = list(tickets)
     guardados = [ticket for ticket in tickets if not ticket._state.adding]
     resultados_ans = evaluar_lote(guardados) if guardados else {}
+    if historico is not None:
+        _reportes_series_diarias(tickets, resultados_ans, historico)
     abiertos = en_progreso = resueltos = cerrados = 0
     vencidos = sla_ok = sla_no = 0
     horas_resolucion = 0.0
@@ -1283,6 +1274,52 @@ def _reportes_metricas_kpis(tickets):
         "prom_h": round(horas_resolucion / cierres_con_tiempo, 2) if cierres_con_tiempo else None,
         "pct_resueltos": round(resueltos / total * 100) if total else 0,
     }
+
+
+def _reportes_series_diarias(tickets, resultados, historico):
+    """Agrupa la selección por creación; resolución y duración usan el día final."""
+    from collections import defaultdict
+
+    datos = {k: Counter() for k in ("total", "abiertas", "progreso", "resueltas", "sla_ok", "sla_no")}
+    usuarios, tecnicos = defaultdict(set), defaultdict(set)
+    horas, cierres = Counter(), Counter()
+    for t in tickets:
+        dia = timezone.localdate(t.fecha_creacion)
+        datos["total"][dia] += 1
+        if t.estado == Ticket.Estado.ABIERTO:
+            datos["abiertas"][dia] += 1
+        elif t.estado == Ticket.Estado.EN_PROGRESO:
+            datos["progreso"][dia] += 1
+        if t.fue_resuelto:
+            datos["resueltas"][timezone.localdate(t.fecha_resolucion or t.fecha_cierre or t.fecha_creacion)] += 1
+        estado = resultados[t.pk].estado
+        if estado in ("vencido", "incumplido"):
+            datos["sla_no"][dia] += 1
+        elif estado in ("vigente", "por_vencer", "cumplido"):
+            datos["sla_ok"][dia] += 1
+        correo = (t.solicitante_email or "").strip().lower()
+        nombre = t.solicitante_nombre or t.solicitante_email or "Anónimo"
+        usuarios[dia].add(("correo", correo) if correo else ("nombre", nombre.strip().casefold()))
+        if t.tecnico_asignado_id:
+            tecnicos[dia].add(t.tecnico_asignado_id)
+        final = t.fecha_finalizacion
+        if final and final >= t.fecha_creacion:
+            fecha = timezone.localdate(final)
+            horas[fecha] += (final - t.fecha_creacion).total_seconds() / 3600
+            cierres[fecha] += 1
+    datos["prom_h"] = {d: round(horas[d] / n, 2) for d, n in cierres.items()}
+    datos["usuarios"] = {d: len(ids) for d, ids in usuarios.items()}
+    datos["tecnicos"] = {d: len(ids) for d, ids in tecnicos.items()}
+    hoy = timezone.localdate()
+    historico["fechas"] = {}
+    for clave, valores in datos.items():
+        ultimo = max(valores, default=hoy)
+        fin = ultimo if ultimo < hoy - timedelta(days=6) or ultimo > hoy else hoy
+        dias = [fin - timedelta(days=i) for i in reversed(range(7))]
+        historico["series"][clave] = [valores.get(d, 0) for d in dias]
+        historico["fechas"][clave] = [d.strftime("%d/%m/%Y") for d in dias]
+        if fin != hoy:
+            historico["tendencias"].pop(clave, None)
 
 
 def _reportes_metricas_tecnicos(tickets):
@@ -1452,7 +1489,7 @@ def reportes(request):
     tickets = list(qs.order_by("fecha_creacion"))
     kpi_historico = _ticket_kpis_historico(qs)
 
-    kpis = _reportes_metricas_kpis(tickets)
+    kpis = _reportes_metricas_kpis(tickets, historico=kpi_historico)
     tecnicos = _reportes_metricas_tecnicos(tickets)
     usuarios = _reportes_metricas_usuarios(tickets)
     graficos = _reportes_graficos(tickets)
@@ -4265,8 +4302,9 @@ def _dashboard_filtros(request, fecha_campo="fecha_creacion"):
     if punto:
         qs = qs.filter(solicitante_punto=punto)
     return {
-        "periodo": periodo, "estado": estado, "prioridad": prioridad,
-        "categoria": categoria, "tecnico": tecnico, "punto": punto,
+        "periodo": periodo, "estado": estado if estado in dict(Ticket.Estado.choices) else "",
+        "prioridad": prioridad if prioridad in dict(Ticket.Prioridad.choices) else "",
+        "categoria": categoria if categoria.isdigit() else "", "tecnico": tecnico if tecnico.isdigit() else "", "punto": punto,
     }, qs
 
 
@@ -4374,23 +4412,21 @@ def _dashboard_metricas(tickets, *, evaluacion_ans=None):
     }
 
 
-def _dashboard_sparks(tickets, dias=7, *, evaluacion_ans=None):
+def _dashboard_sparks(tickets, dias=7, *, evaluacion_ans=None, etiquetas=None):
     """Series históricas derivadas exclusivamente de fechas reales de tickets."""
     inicio = timezone.localdate() - timedelta(days=dias - 1)
     fechas = [inicio + timedelta(days=i) for i in range(dias)]
-    series = {"total": [0] * dias, "abiertos": [0] * dias, "progreso": [0] * dias,
-              "cerrados": [0] * dias, "vencidos": [0] * dias}
+    series = {"total": Counter(), "abiertos": Counter(), "progreso": Counter(),
+              "cerrados": Counter(), "vencidos": Counter()}
     for clave in ("sin_asignar", "urgentes", "altas", "sla_total", "pendientes", "vencidos_pendientes", "completados_actuales"):
-        series[clave] = [0] * dias
+        series[clave] = Counter()
     ahora_ans, pares_ans = _dashboard_evaluacion_ans(tickets) if evaluacion_ans is None else evaluacion_ans
     resultados_ans = {pk: par[0] for pk, par in pares_ans.items()}
     resultados_operativos = {pk: par[1] for pk, par in pares_ans.items()}
     for ticket in tickets:
         resultado_ans = resultados_ans[ticket.pk] if not ticket._state.adding else calcular_ans(ticket, ahora=ahora_ans)
-        fecha = _key_fecha(ticket.fecha_creacion)
-        if fecha not in fechas:
-            continue
-        indice = (fecha - inicio).days
+        fecha = timezone.localdate(ticket.fecha_creacion)
+        indice = fecha
         series["total"][indice] += 1
         activo = ticket.estado in (Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO)
         if activo:
@@ -4416,7 +4452,23 @@ def _dashboard_sparks(tickets, dias=7, *, evaluacion_ans=None):
             series["cerrados"][indice] += 1
         if resultado_ans.estado in ("vencido", "incumplido"):
             series["vencidos"][indice] += 1
+    if etiquetas is None:
+        return {k: [v[d] for d in fechas] for k, v in series.items()}
+    for clave, conteos in series.items():
+        etiquetas[clave], series[clave] = _semana_indicador(conteos)
     return series
+
+
+def _dashboard_cuentas():
+    cuentas = {"tecnicos": Counter(), "puntos": Counter()}
+    for rol, activo, fecha in User.objects.filter(rol__in=["usuario", "tecnico", "admin"]).values_list(
+            "rol", "activo", "fecha_creacion"):
+        if rol == "usuario" or activo:
+            cuentas["puntos" if rol == "usuario" else "tecnicos"][timezone.localdate(fecha)] += 1
+    series = {"fechas": {}}
+    for clave, conteos in cuentas.items():
+        series["fechas"][clave], series[clave] = _semana_indicador(conteos)
+    return {k: sum(v.values()) for k, v in cuentas.items()}, series
 
 
 def _dashboard_atencion(tickets, *, evaluacion_ans=None):
@@ -4433,13 +4485,9 @@ def _dashboard_atencion(tickets, *, evaluacion_ans=None):
     return pendientes[:8]
 
 
-def _dashboard_sparks_resueltos(qs):
-    inicio = timezone.localdate() - timedelta(days=6)
-    valores = [0] * 7
-    for fecha in qs.filter(estado__in=[Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO]).values_list("fecha_resolucion", flat=True):
-        dia = _key_fecha(fecha)
-        if dia and 0 <= (dia - inicio).days < 7:
-            valores[(dia - inicio).days] += 1
+def _dashboard_sparks_resueltos(qs, etiquetas):
+    fechas = qs.filter(estado__in=[Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO]).values_list("fecha_resolucion", flat=True)
+    etiquetas["resueltos_periodo"], valores = _semana_indicador(Counter(timezone.localdate(f) for f in fechas if f))
     return valores
 
 
@@ -4498,27 +4546,11 @@ def dashboard(request):
     _, resueltos_qs = _dashboard_filtros(request, fecha_campo="fecha_resolucion")
     stats["resueltos_periodo"] = resueltos_qs.filter(estado__in=[Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO]).count()
     stats["variacion_resueltos"] = _dashboard_comparacion_resueltos(request, filtros, stats["resueltos_periodo"])
-    ahora = timezone.now()
-    inicio_mes = ahora.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    inicio_mes_anterior = (inicio_mes - timedelta(days=1)).replace(day=1)
-
-    mes_actual = _dashboard_conteo_mes(tickets_qs.filter(fecha_creacion__gte=inicio_mes))
-    mes_anterior = _dashboard_conteo_mes(
-        tickets_qs.filter(
-            fecha_creacion__gte=inicio_mes_anterior,
-            fecha_creacion__lt=inicio_mes,
-        )
-    )
-
-    def variacion(actual, anterior):
-        if not anterior:
-            return {"texto": "Nuevo" if actual else "0%", "clase": "is-flat"}
-        cambio = round((actual - anterior) / anterior * 100)
-        if cambio > 0:
-            return {"texto": f"+{cambio}%", "clase": "is-up"}
-        if cambio < 0:
-            return {"texto": f"{cambio}%", "clase": "is-down"}
-        return {"texto": "0%", "clase": "is-flat"}
+    from urllib.parse import urlencode
+    filtros_lista = urlencode({
+        "rango": filtros["periodo"],
+        **{k: filtros[k] for k in ("categoria", "tecnico", "punto", "estado", "prioridad") if filtros[k]},
+    })
     tickets_abiertos_qs = tickets_qs.filter(estado__in=[Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO])
     tickets = list(
         tickets_abiertos_qs.annotate(
@@ -4529,20 +4561,8 @@ def dashboard(request):
     recientes_page = paginate_recent_tickets(request, tickets_qs, per_page=pp_recientes)
     dashboard_context = _build_dashboard_context(request, tickets)
     recientes = _adjuntar_solicitantes(recientes_page.object_list)
-    n_tecnicos = User.objects.filter(activo=True, rol__in=[User.Rol.TECNICO, User.Rol.ADMIN]).count()
-    n_puntos = User.objects.filter(rol=User.Rol.USUARIO).count()
-    # Solo se compara cuando la base conserva el evento histórico necesario.
-    # Técnicos, puntos y vencidos son estados actuales: no existe un snapshot
-    # histórico de ellos, por lo que mostrar un porcentaje sería inventarlo.
-    kpi_trends = [
-        variacion(mes_actual["total"], mes_anterior["total"]),
-        variacion(mes_actual["abiertos"], mes_anterior["abiertos"]),
-        variacion(mes_actual["progreso"], mes_anterior["progreso"]),
-        variacion(mes_actual["resueltos"], mes_anterior["resueltos"]),
-        None,
-        None,
-        None,
-    ]
+    cuentas, series_cuentas = _dashboard_cuentas()
+    n_tecnicos, n_puntos = cuentas["tecnicos"], cuentas["puntos"]
     return render(
         request,
         "tickets/dashboard.html",
@@ -4558,8 +4578,8 @@ def dashboard(request):
             "tecnicos_stats": _tecnicos_resumen(tickets_todos, evaluacion_ans=evaluacion_ans),
             "n_tecnicos": n_tecnicos,
             "n_puntos": n_puntos,
-            "kpi_trends": kpi_trends,
-            "kpi_sparks": {**_dashboard_sparks(tickets_todos, evaluacion_ans=evaluacion_ans), "resueltos_periodo": _dashboard_sparks_resueltos(resueltos_qs)},
+            "filtros_lista": filtros_lista,
+            "kpi_sparks": {**series_cuentas, **_dashboard_sparks(tickets_todos, evaluacion_ans=evaluacion_ans, etiquetas=series_cuentas["fechas"]), "resueltos_periodo": _dashboard_sparks_resueltos(resueltos_qs, series_cuentas["fechas"])},
             "atencion": _dashboard_atencion(tickets_todos, evaluacion_ans=evaluacion_ans),
             "filtros": filtros,
             "categorias_dashboard": Categoria.objects.filter(activo=True).order_by("nombre"),
@@ -4582,10 +4602,8 @@ def dashboard_data_api(request):
     _, resueltos_qs = _dashboard_filtros(request, fecha_campo="fecha_resolucion")
     metricas["resueltos_periodo"] = resueltos_qs.filter(estado__in=[Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO]).count()
     metricas["variacion_resueltos"] = _dashboard_comparacion_resueltos(request, filtros, metricas["resueltos_periodo"])
-    metricas["tecnicos"] = User.objects.filter(
-        activo=True, rol__in=[User.Rol.TECNICO, User.Rol.ADMIN]
-    ).count()
-    metricas["puntos"] = User.objects.filter(rol=User.Rol.USUARIO).count()
+    cuentas, series_cuentas = _dashboard_cuentas()
+    metricas.update(cuentas)
     tecnicos_stats = _tecnicos_resumen(tickets, evaluacion_ans=evaluacion_ans)
     busqueda = (request.GET.get("busqueda_equipo") or "").strip()[:150].casefold()
     coincidencias = {
@@ -4599,7 +4617,7 @@ def dashboard_data_api(request):
             and busqueda not in (tecnico["email"] or "").casefold())
     return JsonResponse({
         "kpis": metricas,
-        "sparks": {**_dashboard_sparks(tickets, evaluacion_ans=evaluacion_ans), "resueltos_periodo": _dashboard_sparks_resueltos(resueltos_qs)},
+        "sparks": {**series_cuentas, **_dashboard_sparks(tickets, evaluacion_ans=evaluacion_ans, etiquetas=series_cuentas["fechas"]), "resueltos_periodo": _dashboard_sparks_resueltos(resueltos_qs, series_cuentas["fechas"])},
         "charts": json.loads(_build_tecnico_dashboard(consulta=qs)),
         "tecnicos_html": render_to_string("tickets/_dashboard_tecnicos_rows.html", {"tecnicos_stats": tecnicos_stats}, request=request),
         "updated_at": timezone.localtime().strftime("%H:%M"),
@@ -4887,10 +4905,12 @@ def _ticket_kpis_historico(scope_qs):
     # El queryset de Reportes carga relaciones para tablas y gráficas. Esta
     # consulta histórica solo requiere campos del ticket; quitarlas antes de
     # usar `only()` evita diferir una FK que Django intentaría recorrer.
+    # Rangos locales sin DATE/CONVERT_TZ: MySQL compartido puede no tener tablas de zonas.
+    desde = timezone.make_aware(datetime.combine(inicio, datetime.min.time()))
     eventos = scope_qs.select_related(None).filter(
-        Q(fecha_creacion__date__gte=inicio)
-        | Q(fecha_resolucion__date__gte=inicio)
-        | Q(fecha_cierre__date__gte=inicio)
+        Q(fecha_creacion__gte=desde)
+        | Q(fecha_resolucion__gte=desde)
+        | Q(fecha_cierre__gte=desde)
     ).only("fecha_creacion", "fecha_resolucion", "fecha_cierre", "estado", "tecnico_asignado_id")
 
     def sumar(clave, momento):
@@ -4919,7 +4939,7 @@ def _ticket_kpis_historico(scope_qs):
     presion_por_dia = [set() for _ in fechas[7:]]
     presiones = TicketComentario.objects.filter(
         ticket_id__in=scope_qs.values("pk"), es_presion=True, es_interno=False,
-        fecha__date__gte=fechas[7], fecha__date__lte=hoy,
+        fecha__gte=desde + timedelta(days=7), fecha__lt=desde + timedelta(days=14),
     ).values_list("ticket_id", "fecha")
     for ticket_id, momento in presiones:
         dia = timezone.localtime(momento).date() if timezone.is_aware(momento) else momento.date()
@@ -4957,59 +4977,115 @@ def _ticket_kpis_historico(scope_qs):
     }
 
 
-def _tecnico_actividad_graficas(scope_qs):
-    """Últimos días con creación o resolución de tickets asignados."""
-    eventos = list(scope_qs.select_related(None).only("fecha_creacion", "fecha_resolucion", "fecha_cierre", "estado", "tecnico_asignado_id"))
-    fechas = sorted({dia for ticket in eventos for dia in (_key_fecha(ticket.fecha_creacion), _key_fecha(ticket.fecha_resolucion), _key_fecha(ticket.fecha_cierre)) if dia})[-7:]
-    series = {clave: [0] * len(fechas) for clave in ("total", "abiertas", "progreso", "resueltas", "cerradas", "sin_asignar")}
-    indices = {dia: i for i, dia in enumerate(fechas)}
-    for ticket in eventos:
-        creado, resuelto = _key_fecha(ticket.fecha_creacion), _key_fecha(ticket.fecha_resolucion)
-        if creado in indices:
-            i = indices[creado]
-            series["total"][i] += 1
-            if ticket.estado == Ticket.Estado.ABIERTO:
-                series["abiertas"][i] += 1
-            elif ticket.estado == Ticket.Estado.EN_PROGRESO:
-                series["progreso"][i] += 1
-            if ticket.estado in (Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO) and not ticket.tecnico_asignado_id:
-                series["sin_asignar"][i] += 1
-        if resuelto in indices:
-            series["resueltas"][indices[resuelto]] += 1
-        cerrado = _key_fecha(ticket.fecha_cierre)
-        if ticket.estado == Ticket.Estado.CERRADO and cerrado in indices:
-            series["cerradas"][indices[cerrado]] += 1
-    return {"labels": [dia.strftime("%d/%m/%Y") for dia in fechas], "series": series}
+def _semana_indicador(conteos):
+    hoy = timezone.localdate()
+    ultimo = max(conteos, default=hoy)
+    fin = ultimo if ultimo < hoy - timedelta(days=6) or ultimo > hoy else hoy
+    dias = [fin - timedelta(days=i) for i in reversed(range(7))]
+    return [d.strftime("%d/%m/%Y") for d in dias], [conteos[d] for d in dias]
+
+
+def _actividad_personal(tickets):
+    eventos = {k: Counter() for k in ("total", "abiertas", "progreso", "resueltas")}
+    for t in tickets:
+        dia = timezone.localdate(t.fecha_creacion)
+        eventos["total"][dia] += 1
+        if t.estado == Ticket.Estado.ABIERTO:
+            eventos["abiertas"][dia] += 1
+        elif t.estado == Ticket.Estado.EN_PROGRESO:
+            eventos["progreso"][dia] += 1
+        if t.fue_resuelto:
+            eventos["resueltas"][timezone.localdate(t.fecha_resolucion or t.fecha_cierre or t.fecha_creacion)] += 1
+    fechas, series = {}, {}
+    for key, conteos in eventos.items():
+        fechas[key], series[key] = _semana_indicador(conteos)
+    fechas["solicitudes"], series["solicitudes"] = fechas["total"], series["total"]
+    return {"labels": fechas["total"], "fechas": fechas, "series": series}
+
+
+def _graficas_bandeja(scope, stats, historico):
+    """Si no hay eventos recientes, mostrar siete días hasta el último evento real."""
+    from django.db.models import Max
+
+    pendientes = {k for k, n in stats.items() if n and not any(historico["series"][k])}
+    if not pendientes:
+        return
+    filtros = {
+        "total": Q(),
+        "abiertas": Q(estado=Ticket.Estado.ABIERTO),
+        "progreso": Q(estado=Ticket.Estado.EN_PROGRESO),
+        "sin_asignar": Q(tecnico_asignado__isnull=True,
+                         estado__in=[Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO]),
+        "resueltas": Q(fecha_resolucion__isnull=False) | Q(estado=Ticket.Estado.RESUELTO),
+        "cerradas": Q(estado=Ticket.Estado.CERRADO),
+    }
+    fechas = {
+        "cerradas": Coalesce("fecha_cierre", "fecha_creacion"),
+        "resueltas": Coalesce("fecha_resolucion", "fecha_cierre", "fecha_creacion"),
+    }
+    graficas = historico["anteriores"] = {}
+    for clave in pendientes:
+        if clave == "con_presion":
+            eventos = TicketComentario.objects.filter(
+                ticket_id__in=scope.values("pk"), es_presion=True, es_interno=False)
+            campo, identificador = "fecha", "ticket_id"
+        else:
+            eventos = scope.filter(filtros[clave])
+            campo, identificador = "fecha_creacion", "pk"
+            if clave in fechas:
+                eventos = eventos.annotate(dia_evento=fechas[clave])
+                campo = "dia_evento"
+        ultimo = eventos.aggregate(fin=Max(campo))["fin"]
+        if not ultimo:
+            continue
+        fin = timezone.localdate(ultimo)
+        inicio = fin - timedelta(days=6)
+        desde = timezone.make_aware(datetime.combine(inicio, datetime.min.time()))
+        registros = eventos.filter(**{campo + "__gte": desde, campo + "__lte": ultimo})
+        dias = [set() for _ in range(7)]
+        for pk, fecha in registros.order_by().values_list(identificador, campo).iterator():
+            dias[(timezone.localdate(fecha) - inicio).days].add(pk)
+        graficas[clave] = {
+            "labels": [(inicio + timedelta(days=i)).strftime("%d/%m/%Y") for i in range(7)],
+            "values": [len(dia) for dia in dias],
+        }
+        historico["tendencias"][clave] = None
 
 
 @staff_required
 def lista_tickets(request):
-    """Lista unificada de tickets: el admin ve todos, el técnico solo los suyos."""
+    """El t?cnico comparte la cola activa sin asignar, no la de otros t?cnicos."""
     es_admin = request.user.rol == "admin"
-    qs = Ticket.objects.select_related("categoria", "tecnico_asignado").annotate(
-        adjuntos_count=Count("adjuntos")
-    )
-    if not es_admin:
-        qs = qs.filter(tecnico_asignado=request.user)
+    mias = request.GET.get("mias", "") in ("1", "true", "on")
+    abiertos = [Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO]
+    disponibles = Q(estado__in=abiertos, tecnico_asignado__isnull=True)
+    scope_qs = Ticket.objects.all()
+    if mias:
+        scope_qs = scope_qs.filter(tecnico_asignado=request.user)
+    elif not es_admin:
+        scope_qs = scope_qs.filter(Q(tecnico_asignado=request.user) | disponibles)
 
-    scope_qs = Ticket.objects.all() if es_admin else qs
+    seguimiento = Exists(TicketComentario.objects.filter(
+        ticket_id=OuterRef("pk"), es_presion=True, es_interno=False,
+    ))
     stats = scope_qs.aggregate(
         total=Count("pk"),
         abiertas=Count("pk", filter=Q(estado=Ticket.Estado.ABIERTO)),
         progreso=Count("pk", filter=Q(estado=Ticket.Estado.EN_PROGRESO)),
-        # El chip cuenta lo mismo que el filtro "Resueltas": los que tienen
-        # la marca de resolución.
-        resueltas=Count("pk", filter=Q(fecha_resolucion__isnull=False)),
+        resueltas=Count("pk", filter=Q(fecha_resolucion__isnull=False) | Q(estado=Ticket.Estado.RESUELTO)),
         cerradas=Count("pk", filter=Q(estado=Ticket.Estado.CERRADO)),
+        sin_asignar=Count("pk", filter=disponibles),
     )
-    stats["sin_asignar"] = (
-        Ticket.objects.filter(
-            estado__in=[Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO],
-            tecnico_asignado__isnull=True,
-        ).count()
-    )
-    stats["con_presion"] = scope_qs.filter(comentarios__es_presion=True, comentarios__es_interno=False).values("pk").distinct().count()
+    stats["con_presion"] = scope_qs.filter(seguimiento).count()
     kpi_historico = _ticket_kpis_historico(scope_qs)
+    _graficas_bandeja(scope_qs, stats, kpi_historico)
+    if request.GET.get("solo_indicadores") == "1":
+        response = JsonResponse({"stats": stats, "historico": kpi_historico})
+        response["Cache-Control"] = "private, no-store"
+        return response
+    qs = scope_qs.select_related("categoria", "tecnico_asignado").annotate(
+        adjuntos_count=Count("adjuntos")
+    )
 
     estado = request.GET.get("estado", "").strip()
     prioridad = request.GET.get("prioridad", "").strip()
@@ -5027,15 +5103,13 @@ def lista_tickets(request):
     rango = request.GET.get("rango", "").strip()
     if rango not in dict(rangos_mis):
         rango = ""
-    mias = request.GET.get("mias", "") in ("1", "true", "on")
 
     def url_kpi(**cambios):
-        """Conserva los filtros de la bandeja al abrir un KPI."""
+        """Un indicador abre su conjunto completo, sin filtros residuales de la tabla."""
         parametros = request.GET.copy()
-        parametros.pop("page", None)
-        parametros.pop("estado", None)
-        parametros.pop("sv", None)
-        parametros.pop("presion", None)
+        for key in list(parametros):
+            if key not in ("per_page", "mias"):
+                parametros.pop(key)
         for clave, valor in cambios.items():
             parametros[clave] = valor
         query = parametros.urlencode()
@@ -5052,9 +5126,8 @@ def lista_tickets(request):
         "con_presion": url_kpi(presion="1"),
     }
 
-    abiertos = [Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO]
     if request.GET.get("presion") == "1":
-        qs = qs.filter(comentarios__es_presion=True, comentarios__es_interno=False).distinct()
+        qs = qs.filter(seguimiento)
     if sv == "pendientes":
         qs = qs.filter(estado__in=abiertos)
     elif sv == "completadas":
@@ -5082,10 +5155,10 @@ def lista_tickets(request):
             )
         except (TypeError, ValueError):
             pass
-    if mias:
-        qs = qs.filter(tecnico_asignado=request.user)
-
-    qs = _filtrar_estado(qs, estado)
+    if request.GET.get("origen_panel") == "1" and estado in dict(Ticket.Estado.choices):
+        qs = qs.filter(estado=estado)
+    else:
+        qs = _filtrar_estado(qs, estado)
     if prioridad:
         if prioridad == "alta,urgente":
             qs = qs.filter(
@@ -5117,14 +5190,31 @@ def lista_tickets(request):
             condicion = Q(codigo__iexact=q.upper()) | Q(titulo__icontains=q) | Q(solicitante_nombre__icontains=q)
         qs = qs.filter(condicion)
 
+    if sv in ("vencen-hoy", "vencidas"):
+        ahora = timezone.now()
+        resultados = evaluar_lote(list(qs), ahora=ahora, permitir_provisional=True)
+        hoy = timezone.localdate(ahora)
+        ids = [pk for pk, resultado in resultados.items()
+               if (resultado.estado == "vencido" if sv == "vencidas"
+                   else resultado.limite and timezone.localdate(resultado.limite) == hoy)]
+        qs = qs.filter(pk__in=ids)
+    if request.GET.get("fecha_resolucion_periodo") == "1":
+        qs = qs.filter(estado__in=[Ticket.Estado.RESUELTO, Ticket.Estado.CERRADO], fecha_resolucion__isnull=False)
+    if request.GET.get("prioridad_panel") in dict(Ticket.Prioridad.choices):
+        qs = qs.filter(prioridad=request.GET["prioridad_panel"])
     ans_filtro = request.GET.get('ans', '')
-    if ans_filtro not in ('dentro', 'vencidos', 'proximos', 'sin'):
+    if ans_filtro not in ('dentro', 'vencidos', 'proximos', 'sin', 'evaluables'):
         ans_filtro = ''
     if ans_filtro:
         candidatos = list(qs)
         _, resultados = _dashboard_evaluacion_ans(candidatos)
         grupos = {'dentro': ('vigente', 'cumplido'), 'proximos': ('por_vencer',), 'sin': ('sin_informacion',)}
-        ids = [t.pk for t in candidatos if (resultados[t.pk][0].estado not in ('vigente', 'cumplido', 'por_vencer', 'sin_informacion') if ans_filtro == 'vencidos' else resultados[t.pk][0].estado in grupos[ans_filtro])]
+        if ans_filtro == "evaluables":
+            ids = [t.pk for t in candidatos if resultados[t.pk][0].estado != "sin_informacion"]
+        elif ans_filtro == "vencidos":
+            ids = [t.pk for t in candidatos if resultados[t.pk][0].estado not in ("vigente", "cumplido", "por_vencer", "sin_informacion")]
+        else:
+            ids = [t.pk for t in candidatos if resultados[t.pk][0].estado in grupos[ans_filtro]]
         qs = qs.filter(pk__in=ids)
 
     # La bandeja prioriza densidad legible: cinco filas como valor inicial.
@@ -5141,29 +5231,6 @@ def lista_tickets(request):
 
     filtros_activos = any([estado, prioridad, categoria, tecnico, q, solicitante_email, zona, sv != "todas", rango, mias, ans_filtro, punto_dashboard])
     tickets = _adjuntar_solicitantes(page_obj.object_list)
-    if sv in ("vencen-hoy", "vencidas"):
-        tickets = list(tickets)
-        ahora = timezone.now()
-        resultados_ans = evaluar_lote(tickets, ahora=ahora, permitir_provisional=True)
-    if sv == "vencen-hoy":
-        inicio_hoy = timezone.localtime(ahora).replace(
-            hour=0, minute=0, second=0, microsecond=0
-        )
-        fin_hoy = inicio_hoy + timedelta(days=1)
-        tickets = [
-            t
-            for t in tickets
-            if t.estado in abiertos
-            and resultados_ans[t.pk].limite
-            and inicio_hoy <= resultados_ans[t.pk].limite < fin_hoy
-        ]
-    elif sv == "vencidas":
-        tickets = [
-            t
-            for t in tickets
-            if t.estado in abiertos
-            and resultados_ans[t.pk].estado == "vencido"
-        ]
     return render(
         request,
         "tickets/lista.html",
@@ -5195,7 +5262,7 @@ def lista_tickets(request):
             "ticket_kpi_historico": kpi_historico,
             "ticket_kpi_urls": kpi_urls,
             "total_resultados": (
-                len(tickets) if sv in ("vencen-hoy", "vencidas") else page_obj.paginator.count
+                page_obj.paginator.count
             ),
             "es_admin": es_admin,
             "per_page": pp_lista,
@@ -5939,17 +6006,21 @@ def panel_tecnico(request):
         qs = qs.filter(condicion)
 
     # Dashboard del técnico: resumen completo de SUS tickets (sin filtros de búsqueda)
-    base_qs = Ticket.objects.filter(tecnico_asignado=tecnico)
+    secundarias_comb = set(
+        TicketVinculo.objects.filter(tipo=TicketVinculo.Tipo.COMBINAR).values_list(
+            "ticket_secundario_id", flat=True
+        )
+    )
+    base_qs = Ticket.objects.filter(tecnico_asignado=tecnico).exclude(pk__in=secundarias_comb)
     stats = base_qs.aggregate(
         total=Count("id"),
         abiertos=Count("id", filter=Q(estado=Ticket.Estado.ABIERTO)),
         en_progreso=Count("id", filter=Q(estado=Ticket.Estado.EN_PROGRESO)),
-        resueltos=Count("id", filter=Q(fecha_resolucion__isnull=False)),
+        resueltos=Count("id", filter=Q(fecha_resolucion__isnull=False) | Q(estado=Ticket.Estado.RESUELTO)),
         cerrados=Count("id", filter=Q(estado=Ticket.Estado.CERRADO)),
     )
-    chart_context = _build_chart_context(
-        list(base_qs.select_related("categoria", "tecnico_asignado"))
-    )
+    tickets_panel = list(base_qs.select_related("categoria", "tecnico_asignado"))
+    chart_context = _build_chart_context(tickets_panel)
 
     # Las solicitudes finalizadas también se pueden consultar desde los filtros.
     cola_qs = (
@@ -6088,11 +6159,6 @@ def panel_tecnico(request):
         sv = "todas"
     # El contador de la pestana y la lista comparten queryset, asi el numero
     # siempre coincide con lo que se ve (el texto de busqueda no lo altera).
-    secundarias_comb = set(
-        TicketVinculo.objects.filter(tipo=TicketVinculo.Tipo.COMBINAR).values_list(
-            "ticket_secundario_id", flat=True
-        )
-    )
     mis_qs = Ticket.objects.select_related("categoria", "tecnico_asignado")
     if secundarias_comb:
         mis_qs = mis_qs.exclude(pk__in=secundarias_comb)
@@ -6228,7 +6294,7 @@ def panel_tecnico(request):
             "eventos_count": eventos_count,
             "stats": stats,
             "per_page": pp_mis,
-            "tecnico_kpi_historico": _tecnico_actividad_graficas(base_qs),
+            "tecnico_kpi_historico": _actividad_personal(tickets_panel),
             "per_page_sol": pp_sol,
             "dash_json": dash_json,
             "alcances_tortas": _ALCANCES_TORTAS,

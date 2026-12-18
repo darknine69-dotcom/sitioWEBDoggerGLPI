@@ -22,43 +22,59 @@
     {% else %}
 
     <div class="dash-stat-row dash-stat-row--mesas corp-anim" style="margin-bottom:18px">
-        <a class="dash-stat dash-hov-usuarios" href="{% url 'tickets:obs_usuarios' %}">
+        <a class="dash-stat dash-hov-usuarios" href="?indicador=personas#personas">
             <span class="dash-stat-icon">
                 <span class="dash-stat-value">{{ total_personas }}</span>
                 <span class="dash-stat-glyph"><svg class="icon"><use href="#i-users"/></svg></span>
             </span>
             <span class="dash-stat-body">
-                <span class="dash-stat-label">Puntos de venta</span>
+                <span class="dash-stat-label">Personas</span>
+                <svg role="img" viewBox="0 0 196 36" preserveAspectRatio="none" style="display:block;width:100%;height:32px;margin:5px 0" aria-label="Primer ticket o alta de cuenta sin tickets: {{ graficos.personas.detalle }}">
+                    <title>Primer ticket o alta de cuenta sin tickets: {{ graficos.personas.detalle }}</title>
+                    <polyline fill="none" stroke="#377bdc" stroke-width="2" vector-effect="non-scaling-stroke" points="{{ graficos.personas.puntos }}"/>
+                </svg>
                 <span class="dash-stat-hint">en tus puntos</span>
             </span>
         </a>
-        <a class="dash-stat dash-hov-total" href="{% url 'tickets:obs_monitoreo' %}">
+        <a class="dash-stat dash-hov-total" href="?indicador=tickets#personas">
             <span class="dash-stat-icon">
                 <span class="dash-stat-value">{{ total_tickets }}</span>
                 <span class="dash-stat-glyph"><svg class="icon"><use href="#i-ticket"/></svg></span>
             </span>
             <span class="dash-stat-body">
                 <span class="dash-stat-label">Tickets</span>
+                <svg role="img" viewBox="0 0 196 36" preserveAspectRatio="none" style="display:block;width:100%;height:32px;margin:5px 0" aria-label="Tickets por fecha de creación: {{ graficos.tickets.detalle }}">
+                    <title>Tickets por fecha de creación: {{ graficos.tickets.detalle }}</title>
+                    <polyline fill="none" stroke="#377bdc" stroke-width="2" vector-effect="non-scaling-stroke" points="{{ graficos.tickets.puntos }}"/>
+                </svg>
                 <span class="dash-stat-hint">en tus puntos</span>
             </span>
         </a>
-        <a class="dash-stat dash-hov-abiertos" href="{% url 'tickets:obs_usuarios' %}?estado=activos">
+        <a class="dash-stat dash-hov-abiertos" href="?indicador=abiertos#personas">
             <span class="dash-stat-icon st-ic-abiertos">
                 <span class="dash-stat-value st-abiertos">{{ abiertos|default:0 }}</span>
                 <span class="dash-stat-glyph"><svg class="icon"><use href="#i-alert"/></svg></span>
             </span>
             <span class="dash-stat-body">
                 <span class="dash-stat-label">Abiertos</span>
+                <svg role="img" viewBox="0 0 196 36" preserveAspectRatio="none" style="display:block;width:100%;height:32px;margin:5px 0" aria-label="Tickets por fecha de creación: {{ graficos.abiertos.detalle }}">
+                    <title>Tickets por fecha de creación: {{ graficos.abiertos.detalle }}</title>
+                    <polyline fill="none" stroke="#e49a13" stroke-width="2" vector-effect="non-scaling-stroke" points="{{ graficos.abiertos.puntos }}"/>
+                </svg>
                 <span class="dash-stat-hint">por atender</span>
             </span>
         </a>
-        <a class="dash-stat dash-hov-vencidos" href="{% url 'tickets:obs_usuarios' %}?estado=alerta">
+        <a class="dash-stat dash-hov-vencidos" href="?indicador=alertas#personas">
             <span class="dash-stat-icon st-ic-vencidos">
                 <span class="dash-stat-value st-vencidos">{{ personas_en_alerta }}</span>
                 <span class="dash-stat-glyph"><svg class="icon"><use href="#i-x-circle"/></svg></span>
             </span>
             <span class="dash-stat-body">
                 <span class="dash-stat-label">Incidencias</span>
+                <svg role="img" viewBox="0 0 196 36" preserveAspectRatio="none" style="display:block;width:100%;height:32px;margin:5px 0" aria-label="Último ticket en alerta por persona: {{ graficos.alertas.detalle }}">
+                    <title>Último ticket en alerta por persona: {{ graficos.alertas.detalle }}</title>
+                    <polyline fill="none" stroke="#ef4444" stroke-width="2" vector-effect="non-scaling-stroke" points="{{ graficos.alertas.puntos }}"/>
+                </svg>
                 <span class="dash-stat-hint">personas con alerta</span>
             </span>
         </a>
@@ -69,6 +85,10 @@
             </span>
             <span class="dash-stat-body">
                 <span class="dash-stat-label">Zonas</span>
+                <svg role="img" viewBox="0 0 196 36" preserveAspectRatio="none" style="display:block;width:100%;height:32px;margin:5px 0" aria-label="Zonas creadas: {{ graficos.zonas.detalle }}">
+                    <title>Zonas creadas: {{ graficos.zonas.detalle }}</title>
+                    <polyline fill="none" stroke="#8866db" stroke-width="2" vector-effect="non-scaling-stroke" points="{{ graficos.zonas.puntos }}"/>
+                </svg>
                 <span class="dash-stat-hint">bajo observación</span>
             </span>
         </a>
@@ -79,6 +99,10 @@
             </span>
             <span class="dash-stat-body">
                 <span class="dash-stat-label">Mi lista</span>
+                <svg role="img" viewBox="0 0 196 36" preserveAspectRatio="none" style="display:block;width:100%;height:32px;margin:5px 0" aria-label="Altas en seguimiento: {{ graficos.lista.detalle }}">
+                    <title>Altas en seguimiento: {{ graficos.lista.detalle }}</title>
+                    <polyline fill="none" stroke="#059669" stroke-width="2" vector-effect="non-scaling-stroke" points="{{ graficos.lista.puntos }}"/>
+                </svg>
                 <span class="dash-stat-hint">en seguimiento</span>
             </span>
         </a>
@@ -169,8 +193,9 @@
         </div>
     </section>
 
-    <section class="obs-bloque">
+    <section class="obs-bloque" id="personas">
         <h3 class="obs-bloque-titulo">Personas de esos puntos</h3>
+        {% if filtrado %}<a href="?indicador=#personas">Ver todas las personas</a>{% endif %}
         <div class="obs-tabla-wrap">
             <table class="obs-tabla">
                 <thead>

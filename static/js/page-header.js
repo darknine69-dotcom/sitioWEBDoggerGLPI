@@ -26,13 +26,13 @@
     });
     var nav = document.querySelector("[data-profile-breadcrumb]");
     if (!nav) return;
-    var secciones = { perfil:"Mi perfil", password:"Contraseña", ayuda:"Ayuda y tour", notificaciones:"Notificaciones", atajos:"Atajos", glpi:"GLPI", pagina:"Página" };
+    var secciones = { perfil:"Configuración", password:"Contraseña", ayuda:"Ayuda y tour", notificaciones:"Notificaciones", atajos:"Atajos", glpi:"GLPI", pagina:"Página" };
     function perfil() {
         nav.querySelectorAll("[data-profile-extra]").forEach(function (el) { el.remove(); });
         var key = location.hash.slice(1), texto = secciones[key];
-        if (!texto || key === "perfil" || !document.querySelector('[data-settings-panel="' + key + '"]')) { nav.querySelector("[data-current-crumb]").textContent = "Mi perfil"; return; }
+        if (!texto || key === "perfil" || !document.querySelector('[data-settings-panel="' + key + '"]')) { nav.querySelector("[data-current-crumb]").textContent = "Configuración"; return; }
         var actual = nav.querySelector("[data-current-crumb]"), enlace = document.createElement("a"), separador = document.createElement("span");
-        enlace.href = nav.dataset.profileUrl + "#perfil"; enlace.textContent = "Mi perfil"; enlace.dataset.profileExtra = "1";
+        enlace.href = nav.dataset.profileUrl + "#perfil"; enlace.textContent = "Configuración"; enlace.dataset.profileExtra = "1";
         separador.textContent = "›"; separador.setAttribute("aria-hidden", "true"); separador.dataset.profileExtra = "1";
         nav.insertBefore(enlace, actual); nav.insertBefore(separador, actual); actual.textContent = texto;
     }

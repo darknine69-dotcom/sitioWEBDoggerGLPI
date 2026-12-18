@@ -25,7 +25,7 @@ class EncabezadoGlobalTest(TransactionTestCase):
                 self.client.force_login(usuario)
                 response = self.client.get(reverse("accounts:ajustes"))
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(response, '<span aria-current="page" data-current-crumb>Mi perfil</span>')
+                self.assertContains(response, '<span aria-current="page" data-current-crumb>Configuración</span>')
                 self.assertContains(response, 'href="#i-user"')
                 self.assertEqual(response.content.count(b'data-profile-breadcrumb'), 1)
                 self.assertContains(response, "Sesión iniciada")

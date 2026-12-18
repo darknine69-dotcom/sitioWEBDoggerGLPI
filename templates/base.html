@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <link rel="manifest" href="{% url 'notificaciones:manifest' %}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Dogger · Mesa de Ayuda{% endblock %}</title>
@@ -62,6 +63,59 @@
         /* Los indicadores conservan sus datos y gráficas, sin comparativos. */
         .dash-stat-trend, .mon-kpi-trend, .pan-kpi-trend,
         .usr-kpi-trend, .pv-variation { display:none !important; }
+    </style>
+    <style>
+        #sidebar .sidebar-top { justify-content:center; padding:4px 8px; }
+        #sidebar .sidebar-brand { justify-content:center; width:100%; }
+        #sidebar .sidebar-logo { width:209px; height:185px; max-width:100%; object-fit:contain; }
+        @media (prefers-reduced-motion:no-preference) {
+            #sidebar .sidebar-logo {
+                transition:width .32s ease, height .32s ease;
+                animation:dogger-logo-in .36s ease-out;
+            }
+            #sidebar .sidebar-top { transition:padding .32s ease; }
+        }
+        @keyframes dogger-logo-in {
+            from { opacity:0; transform:translateY(-6px) scale(.88); }
+            to { opacity:1; transform:translateY(0) scale(1); }
+        }
+        #pageHeaderRow .header-brand-line { display:flex; align-items:center; gap:3px 10px; flex-wrap:wrap; }
+        #pageHeaderRow .header-brand-line .dogger-page-section { order:0; margin:0; }
+        #pageHeaderRow .helpdesk-brand { color:var(--text,#152039); font-size:clamp(16px,1.4vw,20px); font-weight:700; line-height:1.25; }
+        html[data-theme="dark"] #pageHeaderRow .helpdesk-brand { color:var(--dark-text,#f3f6fb); }
+        #sidebar .sidebar-nav { padding:6px 12px 18px; overflow-anchor:none; }
+        #sidebar .sidebar-group + .sidebar-group { margin-top:10px; padding-top:0; border:0; }
+        #sidebar .sidebar-group-title {
+            display:flex; align-items:center; gap:10px; margin:0 0 3px; padding:0 12px;
+            min-height:22px; font-size:11px; font-weight:700; letter-spacing:.08em;
+            white-space:nowrap; overflow:hidden; color:rgba(255,255,255,.82);
+        }
+        #sidebar .sidebar-group-title::after {
+            content:""; height:1px; flex:1; background:currentColor; opacity:.22;
+        }
+        #sidebar .sidebar-group:has(.is-active) .sidebar-group-title { color:#fff; }
+        #sidebar .sidebar-link.is-active { background:rgba(0,0,0,.18); color:#fff; font-weight:700; }
+        #sidebar .sidebar-link { min-height:42px; box-sizing:border-box; }
+        @media (min-width:1081px) {
+            html[data-navcompact="1"] #sidebar .sidebar-top { padding:8px 2px; }
+            html[data-navcompact="1"] #sidebar .sidebar-logo { width:72px; height:64px; }
+            html[data-navcompact="1"] #sidebar .sidebar-nav { padding:4px 8px 16px; }
+            html[data-navcompact="1"] #sidebar .sidebar-group-title { display:none; }
+            html[data-navcompact="1"] #sidebar .sidebar-group + .sidebar-group { margin-top:4px; }
+            html[data-navcompact="1"] #sidebar .sidebar-link { justify-content:center; padding:0; }
+            html[data-navcompact="1"] #sidebar .sidebar-count { left:50%; margin-left:3px; }
+        }
+        @media (min-width:1081px) and (prefers-reduced-motion:no-preference) {
+            html:not([data-navcompact="1"]) #sidebar :is(.sidebar-group-title,.sidebar-label) {
+                animation:sidebar-reveal .22s ease-out .1s backwards;
+            }
+            #sidebar .sidebar-settings:is(:hover,:focus-visible) .sidebar-ico { transform:rotate(45deg); }
+            #sidebar .sidebar-settings .sidebar-ico { transition:transform .25s ease; }
+        }
+        @keyframes sidebar-reveal {
+            from { opacity:0; transform:translateX(-5px); }
+            to { opacity:1; transform:translateX(0); }
+        }
     </style>
 </head>
 <body class="{% block body_class %}{% endblock %}" data-role="{% if request.user.is_authenticated %}{{ request.user.rol }}{% endif %}" data-tooltips="{% if request.user.tooltips_habilitado %}1{% else %}0{% endif %}"
@@ -224,9 +278,6 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
         <div class="sidebar-top">
             <a href="{% url 'tickets:portal' %}" class="sidebar-brand">
                 <img class="sidebar-logo" src="{% static 'images/dogger-transparente.png' %}" alt="Dogger">
-                <span class="sidebar-brand-txt">
-                    <strong>Mesa de Ayuda TI</strong>
-                </span>
             </a>
         </div>
 
@@ -403,6 +454,13 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                     <span class="sidebar-label">Consultar ticket HD</span>
                 </a>
             </div>
+            <div class="sidebar-group">
+                <p class="sidebar-group-title">Cuenta</p>
+                <a href="{% url 'accounts:ajustes' %}" class="sidebar-link sidebar-settings{% nav_active 'ajustes' %}"{% nav_current 'ajustes' %} data-title="Configuración" aria-label="Configuración">
+                    <svg class="sidebar-ico" aria-hidden="true"><use href="#i-settings"/></svg>
+                    <span class="sidebar-label">Configuración</span>
+                </a>
+            </div>
             {% if request.user.rol == 'tecnico' %}
             <div class="sidebar-foot">
                 <p class="sidebar-group-title">Tu calificación</p>
@@ -493,13 +551,13 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                             <small>{{ request.user.email }}</small>
                             <span class="profile-role-status"><span class="profile-current-role">{{ request.user.get_rol_display }}</span><span class="profile-session-status">✓ Activo</span></span>
                         </div>
-                        {% if request.user.cambio_rol_habilitado %}<div class="profile-role-actions"><button type="button" class="profile-menu-switch"><svg class="profile-role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="6" r="2.4"/><path d="M2.5 12v-.4a4 4 0 0 1 8 0v.4z"/><circle cx="17.5" cy="16" r="2.4"/><path d="M13.5 22v-.4a4 4 0 0 1 8 0v.4zM12 2.5a7 7 0 0 1 7 4.1m.6-2.1L19 6.6l-2.1-.7M12 21a7 7 0 0 1-7-4m-.6 2.1L5 17l2.1.7"/></svg>Cambiar rol</button>{% if request.user.rol_base and request.user.rol != request.user.rol_base %}<form method="post" action="{% url 'accounts:cambiar_rol' %}">{% csrf_token %}<input type="hidden" name="rol" value="{{ request.user.rol_base }}"><button type="submit" class="profile-role-return">Volver a {{ request.user.get_rol_base_display }}</button></form>{% endif %}</div>{% endif %}
+                        {% if request.user.cambio_rol_habilitado %}<div class="profile-role-actions">{% if request.user.rol_base and request.user.rol != request.user.rol_base %}<form method="post" action="{% url 'accounts:cambiar_rol' %}">{% csrf_token %}<input type="hidden" name="rol" value="{{ request.user.rol_base }}"><button type="submit" class="profile-role-return">Volver a {{ request.user.get_rol_base_display }}</button></form>{% endif %}</div>{% endif %}
                     </div>
                     {% if request.user.avatar %}<dialog class="profile-photo-preview" aria-label="Foto de perfil"><button type="button" class="profile-photo-close" aria-label="Cerrar foto">×</button><img src="{{ request.user.avatar.url }}" alt="Foto de perfil de {{ request.user.nombre }}"></dialog>{% endif %}
                     <div class="profile-menu-body">
                     <section class="profile-menu-section"><h3>Cuenta personal</h3><div class="profile-menu-cards">
-                        <a href="{% url 'accounts:ajustes' %}"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Mi perfil</a>
-                        <a href="{% url 'accounts:perfil' %}"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Configuración</a>
+                        {% if request.user.cambio_rol_habilitado %}<button type="button" class="profile-menu-switch"><svg class="profile-role-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="6" r="2.4"/><path d="M2.5 12v-.4a4 4 0 0 1 8 0v.4z"/><circle cx="17.5" cy="16" r="2.4"/><path d="M13.5 22v-.4a4 4 0 0 1 8 0v.4zM12 2.5a7 7 0 0 1 7 4.1m.6-2.1L19 6.6l-2.1-.7M12 21a7 7 0 0 1-7-4m-.6 2.1L5 17l2.1.7"/></svg>Cambio de rol</button>{% endif %}
+                        <a href="{% url 'accounts:ajustes' %}"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Configuración</a>
                     </div></section>
                     <section class="profile-menu-section"><h3>Preferencias</h3>
                         <div class="profile-menu-appearance"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>Apariencia</span><div class="profile-menu-themes" role="group" aria-label="Apariencia">
@@ -539,7 +597,14 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
             por el título, o al llegar con Tab, muestra en una burbuja el texto
             que tenía debajo. Cada vista lo escribe en header_desc; si no lo
             escribe, dogger.js quita el símbolo.{% endcomment %}
+            {% if request.user.is_authenticated %}
+            <div class="header-brand-line">
+                <strong class="helpdesk-brand">Mesa de Ayuda TI</strong>
+                <div class="dogger-page-section">{{ encabezado.seccion }}</div>
+            </div>
+            {% else %}
             <div class="dogger-page-section">{{ encabezado.seccion }}</div>
+            {% endif %}
             <h1>{% block header_icon %}{% endblock %}<span class="header-title-text">{% block header_title %}Mesa de Ayuda TI{% endblock %}</span></h1>
             <p class="dogger-page-description">{% block header_desc %}{% endblock %}</p>
             {% include 'components/page_header.html' %}

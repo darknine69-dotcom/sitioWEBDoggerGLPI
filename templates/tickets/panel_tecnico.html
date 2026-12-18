@@ -518,7 +518,7 @@ html[data-theme="dark"] .cola-solicitudes .cola-priority.baja { color:#93c5fd; }
 
     {% if vista == 'panel' %}
         <div class="dash-stat-row dash-stat-row--tec dash-stat-row--mesas">
-            <a class="dash-stat dash-hov-total" data-tec-spark="total" href="?vista=mis&amp;sv=todas&amp;rango=" title="Todos tus tickets asignados, de cualquier estado">
+            <a class="dash-stat dash-hov-total" data-tec-spark="total" href="?vista=mis&amp;mias=1&amp;sv=todas&amp;rango=" title="Todos tus tickets asignados, de cualquier estado">
                 <span class="dash-stat-icon">
                     <span class="dash-stat-value">{{ stats.total|default:0 }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-ticket"/></svg></span>
@@ -528,7 +528,7 @@ html[data-theme="dark"] .cola-solicitudes .cola-priority.baja { color:#93c5fd; }
                     <span class="dash-stat-hint">de cualquier estado</span>
                 </span>
             </a>
-            <a class="dash-stat dash-hov-abiertos" data-tec-spark="abiertas" href="?vista=mis&amp;estado=abierto&amp;rango=" title="Tus solicitudes recién creadas, pendientes de atención">
+            <a class="dash-stat dash-hov-abiertos" data-tec-spark="abiertas" href="?vista=mis&amp;mias=1&amp;estado=abierto&amp;rango=" title="Tus solicitudes recién creadas, pendientes de atención">
                 <span class="dash-stat-icon st-ic-abiertos">
                     <span class="dash-stat-value st-abiertos">{{ stats.abiertos|default:0 }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-alert"/></svg></span>
@@ -538,7 +538,7 @@ html[data-theme="dark"] .cola-solicitudes .cola-priority.baja { color:#93c5fd; }
                     <span class="dash-stat-hint">en espera de atención</span>
                 </span>
             </a>
-            <a class="dash-stat dash-hov-progreso" data-tec-spark="progreso" href="?vista=mis&amp;estado=en-progreso&amp;rango=" title="Tus solicitudes que ya estás atendiendo">
+            <a class="dash-stat dash-hov-progreso" data-tec-spark="progreso" href="?vista=mis&amp;mias=1&amp;estado=en-progreso&amp;rango=" title="Tus solicitudes que ya estás atendiendo">
                 <span class="dash-stat-icon st-ic-progreso">
                     <span class="dash-stat-value st-progreso">{{ stats.en_progreso|default:0 }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-wrench"/></svg></span>
@@ -548,7 +548,7 @@ html[data-theme="dark"] .cola-solicitudes .cola-priority.baja { color:#93c5fd; }
                     <span class="dash-stat-hint">siendo atendidos</span>
                 </span>
             </a>
-            <a class="dash-stat dash-hov-resueltos" data-tec-spark="resueltas" href="?vista=mis&amp;estado=resuelto&amp;rango=" title="Tus solicitudes ya resueltas">
+            <a class="dash-stat dash-hov-resueltos" data-tec-spark="resueltas" href="?vista=mis&amp;mias=1&amp;estado=resuelto&amp;rango=" title="Tus solicitudes ya resueltas">
                 <span class="dash-stat-icon st-ic-resueltos">
                     <span class="dash-stat-value st-resueltos">{{ stats.resueltos|default:0 }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-check-circle"/></svg></span>
@@ -1038,7 +1038,7 @@ html[data-theme="dark"] .cola-solicitudes .cola-priority.baja { color:#93c5fd; }
                         <td colspan="9">
                             {% if sv != 'todas' or rango or filtro_estado or q %}
                             No hay solicitudes con estos filtros.
-                            <a href="?vista=mis&amp;sv=todas&amp;rango=">Ver todas mis solicitudes</a>
+                            <a href="?vista=mis&amp;mias=1&amp;sv=todas&amp;rango=">Ver todas mis solicitudes</a>
                             {% else %}
                             No tienes solicitudes asignadas.
                             {% endif %}
@@ -1089,7 +1089,7 @@ html[data-theme="dark"] .cola-solicitudes .cola-priority.baja { color:#93c5fd; }
         <div class="table-empty">
             {% if sv != 'todas' or rango or filtro_estado or q %}
             <p>No hay solicitudes con estos filtros.</p>
-            <a class="btn btn-secondary btn-sm" href="?vista=mis&amp;sv=todas&amp;rango=">Ver todas mis solicitudes</a>
+            <a class="btn btn-secondary btn-sm" href="?vista=mis&amp;mias=1&amp;sv=todas&amp;rango=">Ver todas mis solicitudes</a>
             {% else %}
             <p>No tienes solicitudes asignadas.</p>
             {% endif %}
@@ -1273,13 +1273,13 @@ html[data-theme="dark"] .cola-solicitudes .cola-priority.baja { color:#93c5fd; }
     var source = document.getElementById('tecnicoKpiHistorico'); if (!source) return;
     var data = JSON.parse(source.textContent || '{}');
     document.querySelectorAll('[data-tec-spark]').forEach(function (card) {
-        var values = (data.series || {})[card.dataset.tecSpark], labels = data.labels || [];
+        var values = (data.series || {})[card.dataset.tecSpark], labels = (data.fechas || {})[card.dataset.tecSpark] || data.labels || [];
         if (!Array.isArray(values) || !values.length) return;
         var max = Math.max.apply(null, values.concat([1]));
         var points = values.map(function (value, i) { return (values.length === 1 ? 120 : 2 + i * 236 / (values.length - 1)) + ',' + (36 - value * 30 / max); }).join(' ');
         var last = points.split(' ').pop().split(',');
         var graph = document.createElement('span'); graph.className = 'tec-kpi-spark';
-        var isBars = card.dataset.tecSpark === 'abiertas' || card.dataset.tecSpark === 'resueltas';
+        var isBars = values.some(Boolean) && (card.dataset.tecSpark === 'abiertas' || card.dataset.tecSpark === 'resueltas');
         var graphic = isBars ? values.map(function (value, i) {
             var width = 240 / values.length, height = value ? Math.max(2, value * 34 / max) : 0;
             return '<rect x="' + (i * width + 2) + '" y="' + (39 - height) + '" width="' + Math.max(1, width - 4) + '" height="' + height + '" rx="2"/>';

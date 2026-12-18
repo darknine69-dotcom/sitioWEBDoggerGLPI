@@ -86,7 +86,7 @@ def _contacto(huella, aes):
                                       archivo=modo, detalle=ref)
 
 
-def mysql_blocks():
+def mysql_blocks(control=None):
     if connection.vendor != 'mysql':
         raise ValueError('Se requiere MySQL')
     with connection.cursor() as cursor:
@@ -119,10 +119,16 @@ def mysql_blocks():
         timer = threading.Timer(MAX_SEGUNDOS, proc.kill)
         timer.start()
         try:
+            if control is not None:
+                control.proc = proc
+                if control.stop.is_set():
+                    return
             yield from iter(lambda: proc.stdout.read(BLOCK), b'')
             if proc.wait():
                 raise RuntimeError('Volcado incompleto')
         finally:
+            if control is not None:
+                control.proc = None
             timer.cancel()
             if proc.poll() is None:
                 proc.kill()
@@ -158,10 +164,10 @@ def read_file(meta):
         yield from iter(lambda: f.read(BLOCK), b'')
 
 
-def sequence(kind):
+def sequence(kind, control=None):
     files = inventory(kind)
     if kind in ('db', 'full'):
-        yield 'database/database.sql', mysql_blocks()
+        yield 'database/database.sql', mysql_blocks(control) if control else mysql_blocks()
     for name, meta in files.items():
         yield name, read_file(meta)
     if inventory(kind) != files:

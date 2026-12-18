@@ -9,6 +9,41 @@ from django.db.models import Count, Q
 from django.shortcuts import redirect, render
 
 from .models import Categoria, ConfiguracionAutoasignacion, DecisionAutoasignacion, PerfilAutoasignacion, Punto, Ticket
+from .models import ZonaObservador
+
+
+def _opciones_perfil(form):
+    """Las zonas filtran miembros; se guardan las relaciones originales del motor."""
+    zonas = list(ZonaObservador.objects.select_related("observador").prefetch_related(
+        "elementos").order_by("nombre", "pk"))
+    miembros = {}
+    for zona in zonas:
+        for item in zona.elementos.all():
+            for tipo, valor in (("p", item.punto_id), ("u", item.usuario_id),
+                                ("email", (item.usuario_email or "").strip().casefold() if not item.usuario_id else "")):
+                if valor:
+                    miembros.setdefault((tipo, valor), set()).add(zona.pk)
+    filas = []
+    grupos = set()
+    categorias = []
+    for campo in ("puntos_cobertura", "cuentas_cobertura", "categorias"):
+        marcados = {str(pk) for pk in form[campo].value() or []}
+        for obj in form.fields[campo].queryset:
+            opcion = dict(campo=campo, pk=obj.pk, nombre=obj.nombre, marcada=str(obj.pk) in marcados,
+                          activa=obj.activo)
+            if campo == "categorias":
+                grupo = obj.grupo or "Sin grupo"
+                grupos.add(grupo)
+                categorias.append(dict(opcion, grupo=grupo))
+                continue
+            cuenta = campo == "cuentas_cobertura"
+            ids = miembros.get(("u" if cuenta else "p", obj.pk), set())
+            if cuenta:
+                ids = ids | miembros.get(("email", obj.email.strip().casefold()), set())
+                opcion.update(email=obj.email, direccion=obj.ubicacion, activa=obj.activo and obj.is_active and obj.rol == "usuario")
+            filas.append(dict(opcion, zonas=" ".join(map(str, sorted(ids)))))
+    return dict(zonas=zonas, ubicaciones=sorted(filas, key=lambda f: f["nombre"].casefold()),
+                especialidades=categorias, grupos=sorted(grupos))
 
 
 class ReglasForm(forms.ModelForm):
@@ -84,11 +119,12 @@ def configuracion_autoasignacion(request):
     reglas_form = ReglasForm(instance=config)
     editar_id = request.GET.get("tecnico", "")
     editar = PerfilAutoasignacion.objects.filter(tecnico_id=int(editar_id)).first() if editar_id.isdigit() else None
-    perfil_form = PerfilForm(instance=editar)
+    perfil_form = PerfilForm(instance=editar, initial={"tecnico": editar_id} if editar_id.isdigit() else None)
+    puede_activar = request.user.is_superuser or (request.user.rol_base or request.user.rol) == "admin"
     if request.method == "POST":
         accion = request.POST.get("accion")
         if accion == "activar":
-            if not request.user.is_superuser:
+            if not puede_activar:
                 raise PermissionDenied
             from django.db import connection
             if not connection.features.has_select_for_update:
@@ -99,7 +135,7 @@ def configuracion_autoasignacion(request):
                 actual = ConfiguracionAutoasignacion.objects.select_for_update().get(pk=actual.pk)
                 actual.activa = True
                 actual.save(update_fields=["activa"])
-            messages.warning(request, "Motor activado. La concurrencia en SQL Server aún debe validarse; verifica los perfiles habilitados y su cobertura.")
+            messages.success(request, "Motor de autoasignación activado.")
             return redirect("tickets:configuracion_autoasignacion")
         if accion == "desactivar":
             with transaction.atomic():
@@ -153,12 +189,8 @@ def configuracion_autoasignacion(request):
     for perfil in perfiles:
         perfil.carga_actual = cargas.get(perfil.tecnico_id, 0)
         perfil.ocupacion_actual = round(100 * perfil.carga_actual / perfil.capacidad, 1) if perfil.carga_actual is not None and perfil.capacidad else None
-    cuentas_seleccionadas = {str(valor) for valor in (perfil_form["cuentas_cobertura"].value() or [])}
-    cuentas_disponibles = list(perfil_form.fields["cuentas_cobertura"].queryset)
-    for cuenta in cuentas_disponibles:
-        cuenta.seleccionada_en_cobertura = str(cuenta.pk) in cuentas_seleccionadas
     return render(request, "tickets/configuracion_autoasignacion.html", {
         "config": config, "reglas_form": reglas_form, "perfil_form": perfil_form,
-        "perfiles": perfiles, "cuentas_disponibles": cuentas_disponibles,
+        "perfiles": perfiles, "puede_activar": puede_activar, **_opciones_perfil(perfil_form),
         "decisiones": DecisionAutoasignacion.objects.select_related("ticket", "tecnico")[:50],
     })

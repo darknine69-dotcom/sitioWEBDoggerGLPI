@@ -7,10 +7,18 @@
 {% block content %}
 <main class="page backup-page">
     <aside id="bkDownload" class="bk-panel" hidden>
-        <span role="status"></span>
-        <label hidden>Verificar ZIP descargado <input type="file" accept=".zip"></label>
-        <small></small>
-        <a href="{% url 'tickets:backups' %}" hidden>Nueva descarga</a>
+        <svg class="icon bk-transfer-icon" aria-hidden="true"><use href="#i-download"/></svg>
+        <div class="bk-transfer-body">
+            <strong>Descarga en este dispositivo</strong>
+            <span role="status"></span>
+            <progress max="100" aria-label="Progreso de la descarga"></progress>
+            <output aria-live="off"></output>
+            <details hidden><summary>Huella SHA-256</summary><small></small></details>
+        </div>
+        <button type="button" class="btn btn-outline" id="bkCancel" hidden>Cancelar descarga</button>
+        <button type="button" class="btn btn-outline" id="bkReview" hidden>Revisar reserva</button>
+        <label class="btn btn-outline" hidden>Verificar ZIP <input type="file" accept=".zip"></label>
+        <a class="btn btn-primary" href="{% url 'tickets:backups' %}" hidden>Nueva descarga</a>
     </aside>
     <section class="bk-heading"><div><h2>Copias de seguridad</h2><p>Protección y recuperación de la información del sistema.</p></div><div class="bk-actions"><button type="button" class="btn btn-outline" data-open-dialog="bkConfig">Configuración</button><button type="button" class="btn btn-primary" data-open-dialog="bkCreate" {% if not configuracion_valida and not agente and not transferencia %}disabled{% endif %}><svg class="icon"><use href="#i-plus"/></svg> Crear backup</button></div></section>
     {% if not agente and not configuracion_valida %}<div class="bk-notice">Agente Windows: {{ mensaje_agente }}</div>{% endif %}
@@ -19,8 +27,19 @@
     <details class="bk-panel" style="padding:14px 18px"><summary>Diagnóstico seguro de configuración web</summary><p>Variables en el entorno del proceso: almacenamiento {% if diagnostico_backup.entorno_directorio %}presente{% else %}ausente{% endif %}; clave {% if diagnostico_backup.entorno_clave %}presente{% else %}ausente{% endif %}.</p><p>Configuración efectiva: almacenamiento {% if diagnostico_backup.directorio_presente %}presente{% else %}ausente{% endif %}; clave {% if diagnostico_backup.clave_presente %}presente{% else %}ausente{% endif %}. Archivo privado alternativo: {{ diagnostico_backup.archivo_privado }}.</p><p>Directorio: {{ diagnostico_backup.directorio_estado }} · Lectura: {% if diagnostico_backup.lectura %}sí{% else %}no{% endif %} · Escritura: {% if diagnostico_backup.escritura %}sí{% else %}no{% endif %}. Clave: {{ diagnostico_backup.clave_estado }}.</p><p>Este diagnóstico corresponde al proceso web; comprueba también el entorno del trabajador.</p></details>
     <section class="bk-stats" aria-label="Resumen de copias"><article><small>Copias disponibles</small><strong>{{ copias|length }}</strong><span>Archivos ZIP privados</span></article><article><small>Última copia exitosa</small><strong class="bk-date">{% if ultimo %}{{ ultimo.finalizado|date:"d/m/Y H:i" }}{% else %}Sin copias{% endif %}</strong><span>Trabajo verificado</span></article><article><small>Espacio utilizado</small><strong class="bk-date">{{ espacio_usado|filesizeformat }}</strong><span>Archivos disponibles</span></article><article><small>Copias automáticas</small><strong class="bk-date">{% if automatico_activo %}Configuradas{% else %}Desactivadas{% endif %}</strong><span>Requieren Cron operativo</span></article></section>
     <section class="bk-panel"><div class="bk-panel-head"><div><h3>Automatización</h3><p>La programación requiere un Cron que ejecute tanto la creación de trabajos como el procesador. Configurar el horario aquí no inicia Cron.</p></div><button type="button" class="btn btn-outline btn-sm" data-open-dialog="bkConfig">Configurar</button></div><div class="bk-programs">{% for p in programas %}<span>{{ p.get_tipo_display }} / {{ p.get_destino_display }} · {{ p.get_frecuencia_display }} · {{ p.hora|time:"H:i" }} · {% if p.habilitado %}Activa{% else %}Desactivada{% endif %} · conservar {{ p.retencion }}{% if p.proxima %} · Próxima: {{ p.proxima|date:"d/m/Y H:i" }}{% if p.pendiente_cron %} (programación pendiente){% endif %}{% endif %}{% if p.ultimo_trabajo %} · Última: {{ p.ultimo_trabajo.get_estado_display }}{% endif %}</span>{% empty %}<span>Sin programación configurada.</span>{% endfor %}</div></section>
-    <section class="bk-panel"><div class="bk-panel-head"><div><h3>Historial de backups</h3><p>Estado real de los trabajos generados por Dogger.</p></div></div><form class="bk-filters" method="get"><input name="q" value="{{ q }}" placeholder="Buscar nombre o archivo" aria-label="Buscar backups"><select name="tipo" aria-label="Tipo"><option value="">Todos los tipos</option>{% for valor, etiqueta in tipos %}<option value="{{ valor }}" {% if tipo_actual == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}</select><select name="estado" aria-label="Estado"><option value="">Todos los estados</option>{% for valor, etiqueta in estados %}<option value="{{ valor }}" {% if estado_actual == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}</select><input type="date" name="desde" value="{{ desde|date:'Y-m-d' }}" aria-label="Desde"><input type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}" aria-label="Hasta"><select name="orden" aria-label="Orden"><option value="recientes">Más recientes</option><option value="antiguos" {% if orden == 'antiguos' %}selected{% endif %}>Más antiguos</option></select><button class="btn btn-primary btn-sm">Filtrar</button><a href="{% url 'tickets:backups' %}" class="btn btn-outline btn-sm">Limpiar</a></form>
-        <div class="bk-table-wrap"><table class="bk-table"><thead><tr><th>Nombre / archivo</th><th>Tipo</th><th>Fecha</th><th>Tamaño</th><th>Responsable / origen</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{% for job in trabajos %}<tr><td><strong>{{ job.nombre|default:job.archivo|default:"Copia en cola" }}</strong>{% if job.archivo %}<small>{{ job.archivo }}</small>{% endif %}{% if job.descripcion %}<small>{{ job.descripcion }}</small>{% endif %}<details><summary>Ver detalles</summary><small>Operación: {{ job.get_operacion_display }}</small><small>Iniciada: {{ job.iniciado|date:"d/m/Y H:i"|default:"—" }}</small><small>Finalizada: {{ job.finalizado|date:"d/m/Y H:i"|default:"—" }}</small><small>Verificada: {{ job.verificado_en|date:"d/m/Y H:i"|default:"—" }}</small>{% if job.checksum %}<small>SHA-256: {{ job.checksum }}</small>{% endif %}</details></td><td>{{ job.get_tipo_display }}</td><td>{{ job.creado|date:"d/m/Y H:i" }}</td><td>{% if job.tamano %}{{ job.tamano|filesizeformat }}{% else %}—{% endif %}</td><td>{{ job.responsable_nombre|default:"No registrado" }}<small>{{ job.origen }} / {{ job.get_destino_display }}</small></td><td>{{ job.get_estado_display }}{% if job.estado == 'pendiente' %}<small>{% if job.destino == 'windows' %}Esperando al agente Windows.{% else %}Esperando al procesador de backups.{% endif %}</small>{% endif %}{% if job.estado == 'completado' %}<small>Integridad: {{ job.get_integridad_display }}</small><small>Restauración: no registrada</small>{% endif %}{% if job.protegido %}<small>Protegida</small>{% endif %}{% if job.error %}<small>{{ job.error }}</small>{% endif %}</td><td>{% if job.destino == 'windows' %}Agente Windows{% if job.zip_protegido %}<small>ZIP con contraseña</small>{% endif %}{% elif job.estado == 'completado' and job.archivo %}<div class="bk-row-actions"><button type="button" data-bk-url="{% url 'tickets:descargar_backup' job.archivo %}" data-bk-action="descargar" data-bk-name="{{ job.archivo }}">Descargar</button><button type="button" data-bk-url="{% url 'tickets:accion_backup' job.pk %}" data-bk-action="verificar" data-bk-name="{{ job.archivo }}">Verificar</button><button type="button" data-bk-url="{% url 'tickets:accion_backup' job.pk %}" data-bk-action="proteger" data-bk-name="{{ job.archivo }}">{% if job.protegido %}Desproteger{% else %}Proteger{% endif %}</button>{% if not job.protegido %}<button type="button" data-bk-url="{% url 'tickets:accion_backup' job.pk %}" data-bk-action="eliminar" data-bk-name="{{ job.archivo }}">Eliminar</button>{% endif %}</div>{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="7" class="bk-empty">No hay trabajos para los filtros seleccionados.</td></tr>{% endfor %}</tbody></table></div><div class="bk-pages"><span>Página {{ trabajos.number }} de {{ trabajos.paginator.num_pages }}</span>{% if trabajos.has_previous %}<a href="?q={{ q|urlencode }}&amp;tipo={{ tipo_actual|urlencode }}&amp;estado={{ estado_actual|urlencode }}&amp;desde={{ desde|date:'Y-m-d' }}&amp;hasta={{ hasta|date:'Y-m-d' }}&amp;orden={{ orden|urlencode }}&amp;page={{ trabajos.previous_page_number }}">Anterior</a>{% endif %}{% if trabajos.has_next %}<a href="?q={{ q|urlencode }}&amp;tipo={{ tipo_actual|urlencode }}&amp;estado={{ estado_actual|urlencode }}&amp;desde={{ desde|date:'Y-m-d' }}&amp;hasta={{ hasta|date:'Y-m-d' }}&amp;orden={{ orden|urlencode }}&amp;page={{ trabajos.next_page_number }}">Siguiente</a>{% endif %}</div>
+    <section class="bk-panel" id="bkJobs">
+        <div class="bk-panel-head">
+            <div><h3>Historial de backups</h3><p>{% if estado_actual == 'cancelado' %}Trabajos retirados de la cola. Las copias existentes se conservan.{% else %}Los trabajos cancelados se consultan por separado.{% endif %}</p></div>
+            <nav aria-label="Historial de backups" class="bk-switch">
+                <a href="{% querystring estado=None page=None %}#bkJobs" {% if estado_actual != 'cancelado' %}aria-current="page"{% endif %}>Principal</a>
+                <a href="{% querystring estado='cancelado' page=None %}#bkJobs" {% if estado_actual == 'cancelado' %}aria-current="page"{% endif %}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>
+                    Cancelados <strong id="bkCancelled">{{ cancelados }}</strong>
+                </a>
+            </nav>
+        </div>
+        <form class="bk-filters" method="get"><input name="q" value="{{ q }}" placeholder="Buscar nombre o archivo" aria-label="Buscar backups"><select name="tipo" aria-label="Tipo"><option value="">Todos los tipos</option>{% for valor, etiqueta in tipos %}<option value="{{ valor }}" {% if tipo_actual == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}</select><select name="estado" aria-label="Estado"><option value="">Todos excepto cancelados</option>{% for valor, etiqueta in estados %}<option value="{{ valor }}" {% if estado_actual == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}</select><input type="date" name="desde" value="{{ desde|date:'Y-m-d' }}" aria-label="Desde"><input type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}" aria-label="Hasta"><select name="orden" aria-label="Orden"><option value="recientes">Más recientes</option><option value="antiguos" {% if orden == 'antiguos' %}selected{% endif %}>Más antiguos</option></select><button class="btn btn-primary btn-sm">Filtrar</button><a href="{% url 'tickets:backups' %}" class="btn btn-outline btn-sm">Limpiar</a></form>
+        <div class="bk-table-wrap"><table class="bk-table"><thead><tr><th>Nombre / archivo</th><th>Tipo</th><th>Fecha</th><th>Tamaño</th><th>Responsable / origen</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="bkHistory">{% include "tickets/_backup_rows.html" %}</tbody></table></div><div class="bk-pages"><span>Página {{ trabajos.number }} de {{ trabajos.paginator.num_pages }}</span>{% if trabajos.has_previous %}<a href="?q={{ q|urlencode }}&amp;tipo={{ tipo_actual|urlencode }}&amp;estado={{ estado_actual|urlencode }}&amp;desde={{ desde|date:'Y-m-d' }}&amp;hasta={{ hasta|date:'Y-m-d' }}&amp;orden={{ orden|urlencode }}&amp;page={{ trabajos.previous_page_number }}">Anterior</a>{% endif %}{% if trabajos.has_next %}<a href="?q={{ q|urlencode }}&amp;tipo={{ tipo_actual|urlencode }}&amp;estado={{ estado_actual|urlencode }}&amp;desde={{ desde|date:'Y-m-d' }}&amp;hasta={{ hasta|date:'Y-m-d' }}&amp;orden={{ orden|urlencode }}&amp;page={{ trabajos.next_page_number }}">Siguiente</a>{% endif %}</div>
     </section>
     {% if backups_configurado %}<section class="bk-panel"><div class="bk-panel-head"><div><h3>Archivos disponibles</h3><p>Incluye archivos existentes; el historial anterior puede no tener metadatos verificables.</p></div></div>{% for copia in copias %}<div class="bk-file"><span><strong>{{ copia.nombre }}</strong><small>{{ copia.fecha|date:"d/m/Y H:i" }} · {{ copia.tamano|filesizeformat }}</small></span><button type="button" class="btn btn-outline btn-sm" data-bk-url="{% url 'tickets:descargar_backup' copia.nombre %}" data-bk-action="descargar" data-bk-name="{{ copia.nombre }}">Descargar</button></div>{% empty %}<p class="bk-empty">Aún no hay archivos ZIP en el almacenamiento privado.</p>{% endfor %}</section>{% endif %}
 </main>
@@ -34,8 +53,16 @@
     </fieldset>
     <small class="bk-unavailable" id="bkAgentStatus" role="status">Windows: {{ mensaje_agente }}</small>
     {% if not configuracion_valida %}<small class="bk-unavailable">Hosting y descarga local no disponibles. Revisa el almacenamiento y la clave.</small>{% endif %}
-    {% if not transferencia %}<small>La descarga directa requiere HTTPS.</small>{% endif %}
+    {% if not transferencia %}<small>Abre el panel mediante HTTPS para descargar en este dispositivo. Si ya usas HTTPS, revisa la configuración TLS de Passenger.</small>{% endif %}
     <div id="bkDevice" hidden>
+        <label class="bk-check" hidden><input type="checkbox" id="bkPick" checked> Elegir ubicación al descargar</label>
+        <small id="bkBrowser">La ubicación depende del navegador. Para elegirla, activa «Preguntar dónde guardar» en Descargas si está disponible.</small>
+        {% if sql_logico %}
+        <label class="bk-check" id="bkLogical" hidden>
+            <input type="checkbox" name="acepto_logico" value="1" required disabled>
+            Acepto una copia lógica de SQL Server en JSON, no un .bak nativo. Excluye sesiones, tokens de recuperación, configuración del sitio y tareas diferidas.
+        </label>
+        {% endif %}
         <input type="hidden" name="transferencia" value="{{ transferencia }}" disabled>
         <label class="bk-check"><input type="checkbox" name="acepto_zip_local" value="1" required disabled>
             Acepto descargar un ZIP sin contraseña. Quien tenga el archivo podrá leer los datos.
@@ -51,7 +78,7 @@
         </label>
     </div>
     <p id="bkHint" role="status"></p>
-    <div class="bk-fields"><label>Tipo<select name="tipo" required>{% for valor, etiqueta in tipos %}<option value="{{ valor }}">{{ etiqueta }}</option>{% endfor %}</select></label><label>Nombre opcional<input name="nombre" maxlength="100"></label></div><label>Descripción<input name="descripcion" maxlength="500"></label><label>Contraseña de tu cuenta<input type="password" name="password" autocomplete="current-password" required></label></div><div class="bk-dialog-actions"><button type="button" data-close-dialog class="btn btn-outline">Cancelar</button><button class="btn btn-primary">Generar backup</button></div></form></dialog>
+    <div class="bk-fields"><label>Tipo<select name="tipo" required>{% for valor, etiqueta in tipos %}<option value="{{ valor }}">{{ etiqueta }}</option>{% endfor %}</select></label><label>Nombre opcional<input name="nombre" maxlength="100"></label></div><label>Descripción<input name="descripcion" maxlength="500"></label><label>Contraseña de tu cuenta<input type="text" name="username" autocomplete="username" value="{{ request.user.email }}" readonly hidden><input type="password" name="password" autocomplete="current-password" required><small>Usa la contraseña de {{ request.user.email }}, no la del ZIP.</small></label></div><div class="bk-dialog-actions"><button type="button" data-close-dialog class="btn btn-outline">Cancelar</button><button class="btn btn-primary">Generar backup</button></div></form></dialog>
 <dialog id="bkConfig" class="bk-dialog bk-config"><form method="post" action="{% url 'tickets:configurar_backup' %}">{% csrf_token %}
     <header class="bk-config-head"><span class="bk-config-icon"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg></span><div><h3>Configuración de backups</h3><p>Windows usa ZIP con contraseña. La programación requiere Cron.</p></div><button type="button" class="bk-config-close" data-close-dialog aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
     <div class="bk-config-grid">
@@ -68,12 +95,12 @@
         <label data-bk-semana>Día de la semana<select name="dia_semana"><option value="0">Lunes</option><option value="1">Martes</option><option value="2">Miércoles</option><option value="3">Jueves</option><option value="4">Viernes</option><option value="5">Sábado</option><option value="6" selected>Domingo</option></select></label>
         <label data-bk-mes>Día del mes<input type="number" name="dia_mes" min="1" max="31" value="1"></label>
         <label>Copias válidas a conservar<input type="number" name="retencion" min="1" max="365" value="7" required></label>
-        <label>Confirma tu contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+        <label>Contraseña de tu cuenta<input type="text" name="username" autocomplete="username" value="{{ request.user.email }}" readonly hidden><input type="password" name="password" autocomplete="current-password" required><small>Usa la contraseña de {{ request.user.email }}, no la del ZIP.</small></label>
     </div>
     <div class="bk-config-checks"><label class="bk-check"><input type="checkbox" name="habilitado" value="1"> Activar programación</label><label class="bk-check"><input type="checkbox" name="notificar_exito" value="1" checked> Avisar al completar</label><label class="bk-check"><input type="checkbox" name="notificar_error" value="1" checked> Avisar si falla</label></div>
     <div class="bk-dialog-actions"><button type="button" data-close-dialog class="btn btn-outline">Cancelar</button><button class="btn btn-primary">Guardar configuración</button></div>
 </form></dialog>
-<dialog id="bkAction" class="bk-dialog"><form method="post" id="bkActionForm">{% csrf_token %}<h3 id="bkActionTitle">Confirmar acción</h3><p id="bkActionText"></p><input type="hidden" name="accion"><label>Confirma tu contraseña<input type="password" name="password" autocomplete="current-password" required></label><div class="bk-dialog-actions"><button type="button" data-close-dialog class="btn btn-outline">Cancelar</button><button class="btn btn-primary">Confirmar</button></div></form></dialog>
+<dialog id="bkAction" class="bk-dialog"><form method="post" id="bkActionForm">{% csrf_token %}<h3 id="bkActionTitle">Confirmar acción</h3><p id="bkActionText"></p><input type="hidden" name="accion"><label>Contraseña de tu cuenta<input type="text" name="username" autocomplete="username" value="{{ request.user.email }}" readonly hidden><input type="password" name="password" autocomplete="current-password" required><small>Usa la contraseña de {{ request.user.email }}, no la del ZIP.</small></label><div class="bk-dialog-actions"><button type="button" data-close-dialog class="btn btn-outline">Cancelar</button><button class="btn btn-primary">Confirmar</button></div></form></dialog>
 <style>
 .backup-page{display:grid;gap:16px}.bk-heading,.bk-panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.bk-heading h2,.bk-panel h3{margin:0}.bk-heading p,.bk-panel p,.bk-dialog p{margin:5px 0 0;color:#64748b;font-size:13px}.bk-actions,.bk-dialog-actions,.bk-filters,.bk-row-actions,.bk-pages{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bk-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.bk-stats article,.bk-panel,.bk-notice{border:1px solid #dbe4ef;border-radius:12px;background:#fff;box-shadow:0 4px 15px #14233f0c}.bk-stats article{display:grid;gap:7px;padding:18px}.bk-stats small,.bk-stats span{color:#64748b;font-size:12px}.bk-stats strong{font-size:26px}.bk-stats .bk-date{font-size:17px}.bk-panel{overflow:hidden}.bk-panel-head{padding:16px 18px}.bk-notice{padding:16px 18px;border-color:#e6d4a7;background:#fffaf0}.bk-notice p{margin:5px 0 0}.bk-programs{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 16px;font-size:12px;color:#64748b}.bk-programs span{padding:6px 10px;border-radius:8px;background:#f1f5f9}.bk-filters{padding:0 18px 14px}.bk-filters input,.bk-filters select,.bk-dialog input:not([type=checkbox]),.bk-dialog select{min-height:40px;padding:8px 10px;border:1px solid #ced9e6;border-radius:9px;background:#fff;color:#17243a;font:inherit}.bk-filters input{flex:1;min-width:170px}.bk-table-wrap{overflow:auto}.bk-table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}.bk-table th,.bk-table td{padding:12px;border-top:1px solid #e3eaf2;vertical-align:top}.bk-table th{background:#f4f7fb;color:#52647b;white-space:nowrap}.bk-table small,.bk-file small{display:block;margin-top:4px;color:#64748b}.bk-row-actions button{border:0;background:transparent;color:var(--sb-accent,#2563eb);cursor:pointer;font-size:12px}.bk-empty{text-align:center;color:#64748b;padding:24px}.bk-pages{justify-content:flex-end;padding:14px 18px;font-size:12px}.bk-file{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid #e3eaf2}.bk-file span{min-width:0;overflow-wrap:anywhere}.bk-dialog{width:min(500px,calc(100vw - 32px));max-height:90dvh;border:1px solid #dbe4ef;border-radius:14px;padding:22px;color:#17243a}.bk-dialog::backdrop{background:#0f172a99;backdrop-filter:blur(4px)}.bk-dialog form{display:grid;gap:12px}.bk-dialog h3{margin:0}.bk-dialog label:not(.bk-check){display:grid;gap:5px;font-size:13px;font-weight:600}.bk-check{display:flex;gap:8px;align-items:center}.bk-dialog-actions{justify-content:flex-end;margin-top:8px}html[data-theme=dark] .backup-page :is(.bk-panel,.bk-stats article){background:#1b2431;border-color:#354457}html[data-theme=dark] .backup-page .bk-notice{background:#302b20;border-color:#6e5b32}html[data-theme=dark] .backup-page :is(p,small,.bk-programs,.bk-empty){color:#b4c2d3}html[data-theme=dark] .backup-page :is(.bk-programs span,.bk-table th){background:#283548;color:#d8e3f2}html[data-theme=dark] .backup-page :is(.bk-table td,.bk-file){border-color:#354457}html[data-theme=dark] .bk-dialog{background:#1b2431;color:#eef3fa;border-color:#46566d}html[data-theme=dark] :is(.bk-dialog,.bk-filters) :is(input:not([type=checkbox]),select){background:#263344;color:#eef3fa;border-color:#46566d}@media(max-width:900px){.bk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-heading{flex-wrap:wrap}}@media(max-width:480px){.bk-stats{grid-template-columns:1fr}.bk-file{flex-wrap:wrap}}
 .bk-dialog.bk-config{box-sizing:border-box;width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:18px;overflow:visible}
@@ -89,7 +116,47 @@ html[data-theme=dark] .bk-config-icon,html[data-theme=dark] .bk-type-selected-ic
 #bkCreate .bk-target input{width:16px;height:16px;min-height:0;margin:0;accent-color:var(--sb-accent,#2563eb)}
 #bkHint{margin:0;font-size:13px}
 #bkCreate [hidden],#bkDownload[hidden],#bkDownload [hidden]{display:none!important}#bkDownload small{overflow-wrap:anywhere;min-width:0}
-#bkDownload{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px}
+#bkJobs .bk-panel-head{flex-wrap:wrap;scroll-margin-top:100px}
+#bkJobs{scroll-margin-top:110px}
+.bk-switch,.bk-switch a{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bk-switch a{border:1px solid var(--border,#94a3b866);border-radius:11px;padding:7px 11px;font-weight:600;font-size:13px;text-decoration:none;color:inherit;min-height:38px;box-sizing:border-box}
+.bk-switch a:hover,.bk-switch a[aria-current]{border-color:var(--sb-accent,#2563eb);background:color-mix(in srgb,var(--sb-accent,#2563eb) 10%,transparent)}
+#bkCancelled{padding:2px 7px;border-radius:7px;background:rgba(148,163,184,.22)}
+#bkHistory .bk-row-actions{gap:5px;flex-wrap:nowrap}
+#bkHistory .bk-row-actions button{display:inline-grid;place-items:center;width:35px;height:35px;padding:0;border:1px solid var(--border,#94a3b866);background:transparent;border-radius:10px;color:inherit;transition:background .18s,color .18s}
+#bkHistory .bk-row-actions button:is([data-bk-action="cancelar"],[data-bk-action="eliminar"]){color:#e04444}
+#bkHistory .bk-row-actions button:is(:hover,:focus-visible){background:color-mix(in srgb,currentColor 11%,transparent);border-color:currentColor}
+@media(pointer:coarse){#bkHistory .bk-row-actions button{width:44px;height:44px}}
+#bkHistory .bk-stage{display:flex;align-items:center;justify-content:space-between;gap:8px;width:clamp(140px,12vw,190px);font-size:13px}
+#bkHistory .bk-stage strong{font-size:12px;font-variant-numeric:tabular-nums}
+#bkHistory .bk-meter{display:block;appearance:none;border:none;border-radius:10px;overflow:hidden;width:clamp(140px,12vw,190px);height:6px;margin:6px 0 8px;background:rgba(128,148,172,.24);--fill:var(--primary,#2563eb)}
+#bkHistory .bk-meter::-webkit-progress-bar{background:transparent}
+#bkHistory .bk-meter::-webkit-progress-value{background:var(--fill)}
+#bkHistory .bk-meter::-moz-progress-bar{background:var(--fill)}
+#bkHistory [data-state="completado"] .bk-meter{--fill:#16a36b}
+#bkHistory .bk-meter:indeterminate{background:linear-gradient(var(--fill),var(--fill)) left center/36% 100% no-repeat rgba(128,148,172,.24);animation:bk-running 1.2s ease-in-out infinite alternate}
+#bkHistory .bk-meter:indeterminate::-moz-progress-bar{background:transparent}
+#bkHistory [data-state="verificando"] .bk-meter{--fill:#d99416}
+@keyframes bk-running{to{background-position:right center}}
+@media(prefers-reduced-motion:reduce){#bkHistory .bk-meter:indeterminate{animation:none;background-position:center}}
+#bkDownload{--ink:var(--sb-accent,#2563eb);display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;background-image:linear-gradient(105deg,color-mix(in srgb,var(--ink) 6%,transparent),transparent);border-radius:16px}
+#bkDownload .bk-transfer-icon{box-sizing:content-box;width:23px;height:23px;padding:12px;border-radius:14px;color:var(--ink);background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.bk-transfer-body{display:grid;grid-template-columns:1fr auto;gap:5px 12px;flex:1 1 280px;min-width:0}
+.bk-transfer-body>*{grid-column:1/-1;overflow-wrap:anywhere}
+.bk-transfer-body :is(span,output,details){font-size:13px}
+.bk-transfer-body summary{cursor:pointer}
+#bkDownload progress{appearance:none;border:none;background:#8494aa35;border-radius:8px;overflow:hidden;width:100%;height:8px;margin:4px 0;accent-color:var(--ink)}
+#bkDownload progress::-webkit-progress-bar{background:transparent}
+#bkDownload progress::-webkit-progress-value{background:var(--ink)}
+#bkDownload progress:indeterminate{background:linear-gradient(90deg,transparent,var(--ink),transparent) no-repeat 0 0/45% 100%,#8494aa35;animation:bkFlow 1.6s ease-in-out infinite alternate}
+@keyframes bkFlow{to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){#bkDownload progress:indeterminate{animation:none}}
+#bkDownload .btn{position:relative;overflow:hidden;border-radius:10px;font-size:13px;min-height:38px;padding:8px 12px}
+#bkDownload input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#bkDownload label:focus-within{outline:2px solid var(--ink)}
+#bkDownload[data-ok]{--ink:#159563}
+#bkBrowser{display:block;font-size:12px;margin-bottom:5px}
+@media(max-width:600px){#bkDownload .bk-transfer-icon{display:none}#bkDownload .btn{flex:auto;justify-content:center}}
 #bkCreate{box-sizing:border-box;width:min(480px,calc(100vw - 24px));padding:0;overflow:hidden;border-radius:20px;max-height:94dvh}
 #bkCreate form{display:flex;flex-direction:column;gap:0;max-height:calc(94dvh - 2px);margin:0;padding:0}
 #bkCreate .bk-create-head,#bkCreate .bk-dialog-actions{display:flex;align-items:center;flex:none;gap:8px;margin:0;padding:12px 18px}
@@ -115,8 +182,64 @@ html[data-theme=dark] .bk-config-icon,html[data-theme=dark] .bk-type-selected-ic
 <script>
 (function(){var config=JSON.parse(document.getElementById('bkProgramas').textContent),form=document.querySelector('#bkConfig form');function cargar(){var p=config[form.elements.tipo.value]||{destino:'hosting',frecuencia:'diaria',hora:'02:00',dia_semana:6,dia_mes:1,retencion:7,habilitado:false,notificar_exito:true,notificar_error:true};['destino','frecuencia','hora','dia_semana','dia_mes','retencion'].forEach(function(k){form.elements[k].value=p[k];});['habilitado','notificar_exito','notificar_error'].forEach(function(k){form.elements[k].checked=!!p[k];});}form.elements.tipo.addEventListener('change',cargar);cargar();})();
 (function(){var form=document.querySelector('#bkConfig form'),select=form.elements.tipo,picker=form.querySelector('.bk-type-picker'),semana=form.querySelector('[data-bk-semana]'),mes=form.querySelector('[data-bk-mes]');if(!picker)return;function actualizar(){var opcion=picker.querySelector('[data-bk-type="'+select.value+'"]');if(!opcion)return;picker.querySelector('[data-bk-type-label]').textContent=opcion.querySelector('b').textContent;picker.querySelector('[data-bk-type-description]').textContent=opcion.dataset.description;picker.querySelector('summary use').setAttribute('href','#'+opcion.dataset.icon);picker.querySelectorAll('[data-bk-type]').forEach(function(b){b.setAttribute('aria-current',String(b===opcion));});}function frecuencia(){semana.hidden=form.elements.frecuencia.value!=='semanal';mes.hidden=form.elements.frecuencia.value!=='mensual';}picker.hidden=false;select.hidden=true;picker.querySelectorAll('[data-bk-type]').forEach(function(b){b.addEventListener('click',function(){select.value=b.dataset.bkType;select.dispatchEvent(new Event('change',{bubbles:true}));actualizar();frecuencia();picker.open=false;picker.querySelector('summary').focus();});});form.elements.frecuencia.addEventListener('change',frecuencia);select.addEventListener('change',actualizar);document.addEventListener('click',function(e){if(picker.open&&!picker.contains(e.target))picker.open=false;});actualizar();frecuencia();})();
-(function(){document.querySelectorAll('[data-open-dialog]').forEach(function(b){b.addEventListener('click',function(){var d=document.getElementById(b.dataset.openDialog);if(d&&d.showModal)d.showModal();});});document.querySelectorAll('[data-close-dialog]').forEach(function(b){b.addEventListener('click',function(){b.closest('dialog').close();});});document.querySelectorAll('[data-bk-url]').forEach(function(b){b.addEventListener('click',function(){var f=document.getElementById('bkActionForm');f.action=b.dataset.bkUrl;f.elements.accion.value=b.dataset.bkAction;f.elements.password.value='';document.getElementById('bkActionTitle').textContent=b.textContent.trim()+' copia';document.getElementById('bkActionText').textContent=(b.dataset.bkAction==='eliminar'?'La eliminación es definitiva: ':'Acción sobre: ')+b.dataset.bkName;document.getElementById('bkAction').showModal();});});})();
+(function(){document.querySelectorAll('[data-open-dialog]').forEach(function(b){b.addEventListener('click',function(){var d=document.getElementById(b.dataset.openDialog);if(d&&d.showModal)d.showModal();});});document.querySelectorAll('[data-close-dialog]').forEach(function(b){b.addEventListener('click',function(){b.closest('dialog').close();});});document.addEventListener('click',function(event){var b=event.target.closest('[data-bk-url]');if(!b)return;var f=document.getElementById('bkActionForm');f.action=b.dataset.bkUrl;f.elements.accion.value=b.dataset.bkAction;f.elements.password.value='';
+    const label = b.getAttribute('aria-label') || b.textContent.trim();
+    const cancel = b.dataset.bkAction === 'cancelar';
+    const verification = label === 'Cancelar verificación';
+    document.getElementById('bkActionTitle').textContent = cancel
+        ? (verification ? '¿Cancelar esta verificación?' : '¿Cancelar este backup?') : label + ' copia';
+    document.getElementById('bkActionText').textContent = cancel
+        ? 'Se retirará «' + b.dataset.bkName + '» de la cola y aparecerá en Cancelados. ' +
+          (verification ? 'La copia original no se modificará.' : 'No se generará esta copia ni se borrarán las anteriores.')
+        : (b.dataset.bkAction === 'eliminar' ? 'La eliminación es definitiva: ' : 'Acción sobre: ') + b.dataset.bkName;
+    f.querySelector('[data-close-dialog]').textContent = cancel ? 'Mantener en cola' : 'Cancelar';
+    f.querySelector('.btn-primary').textContent = cancel ? 'Sí, cancelar' : 'Confirmar';
+    document.getElementById('bkAction').showModal();});})();
 (() => {
+    const historyBody = document.getElementById('bkHistory');
+    async function refreshJobs() {
+        const active = [...historyBody.querySelectorAll('tr[data-state="pendiente"],tr[data-state="ejecutando"],tr[data-state="verificando"]')];
+        if (!active.length) return;
+        if (!document.hidden) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 10000);
+            try {
+                const url = new URL(location.href);
+                url.searchParams.set('progreso', active.map(row => row.dataset.job).join(','));
+                const response = await fetch(url, {cache:'no-store', redirect:'error', signal:controller.signal});
+                if (response.status === 403) return;
+                if (response.ok) {
+                    const body = document.createElement('tbody');
+                    body.innerHTML = await response.text();
+                    for (const row of active) {
+                        const next = body.querySelector('tr[data-job="' + row.dataset.job + '"]');
+                        if (!next || next.dataset.state === row.dataset.state) continue;
+                        if (next.dataset.state === 'cancelado') {
+                            const counter = document.getElementById('bkCancelled');
+                            counter.textContent = Number(counter.textContent) + 1;
+                            row.remove();
+                            if (!historyBody.rows.length) {
+                                const cell = historyBody.insertRow().insertCell();
+                                cell.colSpan = 7;
+                                cell.className = 'bk-empty';
+                                cell.textContent = 'Los trabajos cancelados están en Cancelados.';
+                            }
+                            continue;
+                        }
+                        // Conservar el detalle abierto y el foco al cambiar de etapa.
+                        const details = row.querySelector('details');
+                        const focused = row.contains(document.activeElement);
+                        next.querySelector('details').open = details.open;
+                        row.replaceWith(next);
+                        if (focused) next.querySelector('summary').focus({preventScroll:true});
+                    }
+                }
+            } catch { /* Mantener el último estado confirmado y volver a consultar. */ }
+            finally { clearTimeout(timeout); }
+        }
+        setTimeout(refreshJobs, 5000);
+    }
+    setTimeout(refreshJobs, 5000);
     const form = document.querySelector('#bkCreate form');
     let started = false;
     const ready = {windows: {{ agente|yesno:"true,false" }}, hosting: {{ configuracion_valida|yesno:"true,false" }}};
@@ -130,6 +253,11 @@ html[data-theme=dark] .bk-config-icon,html[data-theme=dark] .bk-type-selected-ic
         const device = target === 'dispositivo';
         form.toggleAttribute('data-no-page-loader', device);
         document.getElementById('bkDevice').hidden = !device;
+        const logical = form.elements.acepto_logico;
+        if (logical) {
+            logical.disabled = logical.parentElement.hidden = !device || !['full','db'].includes(form.elements.tipo.value);
+            if (logical.disabled) logical.checked = false;
+        }
         form.elements.acepto_zip_local.disabled = form.elements.transferencia.disabled = !device;
         if (!device) form.elements.acepto_zip_local.checked = false;
         for (const field of [form.elements.nombre, form.elements.descripcion]) {
@@ -149,13 +277,14 @@ html[data-theme=dark] .bk-config-icon,html[data-theme=dark] .bk-type-selected-ic
         form.querySelector('.btn-primary').disabled = !valid;
         document.getElementById('bkHint').textContent = windows
             ? (valid ? (form.elements.zip_protegido.checked ? 'El PC del agente recibe la copia cifrada automáticamente. Extrae con la clave del agente.' : 'El PC del agente recibe el ZIP sin cifrar. Usa una carpeta privada.') : 'Configura el agente Windows en el servidor antes de generar la copia.')
-            : device ? (started ? 'Recarga para iniciar otra descarga.' : 'Descarga aquí desde el navegador, sin usar el agente. La contraseña de tu cuenta solo confirma tu identidad.')
+            : device ? (started ? 'Consulta la descarga activa en el panel.' : 'Descarga aquí desde el navegador, sin usar el agente. La contraseña de tu cuenta solo confirma tu identidad.')
             : !valid ? 'Configura el almacenamiento del hosting antes de continuar.'
             : 'Se guarda en el hosting. Descarga sin cifrar desde el historial.';
     }
     form.closest('dialog').addEventListener('close', () => {
         form.elements.zip_protegido.checked = true;
         form.elements.password.value = '';
+        if (form.elements.acepto_logico) form.elements.acepto_logico.checked = false;
         form.elements.acepto_zip_local.checked = false;
         form.elements.acepto_sin_cifrar.checked = false;
         update();
@@ -167,68 +296,223 @@ html[data-theme=dark] .bk-config-icon,html[data-theme=dark] .bk-type-selected-ic
     const panel = document.getElementById('bkDownload');
     const status = panel.querySelector('span');
     const verify = panel.querySelector('input');
-    let expected;
-    form.addEventListener('submit', event => {
+    const cancel = document.getElementById('bkCancel');
+    const review = document.getElementById('bkReview');
+    const pick = document.getElementById('bkPick');
+    const browserHint = document.getElementById('bkBrowser');
+    const meter = panel.querySelector('progress');
+    const info = panel.querySelector('output');
+    const canPick = window.isSecureContext && typeof window.showSaveFilePicker === 'function';
+    pick.parentElement.hidden = !canPick;
+    pick.checked = canPick;
+    pick.onchange = () => browserHint.hidden = pick.checked;
+    pick.onchange();
+    let transfer = null, saved = null, localError = '';
+    const size = n => n < 1048576 ? Math.ceil(n / 1024) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
+    async function saveZip(handle, body) {
+        const controller = new AbortController();
+        transfer = controller;
+        let writer;
+        try {
+            const response = await fetch(form.action, {method:'POST', body, signal:controller.signal, cache:'no-store', mode:'same-origin'});
+            if (response.redirected) {
+                location.replace(response.url);
+                return;
+            }
+            if (!response.ok || !response.headers.get('Content-Type')?.startsWith('application/zip')) throw new Error();
+            writer = await handle.createWritable();
+            const reader = response.body.getReader();
+            let total = 0;
+            const start = performance.now();
+            while (true) {
+                const {done,value} = await reader.read();
+                if (done) break;
+                await writer.write(value);
+                total += value.length;
+                info.textContent = handle.name + ' · ' + size(total) + ' recibidos · ' +
+                    size(total * 1000 / Math.max(1000,performance.now()-start)) + '/s';
+            }
+            controller.signal.throwIfAborted();
+            await writer.close();
+            writer = null;
+            saved = await handle.getFile();
+        } catch (error) {
+            controller.abort();
+            if (writer) await writer.abort().catch(() => {});
+            localError = 'No se pudo confirmar el guardado. Revisa el espacio y los permisos de la carpeta.';
+            info.textContent = localError;
+        } finally {
+            transfer = null;
+            if (started) poll();
+        }
+    }
+    const current = '{{ descarga_actual|escapejs }}';
+    let ticket = current || form.elements.transferencia.value;
+    let timer, generation = 0, cancelling = false;
+
+    async function control(action, extra = {}) {
+        const body = new URLSearchParams({
+            destino:'dispositivo', consulta:'1', transferencia:ticket === 'ocupada' ? form.elements.transferencia.value : ticket,
+            csrfmiddlewaretoken:form.elements.csrfmiddlewaretoken.value,
+            accion_web:action, ...extra
+        });
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        try {
+            const response = await fetch(form.action, {method:'POST', body, redirect:'error',
+                cache:'no-store', signal:controller.signal});
+            if (!response.ok) throw new Error(String(response.status));
+            return await response.json();
+        } finally { clearTimeout(timeout); }
+    }
+
+    async function poll() {
+        clearTimeout(timer);
+        const seq = ++generation;
+        try {
+            const data = await control(ticket === 'ocupada' ? 'revisar' : cancelling ? 'cancelar' : '');
+            if (seq !== generation) return;
+            status.textContent = data.mensaje;
+            if (data.estado === 'cancelando') cancelling = false;
+            cancel.hidden = !['preparando','descargando','cancelando'].includes(data.estado);
+            cancel.disabled = cancelling || data.estado === 'cancelando';
+            review.hidden = data.estado !== 'ocupada';
+            if (transfer && cancel.hidden && review.hidden) {
+                status.textContent = 'Finalizando la escritura del ZIP…';
+                return;
+            }
+            meter.hidden = cancel.hidden;
+            if (data.estado === 'enviada') {
+                panel.querySelector('details').hidden = false;
+                panel.querySelector('small').textContent = 'SHA-256: ' + data.sha256;
+                verify.parentElement.hidden = !window.crypto?.subtle;
+                if (saved) {
+                    verify.parentElement.hidden = true;
+                    await verifyFile(saved);
+                    if (seq !== generation) return;
+                } else info.textContent = localError || 'Selecciona el archivo descargado para comprobar su integridad.';
+            }
+            if (cancel.hidden && review.hidden) {
+                started = false;
+                form.elements.transferencia.value = data.siguiente;
+                panel.querySelector('a').hidden = false;
+                update();
+                return;
+            }
+        } catch (err) {
+            if (seq !== generation) return;
+            if (['403','400'].includes(err.message)) {
+                status.textContent = 'Sesión o solicitud caducada. Recarga la página para revisar la reserva.';
+                panel.querySelector('a').hidden = false;
+                return;
+            }
+            status.textContent = cancelling ? 'Cancelación sin confirmar. Reintentando…' : 'Sin conexión con el servidor. Reintentando…';
+        }
+        timer = setTimeout(poll, cancelling ? 1500 : 4000);
+    }
+    cancel.onclick = () => { cancelling = true; cancel.disabled = true; transfer?.abort(); poll(); };
+    review.onclick = poll;
+    window.addEventListener('online', () => { if (started) poll(); });
+    if (current) {
+        panel.hidden = false;
+        started = true;
+        update();
+        if (current === 'ocupada') {
+            review.hidden = false;
+            status.textContent = 'Reserva de otra sesión o de una versión anterior.';
+        } else {
+            cancel.hidden = false;
+            poll();
+        }
+    }
+    form.addEventListener('submit', async event => {
         if (form.elements.destino.value !== 'dispositivo') return;
         if (started) { event.preventDefault(); return; }
         started = true;
-        // POST nativo, sin fetch del ZIP ni Blob en memoria. No borrar los campos antes del envío.
-        const body = new URLSearchParams({
-            destino:'dispositivo', consulta:'1', transferencia:form.elements.transferencia.value,
-            csrfmiddlewaretoken:form.elements.csrfmiddlewaretoken.value
-        });
+        cancelling = false;
+        ticket = form.elements.transferencia.value;
+        saved = null;
+        localError = '';
+        panel.removeAttribute('data-ok');
+        panel.querySelector('details').hidden = true;
+        meter.removeAttribute('value');
+        meter.hidden = false;
+        info.textContent = 'Consulta los bytes recibidos en Descargas del navegador.';
+        if (canPick && pick.checked) {
+            event.preventDefault();
+            const body = new FormData(form);
+            let handle;
+            try {
+                handle = await window.showSaveFilePicker({
+                    suggestedName:'dogger_' + form.elements.tipo.value + '_' + Date.now() + '.zip',
+                    types:[{description:'Copia de seguridad ZIP',accept:{'application/zip':['.zip']}}]
+                });
+            } catch (error) {
+                started = false;
+                if (error.name !== 'AbortError') {
+                    pick.checked = false;
+                    pick.onchange();
+                    browserHint.textContent = 'El navegador bloqueó el selector. Vuelve a pulsar Descargar ZIP para usar la descarga estándar.';
+                }
+                return;
+            }
+            info.textContent = handle.name + ' · Esperando datos…';
+            saveZip(handle,body);
+        }
+        // POST nativo: no cargar el ZIP en memoria ni alterar los campos antes del envío.
         setTimeout(() => {
             form.closest('dialog').close();
-            panel.hidden = false;
+            panel.hidden = cancel.hidden = cancel.disabled = false;
+            panel.querySelector('a').hidden = verify.parentElement.hidden = true;
+            panel.querySelector('small').textContent = '';
             status.textContent = 'Preparando transferencia…';
             panel.scrollIntoView({block:'nearest'});
             poll();
         }, 0);
-        async function poll() {
-            try {
-                const response = await fetch(form.action, {method:'POST', body, redirect:'error', cache:'no-store'});
-                if (!response.ok) throw new Error();
-                const data = await response.json();
-                status.textContent = data.mensaje;
-                if (data.estado === 'enviada') {
-                    panel.querySelector('small').textContent = 'SHA-256: ' + data.sha256;
-                    expected = data.cadena;
-                    verify.parentElement.hidden = !window.crypto?.subtle;
-                } else if (data.estado !== 'interrumpida') {
-                    setTimeout(poll, 5000);
-                    return;
-                }
-            } catch {
-                status.textContent = 'No se pudo consultar el estado. Revisa las descargas del navegador.';
-            }
-            panel.querySelector('a').hidden = false;
-        }
     });
-    verify.addEventListener('change', async () => {
-        const file = verify.files[0];
+    verify.addEventListener('change', () => verifyFile(verify.files[0]));
+    async function verifyFile(file) {
         if (!file) return;
+        const original = ticket;
         verify.disabled = true;
+        meter.hidden = false;
+        meter.value = 0;
         status.textContent = 'Verificando el archivo en este dispositivo…';
         try {
             if (file.size > 2 ** 31) throw new Error();
             let hash = new Uint8Array();
             const step = 1024 * 1024;
             for (let i = 0; i < file.size; i += step) {
+                if (original !== ticket) return;
                 const chunk = await file.slice(i, i + step).arrayBuffer();
                 const input = new Uint8Array(hash.length + chunk.byteLength);
                 input.set(hash);
                 input.set(new Uint8Array(chunk), hash.length);
                 hash = new Uint8Array(await crypto.subtle.digest('SHA-256', input));
+                meter.value = Math.min(99, Math.floor((i + chunk.byteLength) * 100 / file.size));
+                info.textContent = file.name + ' · ' + size(file.size) + ' · Verificación ' + meter.value + '%';
             }
             const hex = Array.from(hash, n => n.toString(16).padStart(2, '0')).join('');
-            status.textContent = hex === expected ? 'Descarga finalizada y verificada en este dispositivo.' : 'El archivo no coincide o está incompleto.';
-        } catch {
-            status.textContent = 'No se pudo verificar el archivo. Compara el SHA-256.';
+            if (original !== ticket) return;
+            const data = await control('verificar', {cadena:hex});
+            if (original !== ticket) return;
+            status.textContent = data.mensaje;
+            meter.value = 100;
+            panel.setAttribute('data-ok','');
+            info.textContent = file.name + ' · ' + size(file.size) + ' · 100% verificado';
+            verify.parentElement.hidden = true;
+        } catch (err) {
+            if (original !== ticket) return;
+            meter.hidden = true;
+            info.textContent = file.name;
+            verify.parentElement.hidden = false;
+            if (original === ticket) status.textContent = err.message === '409' ?
+                'El archivo no coincide o está incompleto.' : 'No se pudo verificar el archivo. Compara el SHA-256.';
         } finally {
             verify.disabled = false;
             verify.value = '';
         }
-    });
+    }
 })();
 </script>
 {% endblock %}

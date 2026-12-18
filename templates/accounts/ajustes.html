@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load static %}{% load asset %}
 
-{% block title %}Dogger · Mi perfil{% endblock %}
+{% block title %}Dogger · Configuración{% endblock %}
 {% block body_class %}admin-shell perfil-shell{% endblock %}
 {% block header_icon %}<span class="h1-ico"><svg class="icon"><use href="#i-user"/></svg></span>{% endblock %}
-{% block header_title %}Mi perfil{% endblock %}
+{% block header_title %}Configuración{% endblock %}
 {% block header_desc %}Administra tus datos personales, contraseña y opciones de tu cuenta.{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% asset 'css/ajustes-perfil.css' %}">
 <style>
@@ -313,6 +313,14 @@
                     <h3>Notificaciones</h3>
                     <p>Configura cómo y cuándo recibir alertas del sistema.</p>
                 </div>
+                <div class="notif-item" id="doggerPush" data-url="{% url 'notificaciones:push' %}" data-worker="{% url 'notificaciones:worker' %}">
+                    <div class="notif-info">
+                        <strong>Notificaciones push en este dispositivo</strong>
+                        <small role="status">Recibe avisos aunque no tengas Dogger abierto.</small>
+                    </div>
+                    <button type="button" disabled class="btn btn-sm btn-primary">Activar</button>
+                </div>
+                <script defer src="{% asset 'js/dogger-push.js' %}"></script>
                 <form method="post" action="{% url 'accounts:ajustes' %}" class="settings-form">
                     {% csrf_token %}<input type="hidden" name="guardar_notificaciones" value="1">
                     <p class="perfil-notif-note">Configura por separado los nuevos avisos de la campana y los correos. Los avisos anteriores no se modifican.</p>
@@ -544,26 +552,32 @@
                 <div class="settings-panel-header pagina-hero">
                     <span class="pagina-head-icon"><svg class="icon"><use href="#i-monitor"/></svg></span><div class="pagina-hero-copy"><h3>Configuración de la página</h3><p>Personaliza la información de contacto, redes sociales y permisos de tu cuenta.</p></div><div class="pagina-hero-art" aria-hidden="true"><span class="pagina-art-window"><i></i><i></i><i></i></span><span class="pagina-art-gear"><svg class="icon"><use href="#i-settings"/></svg></span><span class="pagina-art-spark">✦</span></div>
                 </div>
-                {% if request.user.is_superuser and request.user.activo and request.user.is_active %}
+                {% if request.user.activo and request.user.is_active %}
                 <div class="pagina-section django-access">
                     <div class="django-access-head">
                         <span class="django-access-icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"/></svg></span>
                         <div class="django-access-heading"><h3>Administración de Django</h3><p>Acceso avanzado para soporte y solución de errores.</p></div>
                         {% if request.user.is_staff %}<a href="{% url 'admin:index' %}" class="django-access-link">Abrir administrador <span aria-hidden="true">↗</span></a>{% else %}<small>Tu cuenta necesita permiso de personal (staff) para abrir el administrador.</small>{% endif %}
                     </div>
+                    {% if request.user.is_superuser %}
                     <div class="django-access-warning"><strong>Acceso total</strong><span>Concédelo únicamente a administradores de confianza.</span></div>
                     <form class="django-access-form" method="post" action="{% url 'accounts:gestionar_superusuario' %}" onsubmit="return confirm('¿Confirmas el cambio de acceso total de Django para esta cuenta?');">
                         {% csrf_token %}
                         <div class="django-access-fields"><div class="django-access-field"><label for="django-admin-cuenta">Administrador de la página</label>
                         <select id="django-admin-cuenta" name="usuario" required>
                             <option value="">Selecciona una cuenta</option>
-                            {% for cuenta in administradores_django %}<option value="{{ cuenta.pk }}">{{ cuenta.nombre }} · {{ cuenta.email }} · {% if cuenta.is_superuser %}Superusuario{% else %}Sin acceso total{% endif %}{% if not cuenta.activo or not cuenta.is_active %} · Inactivo{% endif %}</option>{% endfor %}
+                            {% for cuenta in administradores_django %}
+                            <option value="{{ cuenta.pk }}"{% if cuenta.pk == request.user.pk %} disabled{% endif %}>{{ cuenta.nombre }} · {{ cuenta.email }} · {% if cuenta.is_superuser %}Superusuario{% else %}Sin acceso total{% endif %}{% if cuenta.pk == request.user.pk %} · Tu cuenta{% endif %}{% if cuenta.rol != 'admin' %} · Vista: {{ cuenta.get_rol_display }}{% endif %}{% if not cuenta.activo or not cuenta.is_active %} · Inactivo{% endif %}</option>
+                            {% endfor %}
                         </select></div>
                         <div class="django-access-field"><label for="django-admin-password">Confirma tu contraseña</label>
                         <input id="django-admin-password" type="password" name="confirmar_password" autocomplete="current-password" required></div></div>
                         <div class="django-access-actions"><span>El cambio quedará registrado.</span><div><button class="django-access-revoke" type="submit" name="accion" value="retirar">Retirar acceso</button>
                         <button class="django-access-grant" type="submit" name="accion" value="conceder">Conceder acceso</button></div></div>
                     </form>
+                    {% else %}
+                    <div class="django-access-warning"><strong>Acceso limitado</strong><span>Solo un superusuario puede conceder o retirar el acceso total a Django. Para solicitarlo, contacta con un superusuario del sistema.</span></div>
+                    {% endif %}
                 </div>
                 {% endif %}
                 <form method="post" action="{% url 'accounts:configuracion_pagina' %}" class="settings-form pagina-config-form" id="pagina-config-form">

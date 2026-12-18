@@ -558,19 +558,19 @@ html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-baja { col
     </section>
     <section class="dash-hero dash-hero--plano dashboard-primary" aria-label="Indicadores principales">
         <div class="dash-stat-row dash-stat-row--mesas">
-            <a class="dash-stat dash-hov-abiertos" href="{% url 'tickets:lista' %}?sv=pendientes&amp;rango={{ filtros.periodo }}">
+            <a class="dash-stat dash-hov-abiertos" href="{% url 'tickets:lista' %}?{{ filtros_lista }}&amp;origen_panel=1&amp;sv=pendientes">
                 <span class="dash-stat-icon st-ic-abiertos"><span class="dash-stat-value" data-kpi-key="pendientes">{{ stats.pendientes|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-layers"/></svg></span></span>
                 <span class="dash-stat-body"><span class="dash-stat-label">Tickets pendientes</span><span class="dash-stat-hint">Abiertos y en progreso · creados en el período</span></span>
             </a>
-            <a class="dash-stat dash-hov-vencidos" href="{% url 'tickets:lista' %}?sv=vencidas&amp;rango={{ filtros.periodo }}">
+            <a class="dash-stat dash-hov-vencidos" href="{% url 'tickets:lista' %}?{{ filtros_lista }}&amp;origen_panel=1&amp;sv=vencidas">
                 <span class="dash-stat-icon st-ic-vencidos"><span class="dash-stat-value" data-kpi-key="vencidos_pendientes">{{ stats.vencidos_pendientes|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-timer-off"/></svg></span></span>
                 <span class="dash-stat-body"><span class="dash-stat-label">ANS vencidos</span><span class="dash-stat-hint">Pendientes vencidos · creados en el período</span></span>
             </a>
-            <a class="dash-stat dash-hov-total" href="{% url 'tickets:lista' %}?sv=no-asignadas&amp;rango={{ filtros.periodo }}">
+            <a class="dash-stat dash-hov-total" href="{% url 'tickets:lista' %}?{{ filtros_lista }}&amp;origen_panel=1&amp;sv=no-asignadas">
                 <span class="dash-stat-icon"><span class="dash-stat-value" data-kpi-key="sin_asignar">{{ stats.sin_asignar|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-user-round-search"/></svg></span></span>
                 <span class="dash-stat-body"><span class="dash-stat-label">Sin asignar</span><span class="dash-stat-hint">Pendientes de responsable</span></span>
             </a>
-            <a class="dash-stat dash-hov-resueltos" href="{% url 'tickets:lista' %}?estado=resuelto&amp;fecha_resolucion_periodo=1&amp;rango={{ filtros.periodo }}">
+            <a class="dash-stat dash-hov-resueltos" href="{% url 'tickets:lista' %}?{{ filtros_lista }}&amp;origen_panel=1&amp;fecha_resolucion_periodo=1">
                 <span class="dash-stat-icon st-ic-resueltos"><span class="dash-stat-value" data-kpi-key="resueltos_periodo">{{ stats.resueltos_periodo|default:0 }}</span><span class="dash-stat-glyph"><svg class="icon"><use href="#i-clipboard-check"/></svg></span></span>
                 <span class="dash-stat-body"><span class="dash-stat-label">Resueltos en el período</span><span class="dash-stat-hint">Con fecha de resolución registrada</span></span>
                 <span class="dash-stat-trend" data-resolved-comparison{% if stats.variacion_resueltos == None %} hidden{% endif %}><b>{{ stats.variacion_resueltos }}%</b><small>vs. período anterior</small></span>
@@ -579,7 +579,7 @@ html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-baja { col
     </section>
     <section class="dash-hero dash-hero--plano">
         <div class="dash-stat-row dash-stat-row--mesas">
-            <a class="dash-stat dash-hov-abiertos" href="{% url 'tickets:lista' %}?prioridad=urgente">
+            <a class="dash-stat dash-hov-abiertos" href="{% url 'tickets:lista' %}?{{ filtros_lista }}&amp;origen_panel=1&amp;sv=pendientes&amp;prioridad_panel=urgente">
                 <span class="dash-stat-icon st-ic-abiertos">
                     <span class="dash-stat-value st-abiertos" data-kpi-key="urgentes">{{ stats.urgentes|default:0 }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-siren"/></svg></span>
@@ -589,7 +589,7 @@ html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-baja { col
                     <span class="dash-stat-hint">en espera de atención</span>
                 </span>
             </a>
-            <a class="dash-stat dash-hov-progreso" href="{% url 'tickets:lista' %}?prioridad=alta">
+            <a class="dash-stat dash-hov-progreso" href="{% url 'tickets:lista' %}?{{ filtros_lista }}&amp;origen_panel=1&amp;sv=pendientes&amp;prioridad_panel=alta">
                 <span class="dash-stat-icon st-ic-progreso">
                     <span class="dash-stat-value st-progreso" data-kpi-key="altas">{{ stats.altas|default:0 }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-flag"/></svg></span>
@@ -599,7 +599,7 @@ html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-baja { col
                     <span class="dash-stat-hint">siendo atendidos</span>
                 </span>
             </a>
-            <a class="dash-stat dash-hov-resueltos" href="{% url 'tickets:lista' %}?sv=con-ans">
+            <a class="dash-stat dash-hov-resueltos" href="{% url 'tickets:lista' %}?{{ filtros_lista }}&amp;origen_panel=1&amp;ans=evaluables">
                 <span class="dash-stat-icon st-ic-resueltos">
                     <span class="dash-stat-value st-resueltos" data-kpi-key="sla_total">{{ stats.sla_total|default:0 }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-timer"/></svg></span>
@@ -609,7 +609,7 @@ html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-baja { col
                     <span class="dash-stat-hint">{{ stats.sla_no|default:0 }} fuera de plazo</span>
                 </span>
             </a>
-            <a class="dash-stat dash-hov-tecnicos" href="{% url 'tickets:usuarios' %}">
+            <a class="dash-stat dash-hov-tecnicos" href="{% url 'tickets:usuarios' %}?rol=tecnico&amp;estado=activo">
                 <span class="dash-stat-icon">
                     <span class="dash-stat-value" data-kpi-key="tecnicos">{{ n_tecnicos|default:0 }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-headset"/></svg></span>
@@ -629,7 +629,7 @@ html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-baja { col
                     <span class="dash-stat-hint">cuentas de puntos de venta</span>
                 </span>
             </a>
-            <a class="dash-stat dash-hov-vencidos" href="{% url 'tickets:lista' %}?sv=vencidas">
+            <a class="dash-stat dash-hov-vencidos" href="{% url 'tickets:lista' %}?{{ filtros_lista }}&amp;origen_panel=1&amp;ans=vencidos">
                 <span class="dash-stat-icon st-ic-vencidos">
                     <span class="dash-stat-value st-vencidos" data-kpi-key="vencidos">{{ stats.vencidos|default:0 }}</span>
                     <span class="dash-stat-glyph"><svg class="icon"><use href="#i-calendar-clock"/></svg></span>
@@ -1030,27 +1030,11 @@ html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-baja { col
     document.addEventListener('dogger:ans-actualizado', function (event) { render(event.detail); });
 })();
 </script>
-{{ kpi_trends|json_script:"dashboardKpiTrends" }}
+
 {{ kpi_sparks|json_script:"dashboardKpiSparks" }}
 <script>
 (function () {
-    var source = document.getElementById("dashboardKpiTrends");
-    if (!source) return;
-    var trends = JSON.parse(source.textContent || "[]");
-    var sparksSource = document.getElementById("dashboardKpiSparks");
-    var sparks = sparksSource ? JSON.parse(sparksSource.textContent || "{}") : {};
-    document.querySelectorAll('.dash-hero--plano:not(.dashboard-primary) .dash-stat').forEach(function (card, index) {
-        var trend = trends[index + 1];
-        if (!trend || trend.texto === 'Nuevo') return;
-        var chip = document.createElement('span');
-        chip.className = 'dash-stat-trend ' + trend.clase;
-        var value = document.createElement('b');
-        value.textContent = (trend.clase === 'is-up' ? '↑ ' : trend.clase === 'is-down' ? '↓ ' : '= ') + trend.texto;
-        var caption = document.createElement('small');
-        caption.textContent = 'vs. mes anterior';
-        chip.append(value, caption);
-        card.append(chip);
-    });
+    var sparks = JSON.parse(document.getElementById("dashboardKpiSparks").textContent || "{}");
     function dibujar(sparks) {
     document.querySelectorAll(".dash-hero--plano .dash-stat").forEach(function (card, index) {
         var indicador = card.querySelector('[data-kpi-key]');
@@ -1087,7 +1071,10 @@ html[data-theme="dark"] .admin-dashboard .dashboard-priority.priority-baja { col
             position = active;
             var ago = values.length - 1 - position;
             var day = ago === 0 ? 'Hoy' : ago === 1 ? 'Ayer' : 'Hace ' + ago + ' días';
-            tooltip.textContent = indicador.dataset.kpiKey === 'resueltos_periodo'
+            var dates = (sparks.fechas || {})[indicador.dataset.kpiKey];
+            if (dates) day = dates[position];
+            tooltip.textContent = ['tecnicos', 'puntos'].includes(indicador.dataset.kpiKey) ? day + ': ' + values[position] + ' altas de cuentas'
+                : indicador.dataset.kpiKey === 'resueltos_periodo'
                 ? day + ': ' + values[position] + (values[position] === 1 ? ' ticket resuelto' : ' tickets resueltos')
                 : day + ': ' + values[position] + (values[position] === 1 ? ' ticket creado' : ' tickets creados') + ' que cumplen este indicador actualmente';
             tooltip.hidden = false;

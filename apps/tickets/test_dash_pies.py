@@ -67,6 +67,26 @@ class DashPiesTest(SmokeTestCase):
         t.save()
         return t
 
+    def test_admin_series_api_y_destinos_filtrados(self):
+        from html import unescape
+        admin = Usuario.objects.create_user(email="admin@x.com", nombre="Admin", rol="admin")
+        self.client.force_login(admin)
+        t = self._ticket(Ticket.Estado.ABIERTO, Ticket.Prioridad.URGENTE, self.cat_a)
+        Ticket.objects.filter(pk=t.pk).update(fecha_creacion=timezone.now() - timedelta(days=11), tecnico_asignado=None)
+        self._ticket(Ticket.Estado.ABIERTO, Ticket.Prioridad.ALTA, self.cat_b)
+        filtros = {"periodo": "30", "categoria": self.cat_a.pk}
+        r = self.client.get(reverse("tickets:dashboard"), filtros)
+        datos = self.client.get(reverse("tickets:dashboard_data"), filtros).json()
+        self.assertEqual(r.context["kpi_sparks"], datos["sparks"])
+        self.assertEqual(r.context["kpi_sparks"]["sin_asignar"][-1], 1)
+        enlaces = re.findall(r'<a class="dash-stat dash-hov-[^"]+" href="([^"]+)"', r.content.decode())
+        destinos = [unescape(url) for url in enlaces if "origen_panel=1" in url]
+        self.assertEqual(len(destinos), 8)
+        for url, clave in zip(destinos, ("pendientes", "vencidos_pendientes", "sin_asignar",
+                                        "resueltos_periodo", "urgentes", "altas", "sla_total", "vencidos")):
+            lista = self.client.get(url)
+            self.assertEqual(lista.context["page_obj"].paginator.count, r.context["stats"][clave], clave)
+
     def _dash(self):
         return json.loads(_build_tecnico_dashboard(self.tecnico.id))
 
@@ -78,6 +98,57 @@ class DashPiesTest(SmokeTestCase):
         historico = respuesta.context["ticket_kpi_historico"]
         self.assertEqual(len(historico["labels"]), 7)
         self.assertEqual(historico["series"]["total"], [0, 0, 1, 0, 0, 0, 1])
+
+    def test_resumen_ejecutivo_nueve_graficas(self):
+        admin = Usuario.objects.create_user(email="panel@example.com", password="x", nombre="Admin", rol="admin")
+        self.client.force_login(admin)
+        for _ in range(2):
+            t = self._ticket(Ticket.Estado.ABIERTO, Ticket.Prioridad.BAJA, self.cat_a)
+            Ticket.objects.filter(pk=t.pk).update(fecha_creacion=timezone.now() - timedelta(days=30))
+        respuesta = self.client.get(reverse("tickets:reportes"))
+        historico = respuesta.context["kpi_historico"]
+        self.assertContains(respuesta, 'data-rpt-kpi="', count=9)
+        self.assertEqual(len(historico["fechas"]), 9)
+        for clave, fechas in historico["fechas"].items():
+            self.assertEqual(len(fechas), 7)
+            self.assertEqual(len(historico["series"][clave]), 7)
+        for clave, cantidad in (("total", 2), ("abiertas", 2), ("usuarios", 1), ("tecnicos", 1)):
+            self.assertEqual(historico["series"][clave], [0]*6 + [cantidad])
+
+    def test_graficas_con_actividad_antigua(self):
+        momento = timezone.now() - timedelta(days=35)
+        for estado in (Ticket.Estado.ABIERTO, Ticket.Estado.EN_PROGRESO, Ticket.Estado.CERRADO):
+            t = self._ticket(estado, Ticket.Prioridad.BAJA, self.cat_a)
+            Ticket.objects.filter(pk=t.pk).update(fecha_creacion=momento)
+        c = TicketComentario.objects.create(ticket=t, comentario="Seguimiento", es_presion=True)
+        TicketComentario.objects.filter(pk=c.pk).update(fecha=momento)
+        data = self.client.get(reverse("tickets:lista"), {"solo_indicadores":"1"}).json()["historico"]
+        self.assertEqual(data["series"]["total"], [0]*7)
+        for clave in ("total", "abiertas", "progreso", "con_presion"):
+            serie = data["anteriores"][clave]
+            self.assertEqual(serie["labels"][-1], timezone.localdate(momento).strftime("%d/%m/%Y"))
+            self.assertEqual(serie["values"], [0]*6 + [3 if clave == "total" else 1])
+
+    def test_cola_compartida_indicadores_y_graficas(self):
+        url = reverse("tickets:lista")
+        for n in (1, 2):
+            t = self._ticket(Ticket.Estado.ABIERTO, Ticket.Prioridad.BAJA, self.cat_a)
+            Ticket.objects.filter(pk=t.pk).update(tecnico_asignado=None)
+            data = self.client.get(url, {"solo_indicadores": "1"}).json()
+            for key in ("total", "abiertas", "sin_asignar"):
+                self.assertEqual(data["stats"][key], n)
+                self.assertEqual(data["historico"]["series"][key], [0]*6 + [n])
+        self.assertEqual(self.client.get(url, {"mias":"1"}).context["stats"]["total"], 0)
+        self._ticket(Ticket.Estado.EN_PROGRESO, Ticket.Prioridad.BAJA, self.cat_a)
+        self._ticket(Ticket.Estado.CERRADO, Ticket.Prioridad.BAJA, self.cat_a)
+        ticket_fixture(codigo="HD-9998", titulo="Histórico", estado=Ticket.Estado.RESUELTO,
+                       tecnico_asignado_id=self.tecnico.pk, categoria_id=self.cat_a.pk)
+        TicketComentario.objects.create(ticket=t, comentario="Seguimiento", es_presion=True)
+        ctx = self.client.get(url, {"sv":"no-asignadas", "q":"inexistente"}).context
+        for key, value in ctx["stats"].items():
+            with self.subTest(key=key):
+                self.assertEqual(ctx["ticket_kpi_historico"]["series"][key][-1], value)
+                self.assertEqual(self.client.get(ctx["ticket_kpi_urls"][key]).context["page_obj"].paginator.count, value)
 
     def test_lista_cuenta_y_filtra_tickets_con_presion_sin_duplicarlos(self):
         presionado = self._ticket(Ticket.Estado.ABIERTO, Ticket.Prioridad.BAJA, self.cat_a, "Con seguimiento")
