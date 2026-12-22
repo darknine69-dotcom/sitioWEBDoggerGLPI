@@ -14,6 +14,7 @@ from datetime import timedelta
 import json
 import logging
 import os
+import re
 
 from .forms import (
     CambiarPasswordForzadoForm,
@@ -119,6 +120,9 @@ class BaseRoleLoginView(LoginView):
     def get_success_url(self):
         # El modo Observador ya está comprobado como rol observador, así que
         # el mismo enrutado por rol cubre ese caso y cualquier otro.
+        destino = self.get_redirect_url()
+        if destino and re.fullmatch(r"/dogger-android/[1-9][0-9]*/", destino):
+            return destino
         return landing_por_rol(self.request.user)
 
 
@@ -155,13 +159,20 @@ class UserRegisterView(View):
 
 
 class StaffLogoutView(View):
-    def post(self, request):
+    def _cerrar(self, request):
+        if request.user.is_authenticated and request.session.session_key:
+            import hashlib
+            from apps.notificaciones.models import DispositivoFCM
+            huella = hashlib.sha256(request.session.session_key.encode()).hexdigest()
+            DispositivoFCM.objects.filter(usuario=request.user, sesion_huella=huella, activo=True).update(activo=False)
         logout(request)
         return redirect("tickets:portal")
 
+    def post(self, request):
+        return self._cerrar(request)
+
     def get(self, request):
-        logout(request)
-        return redirect("tickets:portal")
+        return self._cerrar(request)
 
 
 @login_required
@@ -1186,6 +1197,49 @@ def configuracion_pagina(request):
     from apps.tickets.models import ConfigSitio
 
     cfg = ConfigSitio.cargar()
+
+    if request.POST.get("red_adicional") in ("agregar", "eliminar", "activar"):
+        import base64
+        import io
+        import uuid
+        from PIL import Image, UnidentifiedImageError
+        from django.core.exceptions import ValidationError
+        from django.core.validators import URLValidator
+        redes = list(cfg.redes_adicionales or [])
+        if request.POST.get("red_adicional") == "eliminar":
+            redes = [r for r in redes if r.get("id") != request.POST.get("red_id")]
+        elif request.POST.get("red_adicional") == "activar":
+            for red in redes:
+                if red.get("id") == request.POST.get("red_id"):
+                    red["activo"] = request.POST.get("activo") == "1"
+                    break
+        else:
+            nombre = request.POST.get("red_nombre", "").strip()
+            url = request.POST.get("red_url", "").strip()
+            archivo = request.FILES.get("red_icono")
+            try:
+                if not nombre or len(nombre) > 60 or len(url) > 250 or len(redes) >= 20:
+                    raise ValueError
+                URLValidator(schemes=["https"])(url)
+                if not archivo or archivo.size > 1024 * 1024:
+                    raise ValueError
+                with Image.open(archivo) as image:
+                    if image.format not in ("PNG", "JPEG", "WEBP") or image.width * image.height > 4000000:
+                        raise ValueError
+                    image.load()
+                    image.thumbnail((128, 128))
+                    image = image.convert("RGBA")
+                    salida = io.BytesIO()
+                    image.save(salida, format="PNG", optimize=True)
+                icono = base64.b64encode(salida.getvalue()).decode("ascii")
+                redes.append({"id": uuid.uuid4().hex, "nombre": nombre, "url": url, "icono": icono, "activo": True})
+            except (ValidationError, ValueError, OSError, UnidentifiedImageError, Image.DecompressionBombError):
+                messages.error(request, "Indica nombre, enlace HTTPS e icono PNG, JPG o WebP de hasta 1 MB.")
+                return redirect(reverse("accounts:ajustes") + "#pagina")
+        cfg.redes_adicionales = redes
+        cfg.save(update_fields=["redes_adicionales", "fecha_actualizacion"])
+        messages.success(request, "Redes sociales actualizadas.")
+        return redirect(reverse("accounts:ajustes") + "#pagina")
 
     if request.POST.get("ajustes_escalamiento") == "1":
         habilitado = request.POST.get("habilitado") == "1"

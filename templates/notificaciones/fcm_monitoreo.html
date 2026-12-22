@@ -1,0 +1,20 @@
+﻿{% extends "base.html" %}
+{% block title %}Dogger - Monitoreo Firebase{% endblock %}
+{% block header_title %}Monitoreo Firebase{% endblock %}
+{% block header_desc %}Estado de la cola y dispositivos Android.{% endblock %}
+{% block content %}
+<main class="page page-corporate">
+  <section class="corp-card" style="padding:20px">
+    <h2>Firebase Cloud Messaging</h2>
+    <p>Servicio {% if habilitado %}habilitado{% else %}desactivado{% endif %}; proyecto {% if proyecto_configurado %}configurado{% else %}sin configurar{% endif %}. La configuracion no confirma conectividad.</p>
+    <p>Dispositivos: {{ registrados }} registrados, {{ activos }} activos, {{ inactivos }} inactivos; {{ usuarios }} usuarios vinculados.</p>
+    <p>Dispositivos con avisos pendientes: {{ pendientes }}; en reintento: {{ reintentos }}.</p>
+    <p>Intentos aceptados por Firebase: {{ aceptados }}; errores temporales: {{ errores }}; tokens no registrados: {{ invalidos }}.</p>
+    <p>Aperturas del enlace autenticado: {{ abiertos }}. La aceptacion por Firebase no confirma recepcion; los avisos sin apertura registrada pueden haber sido recibidos.</p>
+    {% if ultima_ejecucion %}<p>Ultima ejecucion: {{ ultima_ejecucion.iniciada_en|date:"d/m/Y H:i:s" }}; {% if ultima_ejecucion.terminada_en %}finalizada{% else %}sin finalizar{% endif %}; {{ ultima_ejecucion.aceptados }} aceptados, {{ ultima_ejecucion.errores }} errores.</p>{% else %}<p>No hay ejecuciones registradas.</p>{% endif %}
+    <h3>Ultimos errores</h3>
+    <ul>{% for item in ultimos_errores %}<li>{{ item.creada_en|date:"d/m/Y H:i:s" }} - {{ item.resultado }} - {{ item.error_tipo }} - {{ item.duracion_ms }} ms</li>{% empty %}<li>Sin errores registrados.</li>{% endfor %}</ul>
+    <a href="{% url 'tickets:monitoreo_admin' %}">Volver al monitoreo</a>
+  </section>
+</main>
+{% endblock %}

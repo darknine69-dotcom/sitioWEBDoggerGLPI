@@ -14,7 +14,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from . import services
 from .models import AlertaOperativa, HistorialAlerta, Notificacion
@@ -274,3 +274,13 @@ def api(request):
         },
         headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
     )
+
+
+@login_required
+@require_GET
+def abrir_push(request, pk):
+    aviso = get_object_or_404(Notificacion, pk=pk, usuario=request.user)
+    destino = aviso.url
+    if destino and url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(destino)
+    return redirect("notificaciones:centro")

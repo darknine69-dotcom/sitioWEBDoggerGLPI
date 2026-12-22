@@ -14,7 +14,7 @@
         <p class="eyebrow">Dogger · Premium Quality</p>
         <h2>Iniciar sesión</h2>
 
-        <form method="post" novalidate>
+        <form method="post" id="loginForm" autocomplete="on" novalidate>
             {% csrf_token %}
             {% if form.non_field_errors %}
             <div class="login-error">
@@ -47,6 +47,7 @@
                 </label>
                 <a href="{% url 'accounts:reset_solicitar' %}{% if form.username.value %}?email={{ form.username.value|urlencode }}{% endif %}" data-reset-url="{% url 'accounts:reset_solicitar' %}" class="login-forgot-link">¿Olvidaste tu contraseña?</a>
             </div>
+            <p class="login-remember-hint">Recordaremos tu correo y mantendremos la sesión iniciada. Para guardar la contraseña, acepta la opción de tu navegador.</p>
             <button type="submit" class="btn btn-primary">Iniciar sesión</button>
         </form>
 
@@ -65,7 +66,20 @@
     <div class="login-foot">{% include "partials/_copyright.html" %}</div>
 </div>
 
+<style>.login-remember-hint { margin:0 0 12px; color:#64748b; font-size:12px; line-height:1.4; }</style>
 <script>
+(function () {
+    var form = document.getElementById("loginForm");
+    var email = document.getElementById("{{ form.username.id_for_label|escapejs }}");
+    var remember = document.getElementById("{{ form.remember_me.id_for_label|escapejs }}");
+    var key = "dogger:login:correo";
+    if (!form || !email || !remember) return;
+    try { var stored = localStorage.getItem(key); if (!email.value && stored) email.value = stored; } catch (_) {}
+    form.addEventListener("submit", function () {
+        try { if (remember.checked && email.value.trim()) localStorage.setItem(key, email.value.trim()); else localStorage.removeItem(key); } catch (_) {}
+    });
+    remember.addEventListener("change", function () { if (!remember.checked) { try { localStorage.removeItem(key); } catch (_) {} } });
+})();
 document.querySelector('.login-forgot-link').addEventListener('click', function (event) {
     var correo = document.getElementById('{{ form.username.id_for_label|escapejs }}').value.trim();
     if (!correo) return;

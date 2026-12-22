@@ -180,6 +180,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
     <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
     <symbol id="i-stopwatch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/><line x1="18.7" y1="7.3" x2="20.5" y2="9.1"/></symbol>
@@ -443,6 +444,13 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
             </div>
             {% endif %}
 
+            <div class="sidebar-group">
+                <p class="sidebar-group-title">Cuenta</p>
+                <a href="{% url 'accounts:ajustes' %}" class="sidebar-link sidebar-settings{% nav_active 'ajustes' %}"{% nav_current 'ajustes' %} data-title="Configuración" aria-label="Configuración">
+                    <svg class="sidebar-ico" aria-hidden="true"><use href="#i-settings"/></svg>
+                    <span class="sidebar-label">Configuración</span>
+                </a>
+            </div>
             <div class="sidebar-group sidebar-help-group">
                 <p class="sidebar-group-title">Ayuda</p>
                 <a href="{% url 'tickets:faq' %}" class="sidebar-link{% nav_active 'faq' %}"{% nav_current 'faq' %} data-title="Preguntas frecuentes" {% if 'faq' in request.user.modulos_restringidos %}hidden{% endif %}>
@@ -452,13 +460,6 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                 <a href="{% url 'tickets:consultar' %}" class="sidebar-link{% nav_active 'consultar' %}"{% nav_current 'consultar' %} data-title="Consultar ticket HD" {% if 'consultar' in request.user.modulos_restringidos %}hidden{% endif %}>
                     <svg class="sidebar-ico" aria-hidden="true"><use href="#i-headset"/></svg>
                     <span class="sidebar-label">Consultar ticket HD</span>
-                </a>
-            </div>
-            <div class="sidebar-group">
-                <p class="sidebar-group-title">Cuenta</p>
-                <a href="{% url 'accounts:ajustes' %}" class="sidebar-link sidebar-settings{% nav_active 'ajustes' %}"{% nav_current 'ajustes' %} data-title="Configuración" aria-label="Configuración">
-                    <svg class="sidebar-ico" aria-hidden="true"><use href="#i-settings"/></svg>
-                    <span class="sidebar-label">Configuración</span>
                 </a>
             </div>
             {% if request.user.rol == 'tecnico' %}
@@ -627,7 +628,6 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
     </header>
     {% endblock %}
 
-    {% if messages %}
     <div class="toast-stack" aria-live="polite">
         {% for message in messages %}
         <div class="toast toast-{{ message.tags|default:'info' }}" role="status">
@@ -652,7 +652,6 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
         </div>
         {% endfor %}
     </div>
-    {% endif %}
 
     {% include "notificaciones/_emergente.html" %}
     {% include "tickets/_chat_widget.html" %}
@@ -706,6 +705,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                         <svg class="icon"><use href="#i-whatsapp"/></svg>
                     </a>
                     {% endif %}
+                    {% for red in DOGGER.redes_adicionales %}<a href="{{ red.url }}" target="_blank" rel="noopener noreferrer" title="{{ red.nombre }}" aria-label="{{ red.nombre }}"><img src="data:image/png;base64,{{ red.icono }}" alt="" width="24" height="24" style="object-fit:contain"></a>{% endfor %}
                     {% if DOGGER.tiktok_activo and DOGGER.tiktok %}
                     <a href="{{ DOGGER.tiktok }}" target="_blank" rel="noopener" title="TikTok">
                         <svg class="icon"><use href="#i-tiktok"/></svg>
@@ -798,6 +798,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                         <svg class="icon"><use href="#i-whatsapp"/></svg>
                     </a>
                     {% endif %}
+                    {% for red in DOGGER.redes_adicionales %}<a href="{{ red.url }}" target="_blank" rel="noopener noreferrer" title="{{ red.nombre }}" aria-label="{{ red.nombre }}"><img src="data:image/png;base64,{{ red.icono }}" alt="" width="24" height="24" style="object-fit:contain"></a>{% endfor %}
                     {% if DOGGER.tiktok_activo and DOGGER.tiktok %}
                     <a href="{{ DOGGER.tiktok }}" target="_blank" rel="noopener" title="TikTok">
                         <svg class="icon"><use href="#i-tiktok"/></svg>
@@ -1189,8 +1190,8 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
          aria-labelledby="rolModalTitulo">
         <div class="modal-box rol-modal-box">
             <div class="modal-head">
-                <h3 id="rolModalTitulo"><svg class="icon icon-sm"><use href="#i-refresh"/></svg> Cambiar de rol</h3>
-                <button type="button" class="modal-close" aria-label="Cerrar la ventana">&times;</button>
+                <div class="rol-modal-title-wrap"><span class="rol-modal-title-icon" aria-hidden="true"><svg class="icon"><use href="#i-users"/></svg></span><h3 id="rolModalTitulo">Cambiar de rol</h3></div>
+                <button type="button" class="modal-close" aria-label="Cerrar la ventana"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
             </div>
             <form method="post" action="{% url 'accounts:cambiar_rol' %}" class="modal-body rol-modal-form">
                 {% csrf_token %}
@@ -1207,6 +1208,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                     <label class="rol-op {% if request.user.rol == 'admin' %}es-actual{% endif %}">
                         <input type="radio" name="rol" value="admin" required
                                {% if request.user.rol == 'admin' %}checked{% endif %}>
+                        <span class="rol-modal-icon rol-modal-icon-admin">{% include 'components/role_icon.html' with rol='admin' only %}</span>
                         <span class="rol-op-txt">
                             <strong>Administrador</strong>
                             <small>Mesa de control: cuentas, reportes, zonas y todo el sistema.</small>
@@ -1217,6 +1219,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                     <label class="rol-op {% if request.user.rol == 'tecnico' %}es-actual{% endif %}">
                         <input type="radio" name="rol" value="tecnico" required
                                {% if request.user.rol == 'tecnico' %}checked{% endif %}>
+                        <span class="rol-modal-icon rol-modal-icon-tecnico">{% include 'components/role_icon.html' with rol='tecnico' only %}</span>
                         <span class="rol-op-txt">
                             <strong>Técnico</strong>
                             <small>Atiende los tickets asignados y responde a quien los reportó.</small>
@@ -1227,6 +1230,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                     <label class="rol-op {% if request.user.rol == 'usuario' %}es-actual{% endif %}">
                         <input type="radio" name="rol" value="usuario" required
                                {% if request.user.rol == 'usuario' %}checked{% endif %}>
+                        <span class="rol-modal-icon rol-modal-icon-usuario">{% include 'components/role_icon.html' with rol='usuario' only %}</span>
                         <span class="rol-op-txt">
                             <strong>Punto de venta</strong>
                             <small>Reporta incidencias de su punto y sigue sus tickets.</small>
@@ -1237,6 +1241,7 @@ el JS falla o se queda colgado, se oculta solo por tiempo de seguridad.{% endcom
                     <label class="rol-op {% if request.user.rol == 'observador' %}es-actual{% endif %}">
                         <input type="radio" name="rol" value="observador" required
                                {% if request.user.rol == 'observador' %}checked{% endif %}>
+                        <span class="rol-modal-icon rol-modal-icon-observador">{% include 'components/role_icon.html' with rol='observador' only %}</span>
                         <span class="rol-op-txt">
                             <strong>Observador</strong>
                             <small>Supervisa zonas, cuentas y tiempos de atención (ANS).</small>

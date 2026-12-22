@@ -870,6 +870,8 @@ if (data.festivos[fecha]) nota = "Festivo: " + data.festivos[fecha];
     }
     function prepararSelectores(contenedor) {
         contenedor.querySelectorAll("select").forEach(function (select) {
+            // En pantallas t?ctiles el selector nativo evita recortes y cambios de viewport al abrir el teclado.
+            if (window.matchMedia && window.matchMedia("(max-width: 767px), (pointer: coarse)").matches) return;
             var wrap = select.closest(".prog-control-wrap");
             if (!wrap || wrap.querySelector(".prog-select-trigger")) return;
             var boton = document.createElement("button");

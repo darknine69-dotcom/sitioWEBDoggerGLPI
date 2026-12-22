@@ -6,6 +6,7 @@ app_name = "notificaciones"
 
 urlpatterns = [
     path("push/", push.suscripcion, name="push"),
+    path("push/abrir/<int:pk>/", views.abrir_push, name="abrir_push"),
     path("worker.js", push.worker, name="worker"),
     path("dogger.webmanifest", push.manifest, name="manifest"),
     path("", views.centro, name="centro"),

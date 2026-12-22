@@ -1878,3 +1878,7 @@ html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-press-btn:hover { color
     html[data-theme="light"] .mi-panel-shell #mis-solicitudes .tickets-table thead th,
     html[data-theme="light"] .mi-panel-shell #mis-solicitudes .tickets-table tbody tr.ticket-row > td { border:0; }
 }
+
+/* Mostrar el selector de registros en Mis solicitudes. */
+.mi-panel-shell #pvDashboard ~ .corp-table-card .pagination-bar .per-page-bar { display:flex; align-items:center; gap:8px; }
+@media (max-width: 760px) { .mi-panel-shell #pvDashboard ~ .corp-table-card .pagination-bar .per-page-bar { margin-right:0; justify-content:center; } }

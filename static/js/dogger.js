@@ -2,40 +2,45 @@
 (function () {
     "use strict";
 
-    /* ---- Toast de notificación: auto-cierre con pausa al hover ---- */
-    document.querySelectorAll(".toast-stack .toast").forEach(function (el) {
-        var close = el.querySelector(".toast-close");
-        var delay = el.classList.contains("toast-error") ? 12000 : 6500;
-        el.style.setProperty("--toast-delay", delay + "ms");
-        var timer = null;
-        function dismiss() {
-            if (!el.isConnected) return;
-            el.classList.add("toast-out");
-            setTimeout(function () { el.remove(); }, 340);
+    /* Gestiona hasta tres avisos de sistema y conserva los restantes en cola. */
+    (function () {
+        var stack = document.querySelector(".toast-stack");
+        if (!stack) return;
+        var queue = Array.from(stack.querySelectorAll(".toast")), active = 0;
+        queue.forEach(function (el) { el.hidden = true; });
+        function pump() {
+            while (active < 3 && queue.length) {
+                var el = queue.shift(); active++; el.hidden = false;
+                (function (item) {
+                    var closed = false, critical = item.classList.contains("toast-error");
+                    var delay = 5000, timer, started, remaining = delay;
+                    item.style.setProperty("--toast-delay", delay + "ms");
+                    if (critical) { var bar = item.querySelector(".toast-progress"); if (bar) bar.hidden = true; }
+                    function dismiss() {
+                        if (closed) return; closed = true; clearTimeout(timer);
+                        item.classList.add("toast-out");
+                        setTimeout(function () { item.remove(); active--; pump(); }, 320);
+                    }
+                    function schedule() { if (!critical) { started = Date.now(); timer = setTimeout(dismiss, remaining); } }
+                    var close = item.querySelector(".toast-close"); if (close) close.addEventListener("click", dismiss);
+                    item.addEventListener("mouseenter", function () { if (timer) { clearTimeout(timer); timer = null; remaining = Math.max(0, remaining - (Date.now() - started)); } });
+                    item.addEventListener("mouseleave", function () { if (!critical && !closed) schedule(); });
+                    schedule();
+                })(el);
+            }
         }
-        if (close) close.addEventListener("click", dismiss);
-        /* El CSS pausa la barra de progreso en hover; aquí retomamos el cierre
-           contando el tiempo transcurrido para no disparar inmediatamente. */
-        var started = Date.now();
-        var remaining = delay;
-        function schedule() {
-            if (timer) { clearTimeout(timer); timer = null; }
-            timer = setTimeout(function () {
-                el.classList.add("toast-out");
-                setTimeout(function () { el.remove(); }, 340);
-            }, remaining);
-        }
-        el.addEventListener("mouseenter", function () {
-            remaining -= Date.now() - started;
-            if (timer) { clearTimeout(timer); timer = null; }
-        });
-        el.addEventListener("mouseleave", function () {
-            if (remaining <= 0) return;
-            started = Date.now();
-            schedule();
-        });
-        schedule();
-    });
+        window.doggerSystemToast = function (n, onClose) {
+            var el = document.createElement("div"); el.className = "toast toast-info"; el.setAttribute("role", "status");
+            var body = document.createElement("span"); body.className = "toast-body";
+            var title = document.createElement("strong"); title.className = "toast-title"; title.textContent = n.titulo || "Informacion";
+            var msg = document.createElement("span"); msg.className = "toast-text"; msg.textContent = n.mensaje || "";
+            var close = document.createElement("button"); close.type = "button"; close.className = "toast-close"; close.setAttribute("aria-label", "Cerrar"); close.textContent = "\u00d7";
+            var bar = document.createElement("span"); bar.className = "toast-progress"; body.append(title, msg); el.append(body, close, bar);
+            if (onClose) close.addEventListener("click", onClose, {once:true});
+            stack.appendChild(el); el.hidden = true; queue.push(el); pump();
+        };
+        pump();
+    })();
 
     /* ---- Modal de confirmación personalizado (reemplaza confirm nativo) ---- */
     var confirmOverlay = document.getElementById("confirm-overlay");
@@ -1714,59 +1719,54 @@
     }
 
     function mostrarEmergenteSiguiente() {
-        if (emergenteViva || document.getElementById("notifPopup") || !colaEmergente.length) { return; }
+        if (emergenteViva || !colaEmergente.length) return;
         var n = colaEmergente.shift();
+        if (!/^ticket_/.test(n.tipo || "")) {
+            if (window.doggerSystemToast) window.doggerSystemToast(n);
+            if (wrap) pedir(baseDe("data-url-mostrada", n.id));
+            mostrarEmergenteSiguiente(); return;
+        }
         emergenteViva = true;
-        var dlg = document.createElement("dialog");
-        dlg.className = "notif-popup notif-popup-viva notif-popup-" + esc(n.tipo);
-        dlg.setAttribute("data-id", n.id);
-        dlg.setAttribute("aria-labelledby", "notifPopVivaTitulo");
-        dlg.innerHTML =
-            '<form method="dialog" class="notif-popup-form">' +
-            '<button type="submit" class="notif-popup-x" aria-label="Cerrar">&times;</button>' +
-            '<span class="notif-popup-head">' +
-            '<span class="notif-popup-icon" aria-hidden="true">' +
-            '<svg class="icon"><use href="#' + esc(n.icono || "i-bell") + '"/></svg></span>' +
-            '<span class="notif-popup-kicker">Notificación</span>' +
-            '<h3 class="notif-popup-title" id="notifPopVivaTitulo">' + esc(n.titulo) + '</h3>' +
-            '</span>' +
-            '<p class="notif-popup-text">' + esc(n.mensaje).replace(/\b(?:HD-\d+|DG-[A-Z0-9]+-\d+)\b/gi, '<span class="notif-popup-ticket">$&</span>') + '</p>' +
-            (n.actor ? '<p class="notif-popup-actor">por ' + esc(n.actor) +
-                (n.actor_rol ? " · " + esc(n.actor_rol) : "") + "</p>" : "") +
-            '<div class="notif-popup-actions">' +
-            (n.url
-                ? '<a class="btn btn-accent notif-popup-ver" href="' + esc(n.url) + '" data-notif-cerrar>' +
-                  'Ver <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg></a>'
-                : "") +
-            '<button type="submit" class="btn notif-popup-ok" data-notif-cerrar>Cerrar</button>' +
-            '</div>' +
-            (colaEmergente.length
-                ? '<small class="notif-popup-foot notif-popup-faltan">Quedan ' +
-                  colaEmergente.length + ' aviso' + (colaEmergente.length === 1 ? "" : "s") +
-                  ' más.</small>'
-                : '<small class="notif-popup-foot">También lo verás en la campana de notificaciones.</small>') +
-            '</form>';
-        document.body.appendChild(dlg);
-        dlg.showModal();
-        /* Escape y el boton X cierran solos (form method="dialog"). Al dispararse
-           el evento "close" se marca el aviso como visto y sigue la cola. */
-        dlg.addEventListener("close", function () { cerrarEmergenteViva(dlg); });
-        dlg.addEventListener("click", function (ev) {
-            if (ev.target === dlg) { dlg.close(); }
-        });
-        dlg.querySelectorAll("a").forEach(function (a) {
-            a.addEventListener("click", function () { pedir(baseDe("data-url-leer", n.id)); });
-        });
+        var texto = (n.titulo || "") + " " + (n.mensaje || "");
+        var urgente = /urgente|vencid[oa]/i.test(texto);
+        var codigo = texto.match(/\b(?:HD-\d+|DG-[A-Z0-9]+-\d+)\b/i);
+        var card = document.createElement("section");
+        card.className = "dogger-ticket-alert notif-popup-viva" + (urgente ? " is-urgent" : "");
+        card.dataset.id = n.id; card.setAttribute("role", urgente ? "alert" : "status");
+        card.innerHTML = '<div class="dogger-ticket-icon"><svg class="icon"><use href="#' + esc(n.icono || "i-ticket") + '"></use></svg></div>' +
+            '<div class="dogger-ticket-content"><div class="dogger-ticket-meta">' + (urgente ? 'Prioridad urgente' : 'Aviso de ticket') + (codigo ? ' <span>' + esc(codigo[0]) + '</span>' : '') + '</div>' +
+            '<strong>' + esc(n.titulo) + '</strong><p>' + esc(n.mensaje) + '</p><div class="dogger-ticket-actions">' +
+            (n.url ? '<a href="' + esc(n.url) + '" class="dogger-ticket-view">Ver ticket</a>' : '') +
+            '<button type="button" class="dogger-ticket-close">Cerrar</button></div></div>';
+        document.body.appendChild(card);
+        document.body.classList.add("dogger-ticket-visible");
+        function posicionarToasts() { document.documentElement.style.setProperty("--dogger-ticket-bottom", Math.ceil(card.getBoundingClientRect().bottom) + "px"); }
+        posicionarToasts();
+        var cardObserver = window.ResizeObserver ? new ResizeObserver(posicionarToasts) : null;
+        if (cardObserver) cardObserver.observe(card);
+        var closed = false, timer;
+        function close() {
+            if (closed) return; closed = true; clearTimeout(timer);
+            card.classList.add("is-closing");
+            if (wrap) (n.ids || [n.id]).forEach(function (id) { pedir(baseDe("data-url-mostrada", id)); });
+            if (cardObserver) cardObserver.disconnect();
+            setTimeout(function () { card.remove(); document.body.classList.remove("dogger-ticket-visible"); emergenteViva = false; mostrarEmergenteSiguiente(); }, 300);
+        }
+        card.querySelector(".dogger-ticket-close").addEventListener("click", close);
+        var link = card.querySelector("a");
+        if (link) link.addEventListener("click", function () { if (wrap) pedir(baseDe("data-url-leer", n.id)); close(); });
+        timer = setTimeout(close, urgente ? 20000 : 9000);
     }
 
-    function cerrarEmergenteViva(dlg) {
-        var id = dlg.getAttribute("data-id");
-        dlg.remove();
-        emergenteViva = false;
-        if (wrap) { pedir(baseDe("data-url-mostrada", id)); }
-        // La siguiente emerge enseguida: así no se encadenan encima.
-        setTimeout(mostrarEmergenteSiguiente, 450);
+    function actualizarPosicionAvisos() {
+        var header = document.querySelector(".topbar-top") || document.querySelector(".brand-header");
+        var bottom = header ? header.getBoundingClientRect().bottom : 0;
+        document.documentElement.style.setProperty("--dogger-notice-top", Math.max(0, bottom) + "px");
     }
+    actualizarPosicionAvisos();
+    window.addEventListener("resize", actualizarPosicionAvisos);
+    window.addEventListener("scroll", actualizarPosicionAvisos, {passive:true});
+    if (window.ResizeObserver) { var noticeHeader = document.querySelector(".topbar-top") || document.querySelector(".brand-header"); if (noticeHeader) new ResizeObserver(actualizarPosicionAvisos).observe(noticeHeader); }
 
     /* ---- Refresco automático: el estado se consulta solo ---- */
     function refrescar() {
@@ -1790,7 +1790,7 @@
             // 2) Las emergentes se acumulan y salen una detrás de otra.
             if (Array.isArray(data.emergentes) && data.emergentes.length) {
                 var yaEnCola = {};
-                colaEmergente.forEach(function (n) { yaEnCola[n.id] = true; });
+                colaEmergente.forEach(function (n) { (n.ids || [n.id]).forEach(function (id) { yaEnCola[id] = true; }); });
                 var actual = document.querySelector(".notif-popup-viva");
                 if (actual) { yaEnCola[actual.getAttribute("data-id")] = true; }
                 // La emergente inicial viene ya pintada por el servidor: si
@@ -1801,9 +1801,11 @@
                 }
                 data.emergentes.forEach(function (n) {
                     if (!yaEnCola[n.id]) {
-                        colaEmergente.push(n);
-                        // Aviso breve en la esquina.
-                        toastAviso(n);
+                        var related = n.url && /^ticket_/.test(n.tipo || "") && colaEmergente.find(function (item) { return item.url === n.url && /^ticket_/.test(item.tipo || ""); });
+                        if (related) { related.ids = (related.ids || [related.id]).concat(n.id); related.mensaje = (related.mensaje || "") + " | " + (n.mensaje || ""); }
+                        else colaEmergente.push(n);
+                        yaEnCola[n.id] = true;
+
                     }
                 });
                 mostrarEmergenteSiguiente();
@@ -1891,37 +1893,11 @@
         });
     }
 
-    /* ---- Ventana emergente inicial (la que trae la página) ---- */
     var popup = document.getElementById("notifPopup");
     if (popup) {
-        /* Se abre con showModal() para que Escape y el boton X la cierren sin
-           ayuda del JS. Si showModal no existiera, el <dialog> sigue cerrado
-           y no se puede quedar bloqueando la pagina. */
-        if (typeof popup.showModal === "function" && !popup.open) {
-            try { popup.showModal(); } catch (e) { popup.setAttribute("open", ""); }
-        }
-        popup.addEventListener("close", function () {
-            var id = popup.getAttribute("data-id");
-            popup.remove();
-            if (wrap) { pedir(baseDe("data-url-mostrada", id)); }
-            setTimeout(mostrarEmergenteSiguiente, 450);
-        });
-        popup.addEventListener("click", function (ev) {
-            if (ev.target === popup) { popup.close(); }
-        });
-        /* "Ver" y "OK" cierran al instante y marcan el aviso como visto, igual
-           que la emergente viva: aunque la navegación tarde o vaya a la misma
-           página, el aviso no se queda pegado ni vuelve a saltar. El enlace
-           sigue navegando normal: aquí no se cancela el clic. */
-        popup.querySelectorAll("[data-notif-cerrar]").forEach(function (el) {
-            el.addEventListener("click", function () {
-                var id = popup.getAttribute("data-id");
-                if (wrap && el.tagName === "A") { pedir(baseDe("data-url-leer", id)); }
-                try { popup.close(); } catch (e) { /* ya estaba cerrada */ }
-            });
-        });
+        colaEmergente.push({id:popup.dataset.id, tipo:popup.dataset.tipo, titulo:popup.dataset.titulo, mensaje:popup.dataset.mensaje, url:popup.dataset.url, icono:popup.dataset.icono});
+        popup.remove(); mostrarEmergenteSiguiente();
     }
-
 
     /* ---- Tablas con scroll: exactamente N filas a la vista ----
        Cada tabla se ve densa, asi que una altura fija deja 4 filas en una y

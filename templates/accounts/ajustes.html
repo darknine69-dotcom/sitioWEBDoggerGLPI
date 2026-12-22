@@ -9,6 +9,47 @@
 {% block extra_css %}<link rel="stylesheet" href="{% asset 'css/ajustes-perfil.css' %}">
 <style>
 .horario-editor .horario-lista{border:1px solid #dce4ee;border-radius:14px;overflow:hidden;background:#fff}.horario-editor .horario-columnas,.horario-editor .horario-fila{display:grid;grid-template-columns:minmax(145px,1fr) minmax(170px,1fr) minmax(180px,1.4fr) 36px;gap:12px;align-items:center;padding:10px 14px}.horario-editor .horario-columnas{background:#f5f7fb;color:#667892;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.horario-editor .horario-fila+.horario-fila{border-top:1px solid #edf1f5}.horario-editor .horario-fila input{width:100%;min-width:0;height:42px;border:1px solid #dce4ee;border-radius:9px;background:#fff;color:#17233b;padding:0 11px;font:inherit}.horario-editor .horario-fila input:focus{outline:2px solid #91b8fa;outline-offset:1px;border-color:#4b8ce8}.horario-editor .horario-quitar{border:0;background:transparent;color:#8391a3;cursor:pointer;font-size:22px;line-height:1;width:36px;height:36px;border-radius:8px}.horario-editor .horario-quitar:hover{background:#fff0f0;color:#dc2626}.horario-editor .horario-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}.horario-editor .horario-agregar{border:1px dashed #a9bed9;background:transparent;color:#2459a1;padding:9px 13px;border-radius:9px;font-weight:700;cursor:pointer}.horario-editor .horario-agregar:disabled{opacity:.5;cursor:not-allowed}.horario-editor .horario-info{margin:14px 0 0;color:#637693;font-size:13px}.horario-editor .horario-empty{padding:18px;color:#637693;font-size:13px}.horario-editor .horario-empty[hidden]{display:none}html[data-theme="dark"] .horario-editor .horario-lista,html[data-theme="dark"] .horario-editor .horario-fila input{background:#202020;color:#f1f5f9;border-color:#484848}html[data-theme="dark"] .horario-editor .horario-columnas{background:#2b2b2b;color:#c1cad7}html[data-theme="dark"] .horario-editor .horario-fila+.horario-fila{border-color:#404040}html[data-theme="dark"] .horario-editor .horario-info,html[data-theme="dark"] .horario-editor .horario-empty{color:#b4c0d1}html[data-theme="dark"] .horario-editor .horario-agregar{color:#a9caff;border-color:#607d9e}@media(max-width:760px){.horario-editor .horario-columnas{display:none}.horario-editor .horario-fila{grid-template-columns:1fr 1fr 36px}.horario-editor .horario-fila .horario-nota{grid-column:1/3;grid-row:2}.horario-editor .horario-quitar{grid-column:3;grid-row:1}}
+
+/* Enlaces propios con el mismo acabado de tarjetas que los atajos. */
+#atajos .ax-ajustes-enlaces { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap:10px; }
+#atajos .ax-ajustes-enlace { display:grid; grid-template-columns:24px minmax(0, 1fr) 32px; gap:9px; align-items:center; padding:12px; border:1px solid var(--line); border-radius:10px; transition:border-color .15s ease, box-shadow .15s ease; }
+#atajos .ax-ajustes-enlace:hover, #atajos .ax-ajustes-enlace:focus-within { border-color:var(--dogger-red); box-shadow:0 0 0 1px var(--dogger-red) inset; }
+#atajos .ax-enlace-nombre { grid-column:2; width:100%; box-sizing:border-box; }
+#atajos .ax-enlace-url { grid-column:1 / -1; width:100%; box-sizing:border-box; }
+#atajos .ax-enlace-icono { grid-column:1 / -1; width:100%; box-sizing:border-box; }
+#atajos .ax-ajustes-quitar { grid-column:3; grid-row:1; }
+
+#atajos .ax-ajustes-enlace { display:block; padding:0; overflow:hidden; }
+#atajos .ax-ajustes-enlaces { grid-template-columns:repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
+#atajos .ax-enlace-cabecera { display:flex; align-items:center; gap:8px; min-height:58px; padding:9px 11px; }
+#atajos .ax-enlace-etiqueta { flex:1; min-width:0; overflow-wrap:anywhere; font-weight:700; }
+#atajos .ax-enlace-editar { border:0; background:transparent; color:var(--dogger-red); cursor:pointer; font:inherit; font-size:12px; }
+#atajos .ax-enlace-campos { display:grid; grid-template-columns:minmax(0, 1fr) 32px; gap:8px; padding:0 11px 11px; }
+#atajos .ax-enlace-campos[hidden] { display:none; }
+#atajos .ax-enlace-nombre, #atajos .ax-enlace-url, #atajos .ax-enlace-icono { grid-column:1 / -1; grid-row:auto; }
+#atajos .ax-ajustes-quitar { grid-column:2; grid-row:auto; }
+#atajos .ax-ajustes-enlace:has(.ax-enlace-activo:checked) { border-color:var(--dogger-red); box-shadow:0 0 0 1px var(--dogger-red) inset; }
+
+/* Redes fijas y adicionales comparten un panel compacto. */
+.perfil-page #pagina .red-extra { display:flex; gap:10px; min-width:0; }
+.perfil-page #pagina .red-extra img { flex:none; object-fit:contain; }
+.perfil-page #pagina .red-extra strong { flex:0 0 130px; overflow-wrap:anywhere; }
+.perfil-page #pagina .red-extra a { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.perfil-page #pagina .red-extra button { flex:none; }
+.perfil-page #pagina .red-extra-add { display:grid; grid-template-columns:minmax(120px,1fr) minmax(180px,2fr) minmax(150px,1.2fr) auto; align-items:end; gap:8px; padding:10px; }
+.perfil-page #pagina .red-extra-add label { display:grid; min-width:0; gap:4px; color:#526985; font-size:12px; font-weight:700; }
+.perfil-page #pagina .red-extra-add input { box-sizing:border-box; width:100%; min-width:0; min-height:38px; padding:7px; border:1px solid #dce5ef; border-radius:8px; background:var(--surface,#fff); color:inherit; }
+@media(max-width:760px) { .perfil-page #pagina .red-extra-add { grid-template-columns:1fr 1fr; } .perfil-page #pagina .red-extra strong { flex-basis:90px; } }
+@media(max-width:480px) { .perfil-page #pagina .red-extra-add { grid-template-columns:1fr; } .perfil-page #pagina .red-extra { flex-wrap:nowrap; } }
+
+.perfil-page #pagina .red-extra-editor { padding:10px; }
+.perfil-page #pagina .red-extra-editor summary { display:inline-flex; cursor:pointer; list-style:none; }
+.perfil-page #pagina .red-extra-editor summary::-webkit-details-marker { display:none; }
+
+.perfil-page #pagina .red-extra .cfg-label { flex:1; min-width:0; }
+.perfil-page #pagina .red-extra input[type="url"] { flex:1; min-width:0; }
+.perfil-page #pagina .red-extra .pagina-social { width:20px; height:20px; object-fit:contain; }
+@media(max-width:600px) { .perfil-page #pagina .red-extra { flex-wrap:wrap; } .perfil-page #pagina .red-extra input[type="url"] { flex-basis:100%; } }
 </style>{% endblock %}
 
 {% block content %}
@@ -420,17 +461,20 @@
                 {# Plantilla de una fila de enlace propio: la usa el JS de abajo. #}
                 <template id="axEnlaceFila">
                     <div class="ax-ajustes-enlace">
-                        <span class="ax-ajustes-ico"><svg class="icon icon-sm"><use href="#i-link"/></svg></span>
-                        <input type="text" class="ax-enlace-nombre" placeholder="Nombre" maxlength="60">
-                        <input type="url" class="ax-enlace-url" placeholder="https://…" maxlength="400">
-                        <select class="ax-enlace-icono" aria-label="Icono del enlace">
-                            {% for ico in atajos_iconos %}
-                            <option value="{{ ico }}">{{ ico }}</option>
-                            {% endfor %}
-                        </select>
-                        <button type="button" class="ax-ajustes-quitar" aria-label="Quitar enlace">
-                            <svg class="icon icon-sm"><use href="#i-x"/></svg>
-                        </button>
+                        <div class="ax-enlace-cabecera">
+                            <input type="checkbox" class="ax-enlace-activo" aria-label="Mostrar enlace" checked>
+                            <span class="ax-ajustes-ico"><svg class="icon icon-sm"><use href="#i-link"/></svg></span>
+                            <span class="ax-enlace-etiqueta">Nuevo enlace</span>
+                            <button type="button" class="ax-enlace-editar" aria-expanded="false" aria-label="Editar enlace">Editar</button>
+                        </div>
+                        <div class="ax-enlace-campos" hidden>
+                            <input type="text" class="ax-enlace-nombre" aria-label="Nombre del enlace" placeholder="Nombre" maxlength="60">
+                            <input type="url" class="ax-enlace-url" aria-label="Dirección del enlace" placeholder="https://..." maxlength="400">
+                            <select class="ax-enlace-icono" aria-label="Icono del enlace">
+                                {% for ico in atajos_iconos %}<option value="{{ ico }}">{{ ico }}</option>{% endfor %}
+                            </select>
+                            <button type="button" class="ax-ajustes-quitar" aria-label="Quitar enlace"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+                        </div>
                     </div>
                 </template>
                 {{ atajos_enlaces|json_script:"axEnlacesIniciales" }}
@@ -677,8 +721,15 @@
                                value="{{ config_sitio.teams_url }}" maxlength="250" placeholder="https://teams.microsoft.com/…">
                     </div>
 
+                    {% for red in config_sitio.redes_adicionales %}
+                    <div class="cfg-row red-extra"><label class="toggle-switch"><input type="checkbox" form="red-activar-{{ red.id }}" name="activo" value="1" {% if red.activo != False %}checked{% endif %} onchange="this.form.requestSubmit()" aria-label="Activar {{ red.nombre }}"><span class="toggle-slider"></span></label><span class="cfg-label">{{ red.nombre }}</span><img class="pagina-social" src="data:image/png;base64,{{ red.icono }}" alt="" width="24" height="24"><input type="url" value="{{ red.url }}" aria-label="Enlace de {{ red.nombre }}" readonly title="{{ red.url }}"><button type="submit" form="red-quitar-{{ red.id }}" class="btn btn-outline btn-sm">Quitar</button></div>
+                    {% endfor %}
+                    <details class="red-extra-editor"><summary class="btn btn-outline btn-sm">+ Agregar red</summary><div class="red-extra-add"><label>Nombre<input form="red-adicional-agregar" type="text" name="red_nombre" maxlength="60" required placeholder="Ej. YouTube"></label><label>Enlace HTTPS<input form="red-adicional-agregar" type="url" name="red_url" maxlength="250" required placeholder="https://..."></label><label>Icono<input form="red-adicional-agregar" type="file" name="red_icono" accept="image/png,image/jpeg,image/webp" required></label><button form="red-adicional-agregar" type="submit" class="btn btn-primary btn-sm">Guardar red</button></div></details>
                     </div><div class="pagina-save"><span id="pagina-save-status" role="status" aria-live="polite"></span><button type="submit" class="btn btn-primary">Guardar cambios</button></div>
                 </form>
+
+                <form id="red-adicional-agregar" method="post" enctype="multipart/form-data" action="{% url 'accounts:configuracion_pagina' %}" hidden>{% csrf_token %}<input type="hidden" name="red_adicional" value="agregar"></form>
+                {% for red in config_sitio.redes_adicionales %}<form id="red-activar-{{ red.id }}" method="post" action="{% url 'accounts:configuracion_pagina' %}" hidden>{% csrf_token %}<input type="hidden" name="red_adicional" value="activar"><input type="hidden" name="red_id" value="{{ red.id }}"></form><form id="red-quitar-{{ red.id }}" method="post" action="{% url 'accounts:configuracion_pagina' %}" hidden>{% csrf_token %}<input type="hidden" name="red_adicional" value="eliminar"><input type="hidden" name="red_id" value="{{ red.id }}"></form>{% endfor %}
 
                 <form method="post" action="{% url 'accounts:configuracion_pagina' %}" class="settings-form pagina-section horario-editor" id="horario-editor" aria-label="Horario publicado">
                     {% csrf_token %}<input type="hidden" name="ajustes_horario" value="1">
@@ -925,7 +976,15 @@
 
     function agrega(datos) {
         var fila = tpl.content.firstElementChild.cloneNode(true);
+        var nombreInput = fila.querySelector(".ax-enlace-nombre");
+        var etiqueta = fila.querySelector(".ax-enlace-etiqueta");
+        var campos = fila.querySelector(".ax-enlace-campos");
+        var editar = fila.querySelector(".ax-enlace-editar");
+        function actualizaNombre() { etiqueta.textContent = nombreInput.value.trim() || "Nuevo enlace"; }
+        nombreInput.addEventListener("input", actualizaNombre);
+        editar.addEventListener("click", function () { campos.hidden = !campos.hidden; editar.setAttribute("aria-expanded", String(!campos.hidden)); });
         if (datos) {
+            fila.querySelector(".ax-enlace-activo").checked = datos.activo !== false;
             fila.querySelector(".ax-enlace-nombre").value = datos.nombre || "";
             fila.querySelector(".ax-enlace-url").value = datos.url || "";
             var sel = fila.querySelector(".ax-enlace-icono");
@@ -933,6 +992,8 @@
             var uso = fila.querySelector("use");
             if (uso && datos.icono) { uso.setAttribute("href", "#" + datos.icono); }
         }
+        actualizaNombre();
+        if (!datos) { campos.hidden = false; editar.setAttribute("aria-expanded", "true"); }
         fila.querySelector(".ax-ajustes-quitar").addEventListener("click", function () {
             fila.remove();
         });
@@ -951,7 +1012,7 @@
             var url = fila.querySelector(".ax-enlace-url").value.trim();
             if (!nombre || !url) { return; }
             var icono = fila.querySelector(".ax-enlace-icono").value;
-            salida.push({ nombre: nombre, url: url, icono: icono });
+            salida.push({ nombre: nombre, url: url, icono: icono, activo: fila.querySelector(".ax-enlace-activo").checked });
         });
         return salida;
     }

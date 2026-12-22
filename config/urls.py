@@ -5,10 +5,14 @@ from django.contrib import admin
 from django.urls import path, include, re_path
 from django.http import Http404
 from django.conf import settings
+from apps.notificaciones import fcm
 from django.conf.urls.static import static
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("dogger-android/", fcm.dispositivo, name="android_dispositivo"),
+    path("panel/monitoreo/fcm/", fcm.monitoreo, name="fcm_monitoreo"),
+    path("dogger-android/<int:pk>/", fcm.abrir, name="android_abrir"),
     path("", include("apps.tickets.urls")),
     path("cuenta/", include("apps.accounts.urls")),
     path("programador/", include("apps.programador.urls")),

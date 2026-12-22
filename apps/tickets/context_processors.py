@@ -42,6 +42,7 @@ def dogger_config(request):
             d["horario_atencion"] = " · ".join(f"{fila['dias']} {fila['hora']}" for fila in cfg.horario_detalle)
         d.update({
             "pagina_mostrar_redes": cfg.pagina_mostrar_redes,
+            "redes_adicionales": [red for red in (cfg.redes_adicionales or []) if red.get("activo", True)],
             "correo_activo": cfg.correo_activo,
             "correo_soporte": cfg.correo_soporte,
             "whatsapp_activo": cfg.whatsapp_activo,

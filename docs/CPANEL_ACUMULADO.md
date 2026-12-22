@@ -1,0 +1,9 @@
+# Actualización acumulada de Dogger desde d6c39f3
+
+Incluye los cambios web desde el 18 de diciembre, redes adicionales y el backend Android. Sustituye los ZIP parciales para esa base. No incluye APK, base de datos, archivos privados ni configuración local.
+
+1. Sube el ZIP a la carpeta de actualizaciones del gestor. Asigna ZIP_NOMBRE al nombre exacto y ACCION a VERIFICAR. Revisa diferencias de base, especialmente si ya instalaste un parcial. No fuerces conflictos: compara los archivos antes de reemplazarlos.
+2. En ensayo, usa el entorno Python de la aplicación. Instala con `python -m pip install -r requirements.txt` usando las dependencias nuevas. Configura SITE_URL con el origen HTTPS del portal sin barra final y FCM_ENABLED=false. Consulta FCM_ANDROID.md para Firebase.
+3. Prueba sobre una copia MySQL aislada: `python manage.py check`, `python manage.py migrate --plan`, `python manage.py migrate --noinput` y `python manage.py collectstatic --noinput`. Verifica acceso, cierre de sesión, tickets, avisos, ajustes y monitoreo. Hay cuatro migraciones de notificaciones (0014–0017) y una de tickets (0070).
+4. Para instalar después del ensayo, respalda código y base, comprueba la restauración y prepara dependencias en el entorno de destino. El gestor requiere ACEPTAR_PAQUETE_COMPLETO=True por requirements.txt, RESPALDO_MYSQL con ruta absoluta al respaldo, ENSAYO_MYSQL_AISLADO_OK=True y CONFIRMACION_MIGRACIONES='MIGRAR_DOGGER_CON_RESPALDO'. Usa CONFIRMAR_SHA con los 12 primeros caracteres verificados y ACCION='INSTALAR'. El gestor ejecuta migraciones y collectstatic. Reinicia Passenger desde Setup Python App.
+5. Si falla tras iniciar migraciones, revisa la base antes de restaurar; recupera código y base compatibles. No actives FCM hasta validar con teléfono y credenciales de ensayo.

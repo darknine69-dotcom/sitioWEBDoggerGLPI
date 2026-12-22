@@ -83,7 +83,7 @@ def normaliza_enlaces(crudos):
             continue
         if icono not in ICONOS_ENLACE:
             icono = "i-link"
-        limpios.append({"nombre": nombre, "url": url, "icono": icono})
+        limpios.append({"nombre": nombre, "url": url, "icono": icono, "activo": e.get("activo") is not False})
         if len(limpios) >= _MAX_ENLACES:
             break
     return limpios
@@ -111,6 +111,8 @@ def para_usuario(usuario):
         })
     # Los enlaces propios van al final y siempre se muestran.
     for enlace in normaliza_enlaces(getattr(usuario, "atajos_enlaces", None)):
+        if not enlace["activo"]:
+            continue
         atajos.append({
             "clave": "propio:" + enlace["nombre"],
             "etiqueta": enlace["nombre"],

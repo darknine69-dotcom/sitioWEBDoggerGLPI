@@ -63,6 +63,14 @@ class PushTests(TestCase):
             self.assertIsNone(self.post("estado").json()["clave"])
             self.assertEqual(self.post("alta").status_code, 400)
 
+    def test_abrir_push_solo_para_propietario(self):
+        aviso = Notificacion.objects.create(usuario=self.user, tipo="ticket", titulo="Aviso", mensaje="Detalle", url="/tickets/123/")
+        url = reverse("notificaciones:abrir_push", args=[aviso.pk])
+        self.assertRedirects(self.client.get(url), "/tickets/123/", fetch_redirect_response=False)
+        otro = Usuario.objects.create_user(email="otro@example.org", nombre="Otro", rol="usuario")
+        self.client.force_login(otro)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
     @patch("requests.Session.post")
     def test_envio_cifrado(self, post):
         self.post("alta")

@@ -899,6 +899,7 @@ class ConfigSitio(models.Model):
     iniciales se toman de settings.DOGGER.
     """
 
+    redes_adicionales = models.JSONField("Redes sociales adicionales", default=list, blank=True)
     pagina_mostrar_redes = models.BooleanField(
         "Mostrar sección de redes sociales", default=True
     )

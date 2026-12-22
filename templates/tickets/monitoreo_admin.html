@@ -230,11 +230,45 @@ html[data-theme="dark"] .mon-actividad-item a { color:#ff7885; }
     .mon-right { position: static; max-height: none; }
     .mon-zonas { grid-template-columns: 1fr; }
 }
+/* M?s espacio para identificar los puntos de venta sin recortar sus nombres. */
+@media (min-width: 1101px) {
+    .mon-grid.pan-grid:not(.is-zonas-plegadas):not(.is-cerrado) {
+        grid-template-columns: minmax(0, 3fr) minmax(480px, 2fr);
+    }
+}
+.mon-grid .mon-user-id strong,
+.mon-grid .mon-user-id small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+/* Separaci?n y elevaci?n de las tarjetas de puntos de venta. */
+.mon-grid .mon-lista { gap: 12px; padding: 4px 3px 8px; }
+.mon-grid .mon-user-wrap {
+    flex: 0 0 auto;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+.mon-grid .mon-user-wrap:hover,
+.mon-grid .mon-user-wrap:focus-within {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(30, 55, 90, .14);
+    border-color: #a9bff3;
+}
+@media (prefers-reduced-motion: reduce) {
+    .mon-grid .mon-user-wrap { transition: none; }
+    .mon-grid .mon-user-wrap:hover, .mon-grid .mon-user-wrap:focus-within { transform: none; }
+}
+/* La lista permanece dentro del panel; los detalles se abren por tarjeta. */
+.mon-grid .mon-lista { flex: 0 1 auto; min-height: 0; max-height: min(65vh, 700px); overflow-y: auto; overflow-x: hidden; }
+.mon-grid .mon-user-wrap:not(.is-expandido) > .pan-user-datos { display: none; }
+.mon-grid .mon-user-wrap.is-expandido > .pan-user-datos { display: flex; }
+.mon-grid .pan-cifras { display: flex; flex-wrap: wrap; }
+.mon-grid .mon-user:focus-visible { outline: 2px solid #2563eb; outline-offset: -3px; }
 </style>
 {% endblock %}
 
 {% block content %}
 <main class="page obs-page">
+    <div style="display:flex;justify-content:flex-end;margin:8px 0"><a class="btn btn-outline btn-sm" href="{% url 'fcm_monitoreo' %}">Monitoreo Firebase</a></div>
 
     <div class="dash-stat-row dash-stat-row--mesas corp-anim mon-admin-kpis" style="margin-bottom:16px">
         <a class="dash-stat dash-hov-usuarios" data-mon-kpi="supervisores" href="#zonas" title="Bajar a las zonas creadas por los supervisores">
@@ -682,7 +716,7 @@ html[data-theme="dark"] .mon-actividad-item a { color:#ff7885; }
             </p>
 
             <div class="obs-tabla-wrap tabla-scroll-seis" style="margin-bottom:16px">
-                <table class="obs-tabla">
+                <table class="obs-tabla" id="mon-cuentas-tabla">
                     <thead>
                         <tr>
                             <th>Usuario</th>
@@ -734,11 +768,12 @@ html[data-theme="dark"] .mon-actividad-item a { color:#ff7885; }
                             </td>
                         </tr>
                         {% empty %}
-                        <tr><td colspan="7" class="obs-sin-datos">Ningún usuario activo coincide con el filtro.</td></tr>
+                        <tr data-vacio><td colspan="7" class="obs-sin-datos">Ningún usuario activo coincide con el filtro.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
+            <div class="mon-paginacion" id="cuentas-pag"><label for="cuentas-cantidad">Resultados por página</label><select id="cuentas-cantidad"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="50">50</option><option value="0">Todos</option></select><button type="button" id="cuentas-anterior" aria-label="Página anterior">&#8249;</button><span id="cuentas-estado" aria-live="polite"></span><button type="button" id="cuentas-siguiente" aria-label="Página siguiente">&#8250;</button></div>
 
         </div>
     </section>
@@ -825,6 +860,7 @@ html[data-theme="dark"] .mon-actividad-item a { color:#ff7885; }
                     </tbody>
                 </table>
             </div>
+            <div class="mon-paginacion" id="aud-pag"><label for="aud-cantidad">Resultados por página</label><select id="aud-cantidad"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="0">Todos</option></select><button type="button" id="aud-anterior" aria-label="Página anterior">&#8249;</button><span id="aud-estado" aria-live="polite"></span><button type="button" id="aud-siguiente" aria-label="Página siguiente">&#8250;</button></div>
             {% else %}
             <p class="muted" style="margin:0">Todavía no hay cambios registrados.</p>
             {% endif %}
@@ -1176,14 +1212,14 @@ html[data-theme="dark"] .mon-actividad-item a { color:#ff7885; }
                             esc(t.codigo) + ' <small>' + esc(t.estadoDisplay) + '</small>' + ans + '</span>';
                     }).join("");
                     return '<div class="mon-user-wrap pan-user-wrap' + estadoClase + '" data-elemento="' + esc(u.elementoId) + '">' +
-                        '<label class="mon-user pan-user">' +
+                        '<div class="mon-user pan-user" role="button" tabindex="0" aria-expanded="false">' +
                             '<input type="checkbox" class="mon-user-chk" aria-label="Seleccionar ' + esc(u.nombre) + '">' +
                             '<span class="mon-user-ava pan-user-ava">' + (u.avatarUrl ? '<img src="' + esc(u.avatarUrl) + '" alt="" onerror="this.remove()">' : '') + esc(u.ava) + "</span>" +
                             '<span class="mon-user-id pan-user-id"><strong>' + esc(u.nombre) + "</strong><small>" + esc(u.correo) + "</small></span>" +
                             semaforo + prioridad +
                             '<span class="mon-user-rol">' + esc(u.rol || "Usuario") + "</span>" +
                             '<a class="mon-user-ficha" href="' + esc(u.href) + '" title="Abrir ficha de ' + esc(u.nombre) + '">Ver ficha</a>' +
-                        "</label>" +
+                        "</div>" +
                         '<div class="pan-user-datos">' +
                             '<span class="pan-cifras">' +
                                 '<span class="pan-cifra"><b>' + esc(u.total) + '</b> tickets</span>' +
@@ -1257,6 +1293,22 @@ html[data-theme="dark"] .mon-actividad-item a { color:#ff7885; }
                 if (cerrarModal) { cerrarModal.addEventListener("click", function () { modal.close(); }); }
                 if (cancelar) { cancelar.addEventListener("click", function () { modal.close(); }); }
             })();
+            function alternarDetalles(cabecera) {
+                var fila = cabecera.closest(".mon-user-wrap");
+                if (!fila) return;
+                var abierto = fila.classList.toggle("is-expandido");
+                cabecera.setAttribute("aria-expanded", String(abierto));
+            }
+            pane.addEventListener("click", function (event) {
+                var cabecera = event.target.closest(".mon-user");
+                if (!cabecera || event.target.closest("a, input, button")) return;
+                alternarDetalles(cabecera);
+            });
+            pane.addEventListener("keydown", function (event) {
+                if (!event.target.matches(".mon-user") || (event.key !== "Enter" && event.key !== " ")) return;
+                event.preventDefault();
+                alternarDetalles(event.target);
+            });
             pane.addEventListener("change", function (event) {
                 if (event.target.matches(".mon-user-chk")) {
                     var fila = event.target.closest(".mon-user-wrap");
@@ -1776,6 +1828,33 @@ html[data-theme="dark"] .mon-actividad-item a { color:#ff7885; }
         var audResultado = document.getElementById("aud-f-resultado");
         var audDesde = document.getElementById("aud-f-desde");
         var audHasta = document.getElementById("aud-f-hasta");
+        function crearPaginador(id, selector) {
+            var tabla = document.querySelector(selector);
+            var cantidad = document.getElementById(id + "-cantidad");
+            if (!tabla || !cantidad) return null;
+            var filas = Array.from(tabla.querySelectorAll("tbody tr:not([data-vacio])"));
+            var anterior = document.getElementById(id + "-anterior");
+            var siguiente = document.getElementById(id + "-siguiente");
+            var estado = document.getElementById(id + "-estado");
+            var pagina = 1;
+            function pintar() {
+                var visibles = filas.filter(function (fila) { return fila.dataset.filtrada !== "1"; });
+                var tam = Number(cantidad.value) || visibles.length || 1;
+                var paginas = Math.max(1, Math.ceil(visibles.length / tam));
+                pagina = Math.min(pagina, paginas);
+                filas.forEach(function (fila) { fila.style.display = "none"; });
+                visibles.slice((pagina - 1) * tam, pagina * tam).forEach(function (fila) { fila.style.display = ""; });
+                estado.textContent = pagina + " / " + paginas + " · " + visibles.length + " resultados";
+                anterior.disabled = pagina <= 1; siguiente.disabled = pagina >= paginas;
+            }
+            cantidad.addEventListener("change", function () { pagina = 1; pintar(); });
+            anterior.addEventListener("click", function () { pagina--; pintar(); });
+            siguiente.addEventListener("click", function () { pagina++; pintar(); });
+            pintar();
+            return function () { pagina = 1; pintar(); };
+        }
+        crearPaginador("cuentas", "#mon-cuentas-tabla");
+        var paginarAuditoria = crearPaginador("aud", "#aud-tabla");
         function filtrarAuditoria() {
             var q = audBuscar ? audBuscar.value.trim().toLowerCase() : "";
             var fa = audAccion ? audAccion.value : "";
@@ -1792,8 +1871,9 @@ html[data-theme="dark"] .mon-actividad-item a { color:#ff7885; }
                     if (fh && f > fh) { ok = false; }
                 }
                 if (ok && q && tr.textContent.toLowerCase().indexOf(q) === -1) { ok = false; }
-                tr.style.display = ok ? "" : "none";
+                tr.dataset.filtrada = ok ? "0" : "1";
             });
+            if (paginarAuditoria) paginarAuditoria();
         }
         if (audBuscar) { audBuscar.addEventListener("input", filtrarAuditoria); }
         if (audAccion) { audAccion.addEventListener("change", filtrarAuditoria); }

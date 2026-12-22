@@ -187,6 +187,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+SITE_URL = os.getenv("SITE_URL", "").strip().rstrip("/")
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "tickets:dashboard"
 LOGOUT_REDIRECT_URL = "tickets:portal"

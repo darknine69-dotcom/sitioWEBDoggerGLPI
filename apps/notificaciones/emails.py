@@ -149,7 +149,7 @@ def correo_ticket_bandeja(ticket, tecnicos):
             "ticket": ticket,
             "tecnico": None,
             "sin_asignar": True,
-            "url_detalle": _absoluta(reverse("tickets:sin_asignar")),
+            "url_detalle": _absoluta(reverse("tickets:detalle", args=[ticket.pk])),
             "sla": getattr(ticket, "fecha_limite_ans", None),
         },
     )
@@ -158,7 +158,7 @@ def correo_ticket_bandeja(ticket, tecnicos):
         f"Título: {ticket.titulo}\n"
         f"Prioridad: {ticket.get_prioridad_display()}\n"
         f"Solicitante: {ticket.solicitante_nombre} ({ticket.solicitante_email})\n\n"
-        f"Bandeja: {_absoluta(reverse('tickets:sin_asignar'))}"
+        f"Detalle: {_absoluta(reverse('tickets:detalle', args=[ticket.pk]))}"
     )
     return _enviar(
         f"[Dogger] Ticket sin asignar {ticket.codigo} · {ticket.get_prioridad_display()}",
@@ -188,7 +188,7 @@ def correo_ticket_usuario(ticket):
         f"Prioridad: {ticket.get_prioridad_display()}\n"
         f"Estado: {ticket.get_estado_display()}\n\n"
         f"Puedes seguir el avance con el código {ticket.codigo}:\n"
-        f"{_absoluta(reverse('tickets:consultar'))}\n\n"
+        f"{_absoluta(reverse('tickets:mi_ticket', args=[ticket.pk]))}\n\n"
         "Dogger · Premium Quality"
     )
     return _enviar(
@@ -201,13 +201,16 @@ def correo_ticket_usuario(ticket):
 
 
 # --------------------------------------------------------- ticket cerrado
-def correo_ticket_cerrado(ticket, url_detalle=""):
+def correo_ticket_cerrado(ticket, url_detalle="", destinatarios=None):
     """Aviso de cierre al solicitante (y al técnico si es el caso)."""
-    destinatarios = []
-    if ticket.solicitante_email:
-        destinatarios.append(ticket.solicitante_email)
-    if ticket.tecnico_asignado_id and ticket.tecnico_asignado.email:
-        destinatarios.append(ticket.tecnico_asignado.email)
+    if destinatarios is None:
+        resultados = []
+        if ticket.solicitante_email:
+            resultados.append(correo_ticket_cerrado(ticket, url_detalle, [ticket.solicitante_email]))
+        if ticket.tecnico_asignado_id and ticket.tecnico_asignado.email:
+            tecnico_url = reverse("tickets:detalle", args=[ticket.pk])
+            resultados.append(correo_ticket_cerrado(ticket, tecnico_url, [ticket.tecnico_asignado.email]))
+        return any(resultados)
     if not destinatarios:
         return False
 
@@ -235,7 +238,7 @@ def correo_ticket_cerrado(ticket, url_detalle=""):
         f"Tu ticket {ticket.codigo} ({ticket.titulo}) quedó en estado "
         f"{ticket.get_estado_display()}.{cierre}\n"
         "\nSi la solución no era la esperada, responde este correo o vuelve a "
-        f"reportar el caso:\n{_absoluta(reverse('tickets:mi_panel'))}\n\n"
+        f"revisar el caso:\n{_absoluta(url_detalle or reverse('tickets:mi_ticket', args=[ticket.pk]))}\n\n"
         "Dogger · Premium Quality"
     )
     return _enviar(

@@ -289,6 +289,9 @@ html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle .pv-supe
 html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle .pv-supervision-escalate .pv-contact-head b { color:#c4d0df; }
 @media(max-width:700px) { .mi-panel-shell #pvDashboard .pv-welcome-support { flex:1 1 100%; } .mi-panel-shell #pvDashboard .pv-support-toggle { flex:1 1 140px; } }
 @media(prefers-reduced-motion:reduce) { .mi-panel-shell #pvDashboard .pv-support-chevron { transition:none; } }
+
+#tickets-presionar .pv-press-row[hidden] { display:none !important; }
+#tickets-presionar .pagination-bar { border-radius:0 0 12px 12px; }
 </style>
 {% endblock %}
 
@@ -388,6 +391,13 @@ html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle .pv-supe
             <div class="pv-press-table-wrap"><table class="pv-press-table data-table cards-mobile"><thead><tr><th>Código</th><th>Título</th><th>Categoría</th><th>Prioridad</th><th>Tiempo restante</th><th>Acción</th></tr></thead><tbody>
                 {% for t in punto_dashboard.presionables %}<tr class="pv-press-row is-{{ t.ans_estado }}"><td data-label="Código"><a href="{% url 'tickets:mi_ticket' t.pk %}">{{ t.codigo }}</a></td><td data-label="Título"><a href="{% url 'tickets:mi_ticket' t.pk %}">{{ t.titulo }}</a><small>Técnico asignado: {{ t.tecnico }}</small></td><td data-label="Categoría">{{ t.categoria }}</td><td data-label="Prioridad"><span class="pv-priority is-{{ t.prioridad_clase }}">{{ t.prioridad }}</span></td><td data-label="Tiempo restante"><span class="pv-ans is-{{ t.ans_estado }}">{% if t.ans_estado == 'vencido' %}<svg class="icon"><use href="#i-alert"/></svg>{% else %}<svg class="icon"><use href="#i-clock"/></svg>{% endif %}{{ t.ans_texto }}</span></td><td data-label="Acción"><form method="post" action="{% url 'tickets:mi_presionar' t.pk %}">{% csrf_token %}<input type="hidden" name="mensaje" value="Solicito seguimiento para el ticket {{ t.codigo }} antes del vencimiento ANS."><button class="pv-press-btn" type="submit" title="Solicitar seguimiento del ticket {{ t.codigo }}" aria-label="Solicitar seguimiento del ticket {{ t.codigo }}"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg> Seguimiento</button></form></td></tr>{% empty %}<tr class="table-empty"><td colspan="6" data-label=""><div class="pv-press-empty"><svg class="icon"><use href="#i-check-circle"/></svg><span><b>No tienes tickets próximos a vencer.</b><small>Los casos con ANS vencido o dentro de las últimas dos horas aparecerán aquí.</small></span></div></td></tr>{% endfor %}
             </tbody></table></div>
+            {% if punto_dashboard.presionables %}
+            <div class="pagination-bar" id="pvSeguimientoPaginacion">
+                <div class="per-page-bar"><label for="pvSeguimientoCantidad">Filas:</label><select id="pvSeguimientoCantidad"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="50">50</option><option value="0">Todas</option></select></div>
+                <span class="pagination-info" id="pvSeguimientoInfo" aria-live="polite"></span>
+                <div class="pagination-links"><button type="button" class="page-pill" id="pvSeguimientoAnterior" aria-label="Página anterior">&#8249;</button><span id="pvSeguimientoPagina"></span><button type="button" class="page-pill" id="pvSeguimientoSiguiente" aria-label="Página siguiente">&#8250;</button></div>
+            </div>
+            {% endif %}
         </section>
         <aside class="pv-card pv-followup-card" aria-labelledby="pvFollowupTitle">
             <header><span class="pv-followup-icon"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span><div><h3 id="pvFollowupTitle">Seguimientos solicitados</h3><p>Tickets que ya enviaste para seguimiento.</p></div><b class="pv-followup-count">{{ punto_dashboard.seguimiento_enviado|length }}</b></header>
@@ -652,7 +662,7 @@ html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle .pv-supe
         </form>
         <p class="pv-filter-error" role="status" hidden>No se pudo actualizar la tabla. Inténtalo de nuevo.</p>
         <div id="pvSolicitudesResultados" aria-live="polite">
-        <div class="tickets-table-wrap tabla-scroll-seis" data-filas="6">
+        <div class="tickets-table-wrap">
             <table class="tickets-table data-table cards-mobile">
                 <thead>
                     <tr>
@@ -662,7 +672,7 @@ html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle .pv-supe
                         <th>Estado</th>
                         <th>Prioridad</th>
                         <th>ANS</th>
-                        <th>Fecha</th>
+                        <th>Creación</th>
                         <th class="th-actions">Acciones</th>
                     </tr>
                 </thead>
@@ -684,7 +694,7 @@ html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle .pv-supe
                         <td class="td-state" data-label="Estado">{% include "tickets/_estado_pill.html" with estado=ticket.estado label=ticket.get_estado_display resuelto=ticket.fue_resuelto cerrado=ticket.esta_cerrado %}</td>
                         <td class="td-prio" data-label="Prioridad"><span class="meta-pill meta-{{ ticket.prioridad }}">{{ ticket.get_prioridad_display }}</span></td>
                         <td class="td-ans" data-label="ANS">{% include "tickets/_ans_time.html" with t=ticket %}</td>
-                        <td class="td-date" data-label="Fecha">{{ ticket.fecha_creacion|date:"d/m/Y" }}</td>
+                        <td class="td-date" data-label="Creación"><time datetime="{{ ticket.fecha_creacion|date:'c' }}">{{ ticket.fecha_creacion|date:"d/m/Y H:i" }}</time></td>
                         <td class="td-actions" data-label="Acciones">
                             <details class="pv-row-menu"><summary aria-label="Acciones de {{ ticket.codigo }}" title="Acciones"><svg class="icon"><use href="#i-ellipsis"/></svg></summary><div class="pv-row-menu-popover">
                                 <a class="icon-btn" data-ticket-ficha="{{ ticket.pk }}" href="{% url 'tickets:mi_ticket' ticket.pk %}" title="Ver detalle"><svg class="icon"><use href="#i-eye"/></svg><span>Ver detalle</span></a>
@@ -871,6 +881,26 @@ html[data-theme="dark"] .mi-panel-shell #pvDashboard .pv-support-toggle .pv-supe
 })();
 </script>
 <script src="{% asset 'js/punto-venta-dashboard.js' %}"></script>
+<script>
+(function () {
+    var select = document.getElementById("pvSeguimientoCantidad");
+    if (!select) return;
+    var rows = Array.from(document.querySelectorAll("#tickets-presionar .pv-press-row"));
+    var prev = document.getElementById("pvSeguimientoAnterior"), next = document.getElementById("pvSeguimientoSiguiente");
+    var info = document.getElementById("pvSeguimientoInfo"), label = document.getElementById("pvSeguimientoPagina"), page = 1;
+    function render() {
+        var size = Number(select.value) || rows.length || 1, pages = Math.max(1, Math.ceil(rows.length / size));
+        page = Math.min(Math.max(page, 1), pages);
+        rows.forEach(function (row, index) { row.hidden = index < (page - 1) * size || index >= page * size; });
+        info.textContent = "Mostrando " + ((page - 1) * size + 1) + " a " + Math.min(page * size, rows.length) + " de " + rows.length + " tickets";
+        label.textContent = page + " / " + pages; prev.disabled = page === 1; next.disabled = page === pages;
+    }
+    select.addEventListener("change", function () { page = 1; render(); });
+    prev.addEventListener("click", function () { page--; render(); });
+    next.addEventListener("click", function () { page++; render(); });
+    render();
+})();
+</script>
 <script src="{% asset 'js/mis-solicitudes-filtros.js' %}" defer></script>
 {% comment %}Con {% asset %} la versión sale del archivo, así un cambio en el
    JavaScript no se queda en la caché del navegador (los pulgares).

@@ -156,3 +156,40 @@ class SuscripcionPush(models.Model):
     ultimo = models.PositiveBigIntegerField(default=0)
     disponible = models.DateTimeField(default=timezone.now, db_index=True)
     fallos = models.PositiveSmallIntegerField(default=0)
+
+
+class DispositivoFCM(models.Model):
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="dispositivos_fcm")
+    token = models.TextField()
+    huella = models.CharField(max_length=64, unique=True)
+    instalacion = models.CharField(max_length=64, blank=True)
+    sesion_huella = models.CharField(max_length=64, blank=True, db_index=True)
+    plataforma = models.CharField(max_length=16, default="android")
+    modelo = models.CharField(max_length=120, blank=True)
+    version_android = models.CharField(max_length=32, blank=True)
+    version_app = models.CharField(max_length=32, blank=True)
+    activo = models.BooleanField(default=True)
+    creado_en = models.DateTimeField(auto_now_add=True)
+    ultima_actividad = models.DateTimeField(default=timezone.now)
+    token_actualizado_en = models.DateTimeField(default=timezone.now)
+    ultimo_envio = models.DateTimeField(null=True, blank=True)
+    ultimo_aviso = models.PositiveBigIntegerField(default=0)
+    disponible = models.DateTimeField(default=timezone.now, db_index=True)
+    fallos = models.PositiveSmallIntegerField(default=0)
+
+
+class OperacionFCM(models.Model):
+    dispositivo = models.ForeignKey(DispositivoFCM, null=True, on_delete=models.SET_NULL, related_name="operaciones")
+    aviso = models.ForeignKey(Notificacion, null=True, on_delete=models.SET_NULL)
+    resultado = models.CharField(max_length=16)
+    error_tipo = models.CharField(max_length=80, blank=True)
+    duracion_ms = models.PositiveIntegerField(default=0)
+    creada_en = models.DateTimeField(auto_now_add=True, db_index=True)
+    abierto_en = models.DateTimeField(null=True, blank=True)
+
+
+class EjecucionFCM(models.Model):
+    iniciada_en = models.DateTimeField()
+    terminada_en = models.DateTimeField(null=True, blank=True)
+    aceptados = models.PositiveIntegerField(default=0)
+    errores = models.PositiveIntegerField(default=0)

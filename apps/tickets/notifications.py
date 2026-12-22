@@ -77,6 +77,19 @@ def _enviar(asunto, mensaje, destinatarios, html=""):
 
 
 
+
+def _enviar_con_enlaces(ticket, asunto, mensaje):
+    from django.urls import reverse
+    from apps.notificaciones.emails import _absoluta
+
+    if ticket.solicitante_email:
+        url = _absoluta(reverse("tickets:mi_ticket", args=[ticket.pk]))
+        _enviar(asunto, f"{mensaje}\n\nVer ticket: {url}", [ticket.solicitante_email])
+    if ticket.tecnico_asignado_id and ticket.tecnico_asignado.email:
+        url = _absoluta(reverse("tickets:detalle", args=[ticket.pk]))
+        _enviar(asunto, f"{mensaje}\n\nVer ticket: {url}", [ticket.tecnico_asignado.email])
+
+
 def _notificar_app(fn, *args, **kwargs):
     """Crea el aviso en la campana sin romper la operación si algo falla."""
     try:
@@ -126,7 +139,7 @@ def notificar_ticket_actualizado(ticket, accion, detalle="", actor=None):
     # Cualquier otro cambio tambien deja aviso en la campana, para que el
     # otro lado lo vea sin recargar la pagina.
     _notificar_app(_editado, ticket, actor, detalle or accion)
-    _enviar(_asunto(ticket, f"Ticket {accion}"), _mensaje(ticket, accion, detalle), _destinatarios(ticket))
+    _enviar_con_enlaces(ticket, _asunto(ticket, f"Ticket {accion}"), _mensaje(ticket, accion, detalle))
 
 
 def _cerrado(ticket, actor=None):
@@ -153,7 +166,7 @@ def notificar_comentario(ticket, autor, comentario, es_interno=False, actor=None
         return
     quien = getattr(actor, "nombre", None) or autor
     _notificar_app(_editado, ticket, actor, f"Respondio: {(comentario or '')[:90]}")
-    _enviar(_asunto(ticket, "Nuevo comentario"), _mensaje(ticket, f"{quien or 'Anonimo'} comento", comentario), _destinatarios(ticket))
+    _enviar_con_enlaces(ticket, _asunto(ticket, "Nuevo comentario"), _mensaje(ticket, f"{quien or 'Anonimo'} comento", comentario))
 
 
 def notificar_presion_observadores(ticket, actor, comentario):

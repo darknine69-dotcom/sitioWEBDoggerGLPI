@@ -1,34 +1,3 @@
-{% comment %}Ventana emergente: aviso nuevo. Se muestra con <dialog> nativo para que
-Escape y el boton de cerrar funcionen aunque el JS no llegue a cargarse.
-Va centrada, con título, mensaje destacado y acciones claras: OK para cerrarlo
-y Ver para ir directo al ticket o a la vista relacionada.{% endcomment %}
 {% if request.user.is_authenticated and notif_emergente %}
-<dialog class="notif-popup notif-popup-{{ notif_emergente.tipo }}" id="notifPopup"
-        data-id="{{ notif_emergente.pk }}"
-        data-url="{{ notif_emergente.url|default:'#' }}"
-        aria-labelledby="notifPopupTitle">
-    <form method="dialog" class="notif-popup-form">
-        <button type="submit" class="notif-popup-x" aria-label="Cerrar">&times;</button>
-        <span class="notif-popup-head">
-            <span class="notif-popup-icon" aria-hidden="true">
-                <svg class="icon"><use href="#{{ notif_emergente.icono|default:'i-bell' }}"/></svg>
-            </span>
-            <span class="notif-popup-kicker">Notificación</span>
-            <h3 class="notif-popup-title" id="notifPopupTitle">{{ notif_emergente.titulo }}</h3>
-        </span>
-        <p class="notif-popup-text">{{ notif_emergente.mensaje }}</p>
-        {% if notif_emergente.actor %}
-        <p class="notif-popup-actor">por {{ notif_emergente.actor }}{% if notif_emergente.actor_rol %} · {{ notif_emergente.actor_rol }}{% endif %}</p>
-        {% endif %}
-        <div class="notif-popup-actions">
-            {% if notif_emergente.url %}
-            <a class="btn btn-accent notif-popup-ver" href="{{ notif_emergente.url }}" data-notif-cerrar>
-                Ver
-                <svg class="icon icon-sm"><use href="#i-arrow-right"/></svg>
-            </a>
-            {% endif %}
-            <button type="submit" class="btn notif-popup-ok" data-notif-cerrar>Cerrar</button>
-        </div>
-    </form>
-</dialog>
+<div id="notifPopup" hidden data-id="{{ notif_emergente.pk }}" data-tipo="{{ notif_emergente.tipo }}" data-titulo="{{ notif_emergente.titulo }}" data-mensaje="{{ notif_emergente.mensaje }}" data-url="{{ notif_emergente.url }}" data-icono="{{ notif_emergente.icono|default:'i-bell' }}"></div>
 {% endif %}

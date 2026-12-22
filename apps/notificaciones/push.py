@@ -123,7 +123,7 @@ def manifest(request):
 
 
 @sensitive_variables()
-def enviar(registro, config):
+def enviar(registro, config, aviso_id):
     import requests
     from pywebpush import webpush
 
@@ -132,7 +132,7 @@ def enviar(registro, config):
             return super().post(url, allow_redirects=False, **kwargs)
 
     with SinRedireccion() as sesion:
-        respuesta = webpush(subscription_info=validar(registro.datos), data="aviso",
+        respuesta = webpush(subscription_info=validar(registro.datos), data=json.dumps({"aviso": aviso_id}),
                             vapid_private_key=config[0], vapid_claims={"sub": config[1]},
                             requests_session=sesion, timeout=8, ttl=1800)
         if not 200 <= respuesta.status_code < 300:
@@ -162,7 +162,7 @@ def procesar(config, limite=100):
             continue
         fila = SuscripcionPush.objects.filter(pk=reg.pk, disponible=reserva)
         try:
-            enviar(reg, config)
+            enviar(reg, config, ultimo)
         except Exception as exc:
             errores += 1
             if getattr(getattr(exc, "response", None), "status_code", None) in (404, 410):
